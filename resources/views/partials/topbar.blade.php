@@ -1,0 +1,92 @@
+@php
+    $currentUser = auth()->user();
+    $canViewProfile = $currentUser
+        && Route::has('admin.users.show')
+        && $currentUser->canAccessRoute('admin.users.show');
+@endphp
+
+<header class="header" aria-label="Application header">
+    <div class="main-header">
+        <div class="header-left active">
+            <a href="{{ route('dashboard') }}" class="logo logo-normal erp-brand" aria-label="{{ config('app.name') }} dashboard">
+                <img src="{{ asset('assets/img/logo.png') }}" alt="">
+                <span>{{ config('app.name') }}</span>
+            </a>
+            <a href="{{ route('dashboard') }}" class="logo-small erp-brand-small" aria-label="{{ config('app.name') }} dashboard">
+                <img src="{{ asset('assets/img/logo.png') }}" alt="">
+            </a>
+        </div>
+
+        <a id="mobile_btn" class="mobile_btn" href="#sidebar" aria-label="Open navigation menu" aria-controls="sidebar">
+            <span class="bar-icon" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+        </a>
+
+        <div class="topbar-context" aria-hidden="true">
+            <span class="topbar-context-label">Workspace</span>
+            <strong>@yield('page-title', 'Dashboard')</strong>
+        </div>
+
+        <ul class="nav user-menu ms-auto">
+            <li class="nav-item nav-item-box">
+                <a href="javascript:void(0);" id="btnFullscreen" class="win-maximize" title="Toggle full screen" aria-label="Toggle full screen">
+                    <i class="ti ti-maximize" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li class="nav-item dropdown has-arrow main-drop profile-nav">
+                <a href="javascript:void(0);" class="nav-link userset topbar-profile" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
+                    <span class="user-info p-0">
+                        <span class="user-letter">
+                            <img src="{{ asset('assets/img/user.jpg') }}" alt="{{ $currentUser->name }}" class="img-fluid">
+                        </span>
+                    </span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end menu-drop-user">
+                    <div class="profileset d-flex align-items-center">
+                        <span class="user-img me-2">
+                            <img src="{{ asset('assets/img/user.jpg') }}" alt="" class="rounded-circle">
+                        </span>
+                        <div class="min-w-0">
+                            <h6 class="fw-semibold text-truncate mb-1">{{ $currentUser->name }}</h6>
+                            <p class="text-truncate mb-0">{{ $currentUser->email }}</p>
+                        </div>
+                    </div>
+                    @if ($canViewProfile)
+                        <a class="dropdown-item" href="{{ route('admin.users.show', $currentUser) }}">
+                            <i class="ti ti-user-circle me-2" aria-hidden="true"></i>My account
+                        </a>
+                    @endif
+                    <a class="dropdown-item" href="{{ route('dashboard') }}">
+                        <i class="ti ti-layout-dashboard me-2" aria-hidden="true"></i>Dashboard
+                    </a>
+                    <hr class="my-2">
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="dropdown-item logout">
+                            <i class="ti ti-logout me-2" aria-hidden="true"></i>Sign out
+                        </button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+
+        <div class="dropdown mobile-user-menu">
+            <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
+                <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end">
+                @if ($canViewProfile)
+                    <a class="dropdown-item" href="{{ route('admin.users.show', $currentUser) }}">My account</a>
+                @endif
+                <a class="dropdown-item" href="{{ route('dashboard') }}">Dashboard</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="dropdown-item text-danger">Sign out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>

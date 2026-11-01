@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Modules\IdentityAccess\Models\Role;
 use Modules\IdentityAccess\Services\AuthorizationService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;

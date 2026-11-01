@@ -1,2 +1,113 @@
-@extends('layouts.app') @section('title','Activity') @section('page-title','Activity Detail')
-@section('content')<div class="card p-4"><dl class="row"><dt class="col-sm-3">Event</dt><dd class="col-sm-9"><code>{{ $activity->event }}</code></dd><dt class="col-sm-3">Description</dt><dd class="col-sm-9">{{ $activity->description }}</dd><dt class="col-sm-3">User</dt><dd class="col-sm-9">{{ $activity->causer?->name??'System' }}</dd><dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ $activity->created_at }}</dd></dl><h6>Properties</h6><pre class="bg-light p-3 rounded">{{ json_encode($activity->properties,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES) }}</pre></div>@endsection
+@extends('layouts.app')
+
+@section('title', 'Activity Details')
+@section('page-title', 'Activity Details')
+
+@section('content')
+<div class="content">
+    <x-page-header title="Activity Details" subtitle="Inspect the complete audit record and captured request context.">
+        <x-slot:actions>
+            <a href="{{ route('admin.activity-logs.index') }}" class="btn btn-outline-secondary">
+                <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Activity log
+            </a>
+        </x-slot:actions>
+    </x-page-header>
+
+    @include('partials.alerts')
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h2 class="fs-18 mb-0">{{ $activity->description }}</h2>
+                            <span class="role-chip">{{ $activity->event ?: 'event' }}</span>
+                        </div>
+                        <span class="text-secondary small">Activity #{{ $activity->id }}</span>
+                    </div>
+                    @if ($activity->log_name)
+                        <span class="meta-chip">{{ $activity->log_name }}</span>
+                    @endif
+                </div>
+                <div class="card-body">
+                    <dl class="detail-meta mb-4">
+                        <div class="detail-meta-item">
+                            <dt>Date and time</dt>
+                            <dd>{{ $activity->created_at?->format('d M Y, H:i:s') ?? '—' }}</dd>
+                        </div>
+                        <div class="detail-meta-item">
+                            <dt>Relative time</dt>
+                            <dd>{{ $activity->created_at?->diffForHumans() ?? '—' }}</dd>
+                        </div>
+                        <div class="detail-meta-item">
+                            <dt>Subject</dt>
+                            <dd>{{ $activity->subject_type ? class_basename($activity->subject_type).' #'.$activity->subject_id : 'No model subject' }}</dd>
+                        </div>
+                        <div class="detail-meta-item">
+                            <dt>Action by</dt>
+                            <dd>{{ $activity->causer?->name ?? 'System' }}</dd>
+                        </div>
+                        <div class="detail-meta-item">
+                            <dt>IP address</dt>
+                            <dd><code>{{ data_get($activity->properties, 'request.ip') ?: 'Not captured' }}</code></dd>
+                        </div>
+                        <div class="detail-meta-item">
+                            <dt>Batch UUID</dt>
+                            <dd><code>{{ $activity->batch_uuid ?: 'None' }}</code></dd>
+                        </div>
+                    </dl>
+
+                    <h3 class="fs-16 mb-3">Recorded properties</h3>
+                    <pre class="json-viewer">{{ json_encode($activity->properties ?? (object) [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h2 class="fs-17 mb-0">Actor</h2>
+                </div>
+                <div class="card-body">
+                    @if ($activity->causer instanceof \App\Models\User)
+                        <div class="table-user">
+                            <img src="{{ asset('assets/img/user.jpg') }}" class="table-avatar" alt="">
+                            <div class="min-w-0">
+                                <a href="{{ route('admin.users.show', $activity->causer) }}" class="fw-semibold d-block text-truncate">{{ $activity->causer->name }}</a>
+                                <span class="text-secondary small d-block text-truncate">{{ $activity->causer->email }}</span>
+                            </div>
+                        </div>
+                    @elseif ($activity->causer)
+                        <div class="detail-meta-item">
+                            <dt>Causer model</dt>
+                            <dd>{{ class_basename($activity->causer_type) }} #{{ $activity->causer_id }}</dd>
+                        </div>
+                    @else
+                        <div class="empty-state py-4">
+                            <i class="ti ti-settings-automation" aria-hidden="true"></i>
+                            This action was generated by the system.
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="fs-17 mb-0">Request context</h2>
+                </div>
+                <div class="card-body">
+                    <dl class="mb-0">
+                        <dt class="text-secondary small text-uppercase mb-1">Method</dt>
+                        <dd class="mb-3"><code>{{ data_get($activity->properties, 'request.method') ?: 'Not captured' }}</code></dd>
+                        <dt class="text-secondary small text-uppercase mb-1">URL</dt>
+                        <dd class="mb-3 text-break"><code>{{ data_get($activity->properties, 'request.url') ?: 'Not captured' }}</code></dd>
+                        <dt class="text-secondary small text-uppercase mb-1">User agent</dt>
+                        <dd class="mb-0 text-break">{{ data_get($activity->properties, 'request.user_agent') ?: 'Not captured' }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

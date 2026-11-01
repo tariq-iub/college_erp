@@ -1,16 +1,64 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in</title>@vite(['resources/scss/app.scss','resources/js/app.js'])</head>
-<body class="d-flex align-items-center justify-content-center min-vh-100">
-<div class="container" style="max-width:1000px"><div class="card overflow-hidden"><div class="row g-0">
- <div class="col-lg-6 p-5 text-white" style="background:linear-gradient(135deg,#071b33,#0d6efd)">
-  <div class="small text-uppercase opacity-75">Laravel 12</div><h1 class="display-6 fw-bold mt-3">Custom RBAC Foundation</h1>
-  <p class="lead opacity-75">User → Role → Menu authorization with route middleware, dynamic navigation, caching, and audit history.</p>
- </div>
- <div class="col-lg-6 p-5"><h2 class="h4 mb-4">Secure sign in</h2>
- @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
- <form method="POST" action="{{ route('login.store') }}">@csrf
-  <div class="mb-3"><label class="form-label">Email</label><input class="form-control form-control-lg" type="email" name="email" value="{{ old('email') }}" required autofocus></div>
-  <div class="mb-3"><label class="form-label">Password</label><input class="form-control form-control-lg" type="password" name="password" required></div>
-  <div class="form-check mb-4"><input class="form-check-input" type="checkbox" name="remember" id="remember"><label class="form-check-label" for="remember">Remember me</label></div>
-  <button class="btn btn-primary btn-lg w-100">Sign in</button>
- </form></div>
-</div></div></div></body></html>
+@extends('layouts.auth')
+
+@section('title', 'Sign In')
+
+@section('content')
+<main class="auth-shell">
+    <div class="auth-card">
+        <section class="auth-intro" aria-labelledby="auth-intro-title">
+            <a href="{{ route('login') }}" class="auth-brand">
+                <img src="{{ asset('assets/img/logo.png') }}" alt="">
+                <span>{{ config('app.name') }}</span>
+            </a>
+            <div>
+                <span class="auth-eyebrow">Institutional administration</span>
+                <h1 id="auth-intro-title">Secure access to your college operations.</h1>
+                <p>Manage users, roles, authorized menus, reports, and audit history from one protected workspace.</p>
+            </div>
+            <div class="auth-security-note">
+                <i class="ti ti-shield-lock" aria-hidden="true"></i>
+                <span>Role-based access with audited activity</span>
+            </div>
+        </section>
+
+        <section class="auth-form-panel" aria-labelledby="sign-in-title">
+            <div class="auth-mobile-brand">
+                <img src="{{ asset('assets/img/logo.png') }}" alt="">
+                <span>{{ config('app.name') }}</span>
+            </div>
+            <div class="mb-4">
+                <h2 id="sign-in-title" class="fs-26 mb-2">Welcome back</h2>
+                <p class="text-secondary mb-0">Sign in with your authorized account.</p>
+            </div>
+
+            @if ($errors->any())
+                <div class="alert alert-danger" role="alert">
+                    <i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>{{ $errors->first() }}
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('login.store') }}">
+                @csrf
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email address</label>
+                    <input id="email" class="form-control" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <label for="password" class="form-label">Password</label>
+                        <a href="{{ route('password.request') }}" class="small fw-semibold">Forgot password?</a>
+                    </div>
+                    <input id="password" class="form-control" type="password" name="password" autocomplete="current-password" required>
+                </div>
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1">
+                    <label class="form-check-label" for="remember">Keep me signed in on this device</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ti ti-login me-2" aria-hidden="true"></i>Sign in
+                </button>
+            </form>
+        </section>
+    </div>
+</main>
+@endsection

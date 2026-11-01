@@ -2,40 +2,34 @@
 
 namespace App\Providers;
 
-use Modules\IdentityAccess\Models\Menu;
-use Modules\IdentityAccess\Models\Role;
 use App\Models\User;
 use App\Observers\MenuObserver;
 use App\Observers\RoleObserver;
 use App\Observers\UserObserver;
 use Illuminate\Pagination\Paginator;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Auth\Events\Login;
-use Illuminate\Auth\Events\Logout;
-use Illuminate\Auth\Events\Failed;
-use App\Listeners\LogSuccessfulLogin;
-use App\Listeners\LogLogout;
-use App\Listeners\LogFailedLogin;
 use Illuminate\Support\ServiceProvider;
+use Modules\IdentityAccess\Models\Menu;
+use Modules\IdentityAccess\Models\Role;
+use Modules\IdentityAccess\Services\AuditService;
+use Modules\IdentityAccess\Services\AuthorizationService;
+use Modules\IdentityAccess\Services\MenuService;
+use Modules\IdentityAccess\Services\RbacCacheService;
+use Modules\IdentityAccess\Services\SuperAdminGuard;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(\Modules\IdentityAccess\Services\AuthorizationService::class);
-        $this->app->singleton(\Modules\IdentityAccess\Services\MenuService::class);
-        $this->app->singleton(\Modules\IdentityAccess\Services\RbacCacheService::class);
-        $this->app->singleton(\Modules\IdentityAccess\Services\AuditService::class);
-        $this->app->singleton(\Modules\IdentityAccess\Services\SuperAdminGuard::class);
+        $this->app->singleton(AuthorizationService::class);
+        $this->app->singleton(MenuService::class);
+        $this->app->singleton(RbacCacheService::class);
+        $this->app->singleton(AuditService::class);
+        $this->app->singleton(SuperAdminGuard::class);
     }
 
     public function boot(): void
     {
         Paginator::useBootstrapFive();
-
-        Event::listen(Login::class, LogSuccessfulLogin::class);
-        Event::listen(Logout::class, LogLogout::class);
-        Event::listen(Failed::class, LogFailedLogin::class);
 
         User::observe(UserObserver::class);
         Role::observe(RoleObserver::class);
