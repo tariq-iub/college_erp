@@ -33,7 +33,7 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Modules\\IdentityAccess\\": "Modules/IdentityAccess/app/"
+            "Modules\\IdentityAccess\\": "modules/IdentityAccess/app/"
         }
     },
     "autoload-dev": {
