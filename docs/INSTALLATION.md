@@ -22,7 +22,7 @@ For local development only, set:
 ```dotenv
 INITIAL_ADMIN_EMAIL=admin@example.test
 INITIAL_ADMIN_PASSWORD="Change-This-Strong-Password!"
-DEBUGBAR_ENABLED=true
+NEWDEBUGBAR_ENABLED=true
 ```
 
 Run:
@@ -40,7 +40,7 @@ php artisan serve
 
 The project declares:
 - `spatie/laravel-activitylog` for audit events only.
-- `fruitcake/laravel-debugbar` as a **dev dependency**. It is additionally guarded by `app()->environment('local')` and `DEBUGBAR_ENABLED`.
+- `newdebugbar/newdebugbar` as a **dev dependency**. It is restricted to the package's allowed environments (local by default) and can be overridden with `NEWDEBUGBAR_ENABLED`.
 
 There is deliberately no `spatie/laravel-permission`.
 
@@ -59,4 +59,4 @@ php artisan route:cache
 php artisan view:cache
 ```
 
-Ensure `APP_ENV=production`, `APP_DEBUG=false`, `DEBUGBAR_ENABLED=false`, HTTPS cookies, queue workers, backups, and log rotation.
+Ensure `APP_ENV=production`, `APP_DEBUG=false`, `NEWDEBUGBAR_ENABLED=false`, HTTPS cookies, queue workers, backups, and log rotation.

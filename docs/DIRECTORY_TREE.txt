@@ -65,7 +65,6 @@
 ./config/auth.php
 ./config/cache.php
 ./config/database.php
-./config/debugbar.php
 ./config/filesystems.php
 ./config/logging.php
 ./config/mail.php

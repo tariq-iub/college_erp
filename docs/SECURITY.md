@@ -14,7 +14,7 @@ Controls implemented:
 - Cycle prevention in menu parent updates.
 - Last privileged role protection at role-level by preventing super-admin role deletion/deactivation.
 - Security response headers.
-- Development-only Debugbar config with auth/session/config collectors disabled.
+- New Debug Bar is a development-only dependency, restricted to the `local` environment by default and disabled in production with `NEWDEBUGBAR_ENABLED=false`. Its profiles can contain diagnostic request and query data, so do not expose it in shared or production environments.
 
 Operational recommendations:
 - Enforce MFA/SSO for privileged institutional accounts.

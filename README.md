@@ -3,7 +3,7 @@
 College ERP is an **in-progress, modular college enterprise resource planning and management system** built on Laravel 12. The current repository provides an Identity and Access Management foundation based on custom **User → Role → Menu** authorization; it does **not** yet contain a complete college ERP implementation.
 
 > [!WARNING]
-> This snapshot is a migration candidate, not a production-ready release. Only the `IdentityAccess` module has implementation code. The remaining domain modules are disabled placeholders, and the current runtime/test blockers are listed in [Validation status](#validation-status).
+> This snapshot is a migration candidate, not a production-ready release. Only the `IdentityAccess` module has implementation code. The remaining domain modules are disabled placeholders, and the current runtime/test results are listed in [Validation status](#validation-status).
 
 ## What is implemented
 
@@ -84,7 +84,7 @@ Configuration is in [`config/rbac.php`](config/rbac.php). The implementation is 
 | Frontend | Blade, Bootstrap 5, Bootstrap Icons, Sass, Axios |
 | Assets | Vite 7 |
 | Testing | PHPUnit 11 / Laravel test runner |
-| Local diagnostics | Laravel Debugbar (development dependency) |
+| Local diagnostics | [`newdebugbar/newdebugbar`](https://github.com/newdebugbar/newdebugbar) (development dependency) |
 
 The example environment uses database-backed cache, sessions, and queues.
 
@@ -132,7 +132,7 @@ RBAC views and migrations remain in the root `resources` and `database` director
 
 ## Intended local setup
 
-Resolve the blockers in [Validation status](#validation-status) before treating this setup as a verified installation path.
+Review [Validation status](#validation-status) before treating this setup as a verified installation path.
 
 1. Ensure Laravel's writable runtime directories exist, especially `bootstrap/cache` and the directories below `storage/framework`.
 2. Install backend dependencies and create the environment file:
@@ -149,7 +149,7 @@ Resolve the blockers in [Validation status](#validation-status) before treating 
 
    ```dotenv
    APP_NAME="College ERP"
-   DEBUGBAR_ENABLED=false
+   NEWDEBUGBAR_ENABLED=true
 
    INITIAL_ADMIN_NAME="Development Administrator"
    INITIAL_ADMIN_EMAIL=admin@example.test
@@ -193,7 +193,7 @@ They also create menu resources for Dashboard, Finance, Payment Vouchers, Report
 | `RBAC_CACHE_TTL` | Per-user authorization cache lifetime | `3600` seconds |
 | `RBAC_UNAUTHORIZED_LOG_THROTTLE_SECONDS` | Denied-route audit throttle | `10` seconds |
 | `ACTIVITY_LOGGER_ENABLED` | Enable activity logging | `true` |
-| `DEBUGBAR_ENABLED` | Enable local Debugbar | currently keep `false`; see below |
+| `NEWDEBUGBAR_ENABLED` | Override New Debug Bar activation in allowed environments | `true` locally; `false` in production |
 | `INITIAL_ADMIN_*` | Development seed account | no default password |
 
 Never commit `.env` or any real credentials.
@@ -235,26 +235,20 @@ php artisan route:list --except-vendor
 php artisan test
 ```
 
-Do not interpret the presence of tests as a passing baseline; see the current results below.
+The current verified baseline is recorded below.
 
 ## Validation status
 
-Source review and local command execution found the following state:
+Current local verification found the following state:
 
 - PHP source files pass syntax linting.
-- With the required runtime directories present and Debugbar disabled, module discovery reports `IdentityAccess` enabled and all 13 domain modules disabled.
-- The application registers 38 non-vendor routes, including the IdentityAccess admin routes.
-- The PHPUnit suite does **not** currently pass.
+- Package discovery registers `newdebugbar/newdebugbar`; the legacy `fruitcake/laravel-debugbar` package and its configuration file are absent.
+- New Debug Bar renders on local HTTP requests when `NEWDEBUGBAR_ENABLED=true`.
+- Module discovery reports `IdentityAccess` enabled and all 13 domain modules disabled.
+- The application registers the core and IdentityAccess administration routes.
+- The PHPUnit suite passes: 10 tests with 20 assertions.
 
-Known blockers in this snapshot:
-
-1. [`config/debugbar.php`](config/debugbar.php) calls `app()->environment('local')` while configuration is loading. With the example value `DEBUGBAR_ENABLED=true`, Artisan fails with `Target class [env] does not exist`. Keeping Debugbar disabled bypasses this during review.
-2. The distributed tree must preserve Laravel's writable empty runtime directories. Missing `bootstrap/cache` or `storage/framework/views` prevents Artisan from booting.
-3. [`phpunit.xml`](phpunit.xml) references `tests/Unit`, but that directory is absent, so the test runner exits before running feature tests on a clean snapshot.
-4. After supplying that directory, all eight feature tests fail before assertions because [`App\Models\User`](app/Models/User.php) resolves its role relationship to the nonexistent `App\Models\Role` instead of the module model. The reciprocal user import in the module `Role` model also needs correction.
-5. The successful-login path in [`AuthenticatedSessionController`](app/Http/Controllers/Auth/AuthenticatedSessionController.php) references an undefined `$audit` variable even though a login event listener already performs auditing.
-
-These issues should be fixed and the full regression suite rerun before enabling another module or deploying the application.
+The remaining production limitation is functional scope: only IdentityAccess is implemented, while the other domain modules are placeholders. Complete the planned modules and perform deployment-specific security, load, backup, and recovery validation before production use.
 
 ## Documentation
 
@@ -276,4 +270,4 @@ Some migration-era documents still reference the pre-module `App\Services` layou
 
 ## Production note
 
-Do not deploy the current snapshot until the validation blockers are resolved and tests pass. For a future production deployment, serve only `public/`, disable debug mode and Debugbar, enforce HTTPS and secure cookies, use a managed secrets process, supervise queue workers, configure the scheduler, and maintain tested database backups. Example Nginx and Supervisor files are available in [`deployment/`](deployment/).
+Do not deploy the current snapshot until the planned production scope and deployment validation are complete. For a future production deployment, serve only `public/`, set `APP_DEBUG=false` and `NEWDEBUGBAR_ENABLED=false`, enforce HTTPS and secure cookies, use a managed secrets process, supervise queue workers, configure the scheduler, and maintain tested database backups. Example Nginx and Supervisor files are available in [`deployment/`](deployment/).

@@ -15,11 +15,11 @@ Run:
 php artisan test
 ```
 
-For query-performance observations in local:
-1. enable Debugbar;
-2. load dashboard/sidebar after cold cache;
-3. reload after warm cache;
-4. compare query counts;
+For query-performance observations locally:
+1. set `APP_ENV=local`, `APP_DEBUG=true`, and `NEWDEBUGBAR_ENABLED=true`;
+2. load the dashboard/sidebar after a cold cache;
+3. reload after a warm cache;
+4. compare query counts in New Debug Bar;
 5. assert navigation does not perform a query per node.
 
 Add application-specific tests for each new menu/route family.
