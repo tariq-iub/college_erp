@@ -1,0 +1,24 @@
+Laravel 12 Custom RBAC Foundation - Build Report
+Generated: 2026-09-28
+
+Source validation:
+- PHP files linted successfully: 78
+- JSON manifests parsed: composer.json, package.json
+- Forbidden dependency spatie/laravel-permission: NOT PRESENT
+- Direct URL 403 test: PRESENT
+- Unauthorized access audit: PRESENT
+- Cache invalidation test: PRESENT
+- Super Admin guard: PRESENT
+- Named-route wildcard matching: PRESENT
+- Sensitive audit-value redaction: PRESENT
+- Password reset flow: PRESENT
+- Project files before archive: 128
+
+Environment limitation:
+- Composer is not installed in this build container, so vendor dependencies could not be installed and Laravel/PHPUnit runtime tests could not be executed here.
+- The project includes exact install/test commands in docs/INSTALLATION.md and docs/TESTING.md.
+- node/npm are present, but frontend dependencies are intentionally not vendored; run npm install (or npm ci with a generated lock file) on the target environment.
+
+Security principle enforced:
+VISIBILITY != AUTHORIZATION
+The sidebar is derived from access; backend middleware is the security boundary.

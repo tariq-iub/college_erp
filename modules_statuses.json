@@ -1,0 +1,16 @@
+{
+    "IdentityAccess": true,
+    "Institution": false,
+    "AffiliationPrograms": false,
+    "AcademicStructure": false,
+    "Admissions": false,
+    "Students": false,
+    "FacultyHR": false,
+    "AcademicsAssessment": false,
+    "Payroll": false,
+    "FinanceAccounting": false,
+    "Expenses": false,
+    "BankReconciliation": false,
+    "ReportsAnalytics": false,
+    "WorkflowVisualization": false
+}

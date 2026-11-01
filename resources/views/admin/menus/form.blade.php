@@ -1,0 +1,12 @@
+@extends('layouts.app') @section('title',$menu->exists?'Edit Menu':'New Menu') @section('page-title',$menu->exists?'Edit Menu':'New Menu')
+@section('content')
+<form method="POST" action="{{ $menu->exists?route('admin.menus.update',$menu):route('admin.menus.store') }}" class="card p-4" style="max-width:900px">@csrf @if($menu->exists)@method('PUT')@endif
+<div class="row g-3"><div class="col-md-6"><label class="form-label">Name</label><input class="form-control" name="name" value="{{ old('name',$menu->name) }}" required></div><div class="col-md-6"><label class="form-label">Slug</label><input class="form-control" name="slug" value="{{ old('slug',$menu->slug) }}" required></div>
+<div class="col-md-6"><label class="form-label">Parent</label><select name="parent_id" class="form-select"><option value="">None</option>@foreach($parents as $p)<option value="{{ $p->id }}" @selected(old('parent_id',$menu->parent_id)==$p->id)>{{ $p->name }}</option>@endforeach</select></div>
+<div class="col-md-6"><label class="form-label">Icon (Bootstrap Icons class)</label><input class="form-control" name="icon" value="{{ old('icon',$menu->icon) }}"></div>
+<div class="col-md-6"><label class="form-label">Route name</label><input class="form-control" name="route_name" value="{{ old('route_name',$menu->route_name) }}" placeholder="admin.users.index"></div><div class="col-md-6"><label class="form-label">Route pattern</label><input class="form-control" name="route_pattern" value="{{ old('route_pattern',$menu->route_pattern) }}" placeholder="admin.users.*"></div>
+<div class="col-md-4"><label class="form-label">Sort order</label><input type="number" min="0" class="form-control" name="sort_order" value="{{ old('sort_order',$menu->sort_order??0) }}"></div>
+<div class="col-md-4"><label class="form-label">Active</label><select name="is_active" class="form-select"><option value="1" @selected(old('is_active',$menu->is_active??1)==1)>Yes</option><option value="0" @selected(old('is_active',$menu->is_active??1)==0)>No</option></select></div>
+<div class="col-md-4"><label class="form-label">Visible</label><select name="is_visible" class="form-select"><option value="1" @selected(old('is_visible',$menu->is_visible??1)==1)>Yes</option><option value="0" @selected(old('is_visible',$menu->is_visible??1)==0)>No</option></select></div></div>
+<div class="mt-4"><button class="btn btn-primary">Save</button></div></form>
+@endsection

@@ -1,0 +1,9 @@
+{
+    "name": "BankReconciliation",
+    "alias": "bankreconciliation",
+    "description": "Planned module \u2014 not implemented",
+    "keywords": [],
+    "priority": 11,
+    "providers": [],
+    "files": []
+}

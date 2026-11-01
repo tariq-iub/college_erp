@@ -1,0 +1,9 @@
+{
+    "name": "college-erp/identity-access",
+    "description": "Existing custom RBAC module",
+    "autoload": {
+        "psr-4": {
+            "Modules\\IdentityAccess\\": "app/"
+        }
+    }
+}

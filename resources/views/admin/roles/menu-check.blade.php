@@ -1,0 +1,2 @@
+<div class="tree-row" style="margin-left:{{ min($depth,5)*22 }}px"><label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="menus[]" value="{{ $item['id'] }}" @checked($role->menus->contains('id',$item['id']))><span class="form-check-label"><strong>{{ $item['name'] }}</strong> @if($item['route_pattern']??null)<code class="ms-2">{{ $item['route_pattern'] }}</code>@endif</span></label></div>
+@foreach($item['children']??[] as $child) @include('admin.roles.menu-check',['item'=>$child,'role'=>$role,'depth'=>$depth+1]) @endforeach

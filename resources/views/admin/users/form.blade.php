@@ -1,0 +1,9 @@
+@extends('layouts.app') @section('title',$user->exists?'Edit User':'New User') @section('page-title',$user->exists?'Edit User':'New User')
+@section('content')
+<form method="POST" action="{{ $user->exists?route('admin.users.update',$user):route('admin.users.store') }}" class="card p-4" style="max-width:900px">@csrf @if($user->exists)@method('PUT')@endif
+<div class="row g-3"><div class="col-md-6"><label class="form-label">Name</label><input class="form-control" name="name" value="{{ old('name',$user->name) }}" required></div><div class="col-md-6"><label class="form-label">Email</label><input type="email" class="form-control" name="email" value="{{ old('email',$user->email) }}" required></div>
+<div class="col-md-6"><label class="form-label">Password {{ $user->exists?'(leave blank to keep)':'' }}</label><input type="password" class="form-control" name="password" {{ $user->exists?'':'required' }}></div><div class="col-md-6"><label class="form-label">Confirm password</label><input type="password" class="form-control" name="password_confirmation" {{ $user->exists?'':'required' }}></div>
+<div class="col-md-6"><label class="form-label">Status</label><select name="is_active" class="form-select"><option value="1" @selected(old('is_active',$user->is_active??1)==1)>Active</option><option value="0" @selected(old('is_active',$user->is_active??1)==0)>Inactive</option></select></div>
+<div class="col-12"><label class="form-label">Roles</label><div class="row">@foreach($roles as $role)<div class="col-md-4"><label class="form-check"><input class="form-check-input" type="checkbox" name="roles[]" value="{{ $role->id }}" @checked(in_array($role->id,old('roles',$user->roles?->pluck('id')->all()??[])))><span class="form-check-label">{{ $role->name }}</span></label></div>@endforeach</div></div>
+</div><div class="mt-4"><button class="btn btn-primary">Save</button><a href="{{ route('admin.users.index') }}" class="btn btn-light">Cancel</a></div></form>
+@endsection

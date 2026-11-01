@@ -1,0 +1,20 @@
+<?php
+namespace Modules\IdentityAccess\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreMenuRequest;
+use App\Http\Requests\UpdateMenuRequest;
+use Modules\IdentityAccess\Models\Menu;
+use Modules\IdentityAccess\Services\AuditService;
+use Modules\IdentityAccess\Services\MenuService;
+
+class MenuController extends Controller
+{
+ public function index(MenuService $service){return view('admin.menus.index',['tree'=>$service->fullTree()]);}
+ public function create(){return view('admin.menus.form',['menu'=>new Menu,'parents'=>Menu::orderBy('name')->get()]);}
+ public function store(StoreMenuRequest $r, AuditService $audit){$menu=Menu::create($r->validated());$audit->log('menu_created','Menu created.',$menu);return redirect()->route('admin.menus.index')->with('success','Menu created.');}
+ public function show(Menu $menu){$menu->load(['roles','parent']);return view('admin.menus.show',compact('menu'));}
+ public function edit(Menu $menu){return view('admin.menus.form',['menu'=>$menu,'parents'=>Menu::whereKeyNot($menu->id)->orderBy('name')->get()]);}
+ public function update(UpdateMenuRequest $r, Menu $menu, AuditService $audit){$old=$menu->toArray();$menu->update($r->validated());$audit->log('menu_updated','Menu updated.',$menu,['old'=>$old,'new'=>$menu->fresh()->toArray()]);return redirect()->route('admin.menus.index')->with('success','Menu updated.');}
+ public function destroy(Menu $menu, AuditService $audit){abort_if($menu->children()->exists(),422,'Move or delete child menus first.');$audit->log('menu_deleted','Menu deleted.',$menu);$menu->delete();return redirect()->route('admin.menus.index')->with('success','Menu deleted.');}
+}

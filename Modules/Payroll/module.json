@@ -1,0 +1,9 @@
+{
+    "name": "Payroll",
+    "alias": "payroll",
+    "description": "Planned module \u2014 not implemented",
+    "keywords": [],
+    "priority": 8,
+    "providers": [],
+    "files": []
+}

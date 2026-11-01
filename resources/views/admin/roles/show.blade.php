@@ -1,0 +1,4 @@
+@extends('layouts.app') @section('title',$role->name) @section('page-title','Role')
+@section('content')
+<div class="card p-4"><div class="d-flex justify-content-between"><div><h3>{{ $role->name }}</h3><code>{{ $role->slug }}</code><p class="text-secondary mt-2">{{ $role->description }}</p></div><div><a href="{{ route('admin.roles.edit',$role) }}" class="btn btn-outline-primary">Edit</a><a href="{{ route('admin.roles.menus.edit',$role) }}" class="btn btn-primary">Assign Menus</a></div></div><hr><div class="row"><div class="col-md-6"><h6>Users</h6>@forelse($role->users as $u)<div>{{ $u->name }}</div>@empty<div class="text-secondary">No users</div>@endforelse</div><div class="col-md-6"><h6>Menus</h6>@forelse($role->menus as $m)<span class="badge text-bg-light me-1 mb-1">{{ $m->name }}</span>@empty<div class="text-secondary">No menus</div>@endforelse</div></div></div>
+@endsection

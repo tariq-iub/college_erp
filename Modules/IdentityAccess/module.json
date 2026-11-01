@@ -1,0 +1,14 @@
+{
+    "name": "IdentityAccess",
+    "alias": "identityaccess",
+    "description": "Existing custom User-Role-Menu RBAC business layer",
+    "keywords": [
+        "rbac",
+        "core"
+    ],
+    "priority": 0,
+    "providers": [
+        "Modules\\IdentityAccess\\Providers\\IdentityAccessServiceProvider"
+    ],
+    "files": []
+}
