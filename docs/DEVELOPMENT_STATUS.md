@@ -1,7 +1,22 @@
 # Development status
 
-- Foundation imported from user's ZIP (129 archive files before conversion).
-- IdentityAccess: namespace/route modularization prepared; **requires Composer install and runtime tests**.
-- All other domain modules: directory placeholders only, disabled.
-- Next: install dependencies, run regression suite, resolve failures, then design Institution and AffiliationPrograms templates.
-- No database migrations executed; no application runtime verified.
+## Foundation verification — 2026-11-05 (before Institution phase)
+
+- Existing Laravel 12 project retained. `nwidart/laravel-modules` v12.0.5 is installed and enabled IdentityAccess is discovered; the 13 business modules remain disabled placeholders. No package installation was necessary.
+- Existing User → Role → Menu authorization remains in use. IdentityAccess admin routes resolve to modular controllers; `route:list -v --path=admin` shows `web`, authentication, active-user and menu-access middleware on all 27 routes. Finance and reports routes are placeholders, not completed modules.
+- `composer validate --no-check-publish` succeeded. `php artisan test --no-ansi` passed outside the sandbox: 10 tests, 20 assertions, using in-memory SQLite. This exercises root migrations on SQLite, not MySQL compatibility or the configured database's migration history.
+- `php artisan migrate:status --no-ansi` could not connect to configured MySQL (connection refused), including outside the sandbox. No database migrations or data changes were performed.
+- Existing tests cover authentication audit, authorization union and filtering, direct URL denial, explicit cache invalidation, and super-admin bypass. They do not establish complete CRUD, sidebar, concurrency, or last-super-admin safety coverage. Existing documentation contains historical claims that have not all been independently verified.
+- Business modules have not been implemented. The master contract requires approval before the first business module.
+
+## Foundation checkpoint (superseded by Institution phase below)
+
+Restore access to the intended MySQL instance and inspect `php artisan migrate:status` without applying migrations. Obtain approval for the Institution module and present its requirements, schema, integration, RBAC, routes, UI and test plan before implementation.
+
+## Institution phase — 2026-11-05
+
+- Implemented and enabled the Institution directory: create, list, edit and deactivate records; no delete route. Fields are unique code, name, optional email, phone and address, and active status. Future integrations reference the stable ID; no tenant isolation is claimed.
+- Added an additive root migration for `institutions`, an idempotent menu seeder, module provider, routes, model, validation, views and transactional audit logging. No existing role assignments are changed by the new seeder. Fresh installations invoke it after the existing role-menu seeder; existing installations must explicitly run it and assign the menu.
+- `institutions.index/create/store/edit/update` all use web/auth/active.user/menu.access. The `institutions` menu maps `institutions.*`; no existing routes or mappings were changed.
+- Full regression: `php artisan test --no-ansi` outside sandbox, 14 tests and 42 assertions passed on in-memory SQLite. `composer validate --no-check-publish`, `php artisan module:list`, and `php artisan route:list -v --path=institutions` succeeded. MySQL migration status and MySQL execution remain unverified because the configured server refused connections. No persistent migration or seed was run.
+- Next: restore MySQL connectivity, inspect migration status and plan migration/seed deployment; design and obtain approval for AffiliationPrograms as the next module.

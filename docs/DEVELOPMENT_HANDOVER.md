@@ -1,3 +1,25 @@
-# Development handover
+# Development handover — 2026-11-05
 
-Read `MIGRATION_NOTES.md`, `DEVELOPMENT_STATUS.md`, and `CONSOLIDATED_MASTER_AGENT_PROMPT.md`. Current ZIP is untested migration candidate. Verify dependencies and RBAC regression before proceeding.
+## Phase outcome
+
+Read the documentation and inspected the existing foundation. No application code, routes, menus, schema or module statuses changed. Updated `DEVELOPMENT_STATUS.md`, `MODULE_ROADMAP.md`, `MODULE_DEPENDENCIES.md` and this handover. Nwidart v12.0.5 was already installed; IdentityAccess is enabled and all planned business modules are disabled.
+
+Commands: `git status --short`, `git diff`, `composer show nwidart/laravel-modules`, `composer validate --no-check-publish`, `php artisan module:list`, `php artisan route:list`, `php artisan route:list -v --path=admin`, `php artisan migrate:status`, and `php artisan test --no-ansi`. Route inspection found 27 IdentityAccess admin routes with web/auth/active-user/menu-access middleware and preserved `admin.*` names. No new routes or menu mappings were added.
+
+Regression result: 10 tests, 20 assertions passed outside the sandbox against in-memory SQLite. Inside the sandbox PHP reported the existing `vendor/autoload.php` unreadable, preventing PHPUnit startup. The configured MySQL service refused the connection even outside the sandbox, so migration status could not be checked. No migration was applied to the configured database; no rollback is required. SQLite test migrations are temporary and do not establish MySQL compatibility.
+
+Open issues: configured MySQL availability and migration history; incomplete coverage of CRUD, sidebar behavior, and last-super-admin safeguards; placeholder Finance/Reports routes; historical documentation may be stale. The available source prompt describes the RBAC foundation in detail but does not contain a detailed business-domain specification; confirm domain decisions during module design.
+
+## First actionable next step
+
+Check access to the intended MySQL service, then run `php artisan migrate:status` read-only. Before business development, obtain approval for Institution as required by `CONSOLIDATED_MASTER_AGENT_PROMPT.md`, and describe requirements, model, integration contracts, routes/menu mappings, authorization, UI and tests. Preserve existing route names and role/menu assignments.
+
+## Institution phase handover — 2026-11-05
+
+Implemented Institution: `modules/Institution/module.json`, `README.md`, `app/Providers`, `app/Models`, `app/Http`, `routes/web.php`, and `resources/views`; registered its PSR-4 namespace in `composer.json` and enabled it in `modules_statuses.json`. Added `database/migrations/2026_11_05_000100_create_institutions_table.php`, `database/seeders/InstitutionMenuSeeder.php`, invocation after existing role grants in `DatabaseSeeder.php`, and `tests/Feature/InstitutionTest.php`.
+
+The five `institutions.*` routes map to the `institutions` menu; all require web/auth/active.user/menu.access. Seeder does not assign roles, modify existing menus or restore soft-deleted menus. Run it explicitly on existing installations only after migration review, then use role-menu administration to grant access. Global access is intentional for this phase; per-institution scoping and domain relationships remain future work.
+
+Commands: `composer dump-autoload --no-scripts --no-interaction` (optimization temporarily disabled for generation, then restored in composer.json), `composer validate --no-check-publish`, `php artisan module:list`, `php artisan route:list -v --path=institutions`, `php artisan test --no-ansi`. Full suite passed 14 tests / 42 assertions against SQLite. No package was installed. Configured MySQL was unavailable in the prior foundation check; no persistent migration or seeding was performed. The migration's `down` drops the institutions table and its data; do not roll it back on a populated deployment without a data plan. Future foreign keys must be rolled back first.
+
+Next: check MySQL availability and migration status, review/apply the new migration and seed according to deployment procedures, then obtain approval and design AffiliationPrograms with versioned templates.

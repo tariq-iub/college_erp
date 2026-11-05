@@ -1,9 +1,9 @@
 {
     "name": "Institution",
     "alias": "institution",
-    "description": "Planned module \u2014 not implemented",
+    "description": "Institutional master records",
     "keywords": [],
     "priority": 1,
-    "providers": [],
+    "providers": ["Modules\\Institution\\Providers\\InstitutionServiceProvider"],
     "files": []
 }
