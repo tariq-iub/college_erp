@@ -1,10 +1,10 @@
 # Module roadmap
 
-The enabled IdentityAccess foundation is the dependency for all modules. Verification on SQLite passed; configured MySQL migration status remains unknown. Institution is implemented and enabled; the remaining business modules are disabled placeholders. Implement one approved phase at a time; each phase starts with a concrete design and ends with tests and handover updates.
+The enabled IdentityAccess foundation is the dependency for all modules. Verification on SQLite passed; configured MySQL migration status remains unknown. Institution, AffiliationPrograms and the initial AcademicStructure phase are implemented and enabled; the remaining business modules are disabled placeholders. Implement one approved phase at a time; each phase starts with a concrete design and ends with tests and handover updates.
 
 1. **Institution (implemented)** — institutional identity and organizational master data; establish stable identifiers and ownership boundaries.
-2. **AffiliationPrograms** — universities/affiliations and versioned program templates; published versions must protect historical enrollments.
-3. **AcademicStructure** — academic periods, organizational offerings and structure tied to template versions.
+2. **AffiliationPrograms (initial phase implemented)** — universities/affiliations and versioned program templates; published versions must protect historical enrollments.
+3. **AcademicStructure (initial phase implemented)** — academic periods, organizational offerings and structure tied to template versions.
 4. **FinanceAccounting foundation** — shared chart of accounts and centralized, balanced double-entry posting contracts before fee or payroll transactions.
 5. **Admissions** — application and admission workflows referencing offerings and fee contracts.
 6. **Students** — student identity, enrollment and lifecycle referencing admissions and academic versions.
@@ -17,3 +17,5 @@ The enabled IdentityAccess foundation is the dependency for all modules. Verific
 13. **WorkflowVisualization** — scenario-driven, privacy-aware interactive projections of supported workflows.
 
 Ordering is provisional: refine contracts and dependencies as each approved module is designed. Obtain approval before each subsequent module under the master contract.
+
+AffiliationPrograms now includes semester-level course, assessment and grade-band templates. AcademicStructure, Students and AcademicsAssessment still need to implement published-version references, course enrollment, teaching assignments, marks, attempts, grading calculations and results approval; template storage alone does not implement these workflows.

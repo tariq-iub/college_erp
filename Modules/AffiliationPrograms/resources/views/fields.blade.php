@@ -1,0 +1,5 @@
+<label for="title" class="form-label">Template title</label><input required id="title" name="title" value="{{ old('title', $version?->title) }}" class="form-control mb-2">
+<label for="duration_months" class="form-label">Duration (months)</label><input required type="number" min="1" max="1200" id="duration_months" name="duration_months" value="{{ old('duration_months', $version?->duration_months) }}" class="form-control mb-2">
+<label for="term_count" class="form-label">Number of terms</label><input required type="number" min="1" max="100" id="term_count" name="term_count" value="{{ old('term_count', $version?->term_count) }}" class="form-control mb-2">
+<label for="credit_hours" class="form-label">Credit hours</label><input required type="number" min="1" max="1000" id="credit_hours" name="credit_hours" value="{{ old('credit_hours', $version?->credit_hours) }}" class="form-control mb-2">
+<label for="requirements" class="form-label">Requirements</label><textarea id="requirements" name="requirements" class="form-control" maxlength="10000">{{ old('requirements', $version?->requirements) }}</textarea>

@@ -1,9 +1,9 @@
 {
     "name": "AcademicStructure",
     "alias": "academicstructure",
-    "description": "Planned module \u2014 not implemented",
+    "description": "Academic years, cohorts and semester schedules",
     "keywords": [],
     "priority": 3,
-    "providers": [],
+    "providers": ["Modules\\AcademicStructure\\Providers\\AcademicStructureServiceProvider"],
     "files": []
 }

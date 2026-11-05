@@ -1,8 +1,8 @@
 {
   "IdentityAccess": true,
   "Institution": true,
-  "AffiliationPrograms": false,
-  "AcademicStructure": false,
+  "AffiliationPrograms": true,
+  "AcademicStructure": true,
   "Admissions": false,
   "Students": false,
   "FacultyHR": false,

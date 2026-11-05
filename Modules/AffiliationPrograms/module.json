@@ -1,9 +1,9 @@
 {
     "name": "AffiliationPrograms",
     "alias": "affiliationprograms",
-    "description": "Planned module \u2014 not implemented",
+    "description": "University affiliations and versioned program templates",
     "keywords": [],
     "priority": 2,
-    "providers": [],
+    "providers": ["Modules\\AffiliationPrograms\\Providers\\AffiliationProgramsServiceProvider"],
     "files": []
 }

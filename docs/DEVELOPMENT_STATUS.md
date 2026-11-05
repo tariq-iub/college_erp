@@ -20,3 +20,25 @@ Restore access to the intended MySQL instance and inspect `php artisan migrate:s
 - `institutions.index/create/store/edit/update` all use web/auth/active.user/menu.access. The `institutions` menu maps `institutions.*`; no existing routes or mappings were changed.
 - Full regression: `php artisan test --no-ansi` outside sandbox, 14 tests and 42 assertions passed on in-memory SQLite. `composer validate --no-check-publish`, `php artisan module:list`, and `php artisan route:list -v --path=institutions` succeeded. MySQL migration status and MySQL execution remain unverified because the configured server refused connections. No persistent migration or seed was run.
 - Next: restore MySQL connectivity, inspect migration status and plan migration/seed deployment; design and obtain approval for AffiliationPrograms as the next module.
+
+## AffiliationPrograms phase — 2026-11-05
+
+- Implemented affiliations tied to institutions, programs tied to affiliations and numbered draft/published template versions. Published version edits/deletes are blocked through the UI and Eloquent model; direct query-builder or database writes bypass that guard. Future consumers must reference published version IDs and enforce published status.
+- Enabled module, added three additive tables with restricted foreign keys, seven protected `affiliation-programs.*` routes, an idempotent menu seeder without role grants, Bootstrap views and transactional auditing. Affiliation/program edit/deactivation, detailed curriculum, institution scoping and consumer integration remain unimplemented.
+- `composer validate --no-check-publish` and route inspection succeeded. Full suite passed 18 tests / 73 assertions against in-memory SQLite with isolated config/route/event cache paths. The first non-isolated run failed because existing cached routes and configuration were stale. Cleared the stale route cache; cached configuration remains. MySQL migration state remains unverified; no persistent migrations or seed were run.
+- Next: inspect MySQL migration status and plan deployment; obtain approval and design AcademicStructure, including an explicit published-version link.
+
+## Semester curriculum extension — 2026-11-05
+
+- Added version-owned semesters, courses, assessment components and grade thresholds, plus draft editor and published read-only display. Draft saves replace curriculum children in a transaction; child IDs are stable only after publication. Publishing checks contiguous semesters, course presence, assessment presence, total credits and a 0% grade threshold. No existing published data was modified.
+- Added `affiliation-programs.curriculum.show` and `.update` under the existing `affiliation-programs.*` menu, with web/auth/active.user/menu.access. Curriculum changes and audit records share a transaction. Concurrent saves and publication lock the template version row.
+- `php artisan test --no-ansi` with isolated config/route/event/view caches passed 22 tests / 103 assertions on in-memory SQLite; route middleware inspection passed. Configured MySQL remains unverified and no persistent migration was run. The first run found a Blade compilation error, which was fixed before the passing run.
+- Legacy published versions may have no curriculum; create a new draft to define one. Future enrollment, teaching and results must reference published IDs and decide assessment weighting, rounding, electives, prerequisites, attempts and result policies. Direct SQL/query-builder changes bypass application protection; no enrollment or results calculation is included.
+
+## AcademicStructure phase — 2026-11-05
+
+- Implemented academic years, cohorts referencing published complete curriculum versions, and scheduled curriculum semesters with editable dates. Cross-institution/cross-version selections, incomplete templates, dates outside an academic year and duplicate cohort-semester schedules are rejected. Create/update operations are audited transactionally.
+- Enabled AcademicStructure with six routes under `academic-structure.*`, protected by web/auth/active.user/menu.access. The idempotent menu seeder does not grant roles. Added a root migration with restricted foreign keys; no persistent migrations or seeders were run in this phase.
+- Full suite `php artisan test --no-ansi` passed 27 tests / 142 assertions on in-memory SQLite with isolated caches. Route middleware inspection and `composer validate --no-check-publish` succeeded. One intermediate test used an incompatible SQLite date-storage assertion; corrected and reran successfully.
+- Outside the sandbox, `php artisan migrate:status --no-ansi` connected to configured MySQL: Institution and initial AffiliationPrograms migrations ran; curriculum `000300` and AcademicStructure `000400` remain pending. Inspect backups and deploy both in order before enabling this workflow; then seed and assign its menu.
+- Limitations: no year/cohort edit or delete, schedule delete, calendar overlap enforcement, sections, individual course offerings, enrollment, teaching or results; menu access is global. MySQL migration execution has not been tested.
