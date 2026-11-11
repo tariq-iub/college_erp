@@ -20,6 +20,9 @@
 
 <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
     <div class="sidebar-logo">
+        <button type="button" class="erp-drawer-close" aria-label="Close navigation">
+            <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
         <a href="<?php echo e(route('dashboard')); ?>" class="logo logo-normal erp-brand" aria-label="<?php echo e(config('app.name')); ?> dashboard">
             <img src="<?php echo e(asset('assets/img/logo.png')); ?>" alt="">
             <span><?php echo e(config('app.name')); ?></span>

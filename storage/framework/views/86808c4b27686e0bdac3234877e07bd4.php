@@ -27,4 +27,4 @@
 <form class="card" style="max-width:700px" method="POST" action="<?php echo e(route('affiliation-programs.versions.update',$version)); ?>"><?php echo csrf_field(); ?> <?php echo method_field('PUT'); ?><div class="card-body"><?php echo $__env->make('affiliation-programs::fields', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><div class="mt-3"><button class="btn btn-primary">Save draft</button> <a class="btn btn-outline-secondary" href="<?php echo e(route('affiliation-programs.index')); ?>">Cancel</a></div></div></form></div>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH D:\Projects\www\college_erp\Modules/AffiliationPrograms\resources/views/edit.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH D:\Projects\www\college_erp\modules\AffiliationPrograms\resources\views\edit.blade.php ENDPATH**/ ?>

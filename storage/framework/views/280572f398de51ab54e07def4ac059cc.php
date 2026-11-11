@@ -1,4 +1,4 @@
-<?php $__env->startSection('title', __('Forbidden')); ?>
+<?php $__env->startSection('title', __('Not Found')); ?>
 
 <?php $__env->startSection('content'); ?>
 <main class="error-shell">
@@ -7,10 +7,10 @@
             <img src="<?php echo e(asset('assets/img/logo.png')); ?>" alt="">
             <span><?php echo e(config('app.name')); ?></span>
         </a>
-        <img src="<?php echo e(asset('assets/img/authentication/error-403.png')); ?>" class="error-illustration" alt="Forbidden access illustration">
-        <div class="error-code">Error 403</div>
-        <h1 id="error-title">Access denied</h1>
-        <p>You are signed in, but your current role does not authorize this page or action.</p>
+        <img src="<?php echo e(asset('assets/img/authentication/error-404.png')); ?>" class="error-illustration" alt="Page not found illustration">
+        <div class="error-code">Error 404</div>
+        <h1 id="error-title">Page not found</h1>
+        <p>The page may have been moved, deleted, or the address may be incorrect.</p>
         <div class="error-actions">
             <a href="javascript:history.back()" class="btn btn-outline-secondary"><i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Go back</a>
             <a href="<?php echo e(url('/')); ?>" class="btn btn-primary"><i class="ti ti-home me-2" aria-hidden="true"></i>Application home</a>
@@ -19,4 +19,4 @@
 </main>
 <?php $__env->stopSection(); ?>
 
-<?php echo $__env->make('errors::layout', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH D:\Projects\www\college_erp\resources\views/errors/403.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('errors::layout', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH D:\Projects\www\college_erp\resources\views/errors/404.blade.php ENDPATH**/ ?>

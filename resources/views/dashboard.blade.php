@@ -9,30 +9,48 @@
 
     @include('partials.alerts')
 
-    <div class="row g-3 mb-4">
-        @foreach ([
-            ['Users', $stats['users'], 'ti-users', 'All registered accounts'],
-            ['Active users', $stats['active_users'], 'ti-user-check', 'Accounts allowed to sign in'],
-            ['Roles', $stats['roles'], 'ti-user-shield', 'Access profiles'],
-            ['Menus', $stats['menus'], 'ti-menu-2', 'Protected navigation resources'],
-            ['Unauthorized / 24h', $stats['unauthorized'], 'ti-shield-exclamation', 'Recent denied requests'],
-        ] as [$label, $value, $icon, $description])
-            <div class="col-sm-6 col-xl">
-                <div class="card h-100">
-                    <div class="card-body d-flex align-items-start gap-3">
-                        <span class="resource-tree-icon" style="width: 48px; height: 48px;">
-                            <i class="ti {{ $icon }} fs-22" aria-hidden="true"></i>
-                        </span>
-                        <div>
-                            <span class="text-secondary small d-block">{{ $label }}</span>
-                            <strong class="fs-24 d-block text-gray-9 my-1">{{ number_format($value) }}</strong>
-                            <span class="text-secondary small">{{ $description }}</span>
-                        </div>
-                    </div>
+    @php
+        $activeShare = $stats['users'] > 0 ? min(100, (int) round($stats['active_users'] / $stats['users'] * 100)) : 0;
+    @endphp
+
+    <section class="dashboard-hero" aria-labelledby="account-overview">
+        <div>
+            <h2 id="account-overview">Account access</h2>
+            <p>Review who can sign in and monitor recent access activity.</p>
+        </div>
+        <div class="dashboard-coverage">
+            @if ($stats['users'] > 0)
+                <div class="d-flex justify-content-between gap-2 mb-2">
+                    <span>Active accounts</span>
+                    <strong>{{ $activeShare }}%</strong>
                 </div>
+                <div class="progress" role="progressbar" aria-label="Share of registered accounts active" aria-valuenow="{{ $activeShare }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width: {{ $activeShare }}%"></div>
+                </div>
+                <p class="small mt-2">{{ number_format($stats['active_users']) }} of {{ number_format($stats['users']) }} registered accounts</p>
+            @else
+                <p>No registered accounts to summarize.</p>
+            @endif
+        </div>
+    </section>
+
+    <dl class="dashboard-metrics">
+        @foreach ([
+            ['Users', $stats['users'], 'ti-users', 'blue'],
+            ['Active users', $stats['active_users'], 'ti-user-check', 'mint'],
+            ['Roles', $stats['roles'], 'ti-user-shield', 'violet'],
+            ['Menus', $stats['menus'], 'ti-menu-2', 'cyan'],
+            ['Denied requests · 24h', $stats['unauthorized'], 'ti-shield-exclamation', 'coral'],
+        ] as [$label, $value, $icon, $tone])
+            <div class="dashboard-metric dashboard-metric--{{ $tone }}">
+                <dt class="dashboard-metric-label">
+                    <span class="dashboard-metric-icon" aria-hidden="true"><i class="ti {{ $icon }}"></i></span>
+                    <span class="d-block mt-2">{{ $label }}</span>
+                </dt>
+                <dd class="dashboard-metric-value mb-0">{{ number_format($value) }}</dd>
             </div>
         @endforeach
-    </div>
+    </dl>
 
     <div class="card">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">

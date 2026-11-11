@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{{ asset('assets/plugins/tabler-icons/tabler-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}">
+    @include('partials.theme-styles')
 </head>
 <body class="error-page">
     @yield('content')

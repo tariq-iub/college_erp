@@ -38,20 +38,69 @@ $(document).ready(function(){
 	$('body').append('<div class="sidebar-overlay"></div>');
 
 
-	$(document).on('click', '#mobile_btn', function() {
-		$wrapper.toggleClass('slide-nav');
-		$('.sidebar-overlay').toggleClass('opened');
-		$('html').addClass('menu-opened');
-		$('#task_window').removeClass('opened');
-		return false;
-	});
+	const mobileNavigation = window.matchMedia('(max-width: 991.96px)');
+	const drawer = document.getElementById('sidebar');
+	const drawerTrigger = document.getElementById('mobile_btn');
+	const drawerClose = drawer?.querySelector('.erp-drawer-close');
 
-	$(".sidebar-overlay").on("click", function () {
-		$('html').removeClass('menu-opened');
-		$(this).removeClass('opened');
-		$wrapper.removeClass('slide-nav');
-		$('.sidebar-overlay').removeClass('opened');
+	function setDrawer(open, restoreFocus = true) {
+		if (!drawer || !drawerTrigger) return;
+		$wrapper.toggleClass('slide-nav', open);
+		$('.sidebar-overlay').toggleClass('opened', open);
+		$('html').toggleClass('menu-opened', open);
 		$('#task_window').removeClass('opened');
+		drawerTrigger.setAttribute('aria-expanded', String(open));
+
+		if (open) {
+			drawer.setAttribute('role', 'dialog');
+			drawer.setAttribute('aria-modal', 'true');
+
+		} else {
+			drawer.removeAttribute('role');
+			drawer.removeAttribute('aria-modal');
+		}
+
+		for (const section of document.querySelectorAll('.main-wrapper > .header, .main-wrapper > .page-wrapper')) {
+			section.inert = open;
+		}
+		if (open) {
+			const focusDrawer = () => {
+				if (drawer.hasAttribute('aria-modal') && !drawer.contains(document.activeElement)) {
+					drawerClose?.focus({preventScroll: true});
+				}
+			};
+			focusDrawer();
+			// The legacy sidebar can remain hidden during its entrance transition.
+			window.setTimeout(focusDrawer, 250);
+		} else if (restoreFocus && mobileNavigation.matches) {
+			drawerTrigger.focus({preventScroll: true});
+		}
+	}
+
+	$(document).on('click', '#mobile_btn', function (event) {
+		event.preventDefault();
+		if (mobileNavigation.matches) setDrawer(!$wrapper.hasClass('slide-nav'));
+	});
+	$('.sidebar-overlay, .erp-drawer-close').on('click', () => setDrawer(false));
+	mobileNavigation.addEventListener('change', () => setDrawer(false, false));
+	document.addEventListener('keydown', (event) => {
+		if (!drawer?.hasAttribute('aria-modal')) return;
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			setDrawer(false);
+		}
+		if (event.key === 'Tab') {
+			const links = [...drawer.querySelectorAll('a[href], button')].filter((element) => element.getClientRects().length);
+			const first = links[0];
+			const last = links[links.length - 1];
+			if (event.shiftKey && document.activeElement === first) {
+				event.preventDefault();
+				last?.focus();
+			} else if (!event.shiftKey && document.activeElement === last) {
+				event.preventDefault();
+				first?.focus();
+			}
+		}
 	});
 
 	// Logo Hide Btn
@@ -449,15 +498,15 @@ $(document).ready(function(){
 			}
 			if(!$(this).hasClass('subdrop')) {
 				$('ul', $(this).parents('ul:first')).slideUp(250);
-				$('a', $(this).parents('ul:first')).removeClass('subdrop');
+				$('a', $(this).parents('ul:first')).removeClass('subdrop').filter('[aria-expanded]').attr('aria-expanded', 'false');
 				$(this).next('ul').slideDown(350);
-				$(this).addClass('subdrop');
+				$(this).addClass('subdrop').filter('[aria-expanded]').attr('aria-expanded', 'true');
 			} else if($(this).hasClass('subdrop')) {
-				$(this).removeClass('subdrop');
+				$(this).removeClass('subdrop').filter('[aria-expanded]').attr('aria-expanded', 'false');
 				$(this).next('ul').slideUp(350);
 			}
 		});
-		$('.sidebar-menu ul li.submenu a.active').parents('li:last').children('a:first').addClass('active').trigger('click');
+
 	}
 
 	// Sidebar
@@ -474,7 +523,7 @@ $(document).ready(function(){
 			}
 			if(!$(this).hasClass('subdrop')) {
 				$('ul', $(this).parents('ul:first')).slideUp(250);
-				$('a', $(this).parents('ul:first')).removeClass('subdrop');
+				$('a', $(this).parents('ul:first')).removeClass('subdrop').filter('[aria-expanded]').attr('aria-expanded', 'false');
 				$(this).next('ul').slideDown(350);
 				$(this).addClass('subdrop');
 				console.log("0");

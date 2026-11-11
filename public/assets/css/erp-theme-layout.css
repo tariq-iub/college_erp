@@ -1,0 +1,89 @@
+.header {
+    border-color: var(--erp-border);
+    box-shadow: 0 2px 12px #1823430a;
+}
+.header .header-left { border-color: var(--erp-border); }
+.header .header-left .erp-brand img,
+.sidebar .sidebar-logo .erp-brand img { padding: 4px; background: #fff; border-radius: 10px; }
+.topbar-context { flex-direction: row; align-items: center; gap: 10px; padding-inline-start: 32px; }
+.topbar-context-label { font-size: .75rem; letter-spacing: 0; text-transform: none; }
+.topbar-context strong { font-size: .875rem; }
+.header .user-menu { padding-inline-end: 12px; }
+.header .user-menu .topbar-profile { gap: 8px; }
+.header .user-menu .topbar-profile .erp-account-name { display: none; }
+.header .topbar-profile::after { display: none; }
+
+.sidebar { background: var(--erp-nav); border-color: transparent; color: var(--erp-nav-text); }
+.sidebar .sidebar-logo { background: var(--erp-nav); border-color: #ffffff1a; }
+.sidebar .sidebar-logo .erp-brand { color: #fff; }
+.sidebar .sidebar-menu { padding: 22px 12px; }
+.sidebar .sidebar-menu > ul > li.submenu-open .submenu-hdr { color: #b4bfdf; }
+#sidebar #sidebar-menu .submenu-open ul li a {
+    border-radius: 10px;
+    color: var(--erp-nav-text);
+    background: transparent;
+    transition: background var(--erp-speed), color var(--erp-speed);
+}
+#sidebar #sidebar-menu .submenu-open ul li a :is(span, i) { color: inherit; }
+#sidebar #sidebar-menu .submenu-open ul li a:hover,
+#sidebar #sidebar-menu .submenu-open ul li a:focus-visible { background: var(--erp-nav-hover); color: #fff; }
+#sidebar #sidebar-menu .submenu-open ul > li.active > a,
+#sidebar #sidebar-menu > ul > li > ul > li.submenu > a.subdrop {
+    background: var(--erp-nav-active);
+    color: #fff;
+    box-shadow: inset 3px 0 #a5afff;
+}
+#sidebar #sidebar-menu .submenu-open ul > li.active > a :is(span, i),
+#sidebar #sidebar-menu > ul > li > ul > li.submenu > a.subdrop :is(span, i) { color: #fff; }
+#sidebar #sidebar-menu .menu-arrow {
+    top: 50%;
+    translate: 0 -50%;
+    background: #ffffff21;
+    color: var(--erp-nav-text);
+}
+#sidebar #sidebar-menu .menu-arrow::before { border-color: currentColor; }
+#sidebar #sidebar-menu .submenu-open ul { border-color: #ffffff18; }
+.sidebar .sidebar-logo #toggle_btn { background: #373f77; box-shadow: 0 3px 12px #11183255; }
+.sidebar :is(a, button):focus-visible { outline-color: #b9c2ff !important; }
+.sidebar-empty { color: var(--erp-nav-text); border-color: #ffffff55; }
+.erp-drawer-close { display: none; }
+
+.page-wrapper .content { max-width: 1680px; margin-inline: auto; padding: var(--erp-gap); padding-bottom: 2rem; }
+.page-header { margin-bottom: 1.5rem; }
+.page-header .page-title h1 { font-size: clamp(1.45rem, 2.35vw, 2.15rem); letter-spacing: -.035em; }
+.page-header .page-title p { max-width: 70ch; }
+.footer { font-size: .8125rem; }
+
+.auth-page, body.error-page { background: radial-gradient(ellipse at top left, #e5e7fc, transparent 60%), var(--erp-canvas); }
+.auth-card, .auth-single-card, .error-card { border-radius: 24px; box-shadow: var(--erp-shadow-raised); }
+.auth-intro { background: linear-gradient(135deg, #182343ed, #383879dc), url('../img/College.png') center / cover; }
+.auth-intro h1 { letter-spacing: -.045em; }
+
+@media (min-width: 1200px) {
+    .header .user-menu .topbar-profile { width: auto !important; padding-inline: 6px 12px; }
+    .header .user-menu .topbar-profile .erp-account-name { display: block; max-width: 14rem; color: var(--erp-text); font-size: .875rem; }
+}
+@media (max-width: 991.96px) {
+    .topbar-context { display: none; }
+    .sidebar { transition: margin-left var(--erp-speed); }
+    .slide-nav .sidebar { z-index: 1050; top: 0; width: min(20rem, 90vw); margin-left: 0; visibility: visible; }
+    .sidebar:not([aria-modal="true"]) { visibility: hidden; }
+    .sidebar .sidebar-logo { display: flex !important; padding-inline: 16px 52px; }
+    .sidebar .sidebar-logo .logo-small, .sidebar .sidebar-logo #toggle_btn { display: none !important; }
+    .sidebar .sidebar-inner { height: auto !important; }
+    .erp-drawer-close {
+        display: inline-grid;
+        place-items: center;
+        position: absolute;
+        right: 8px;
+        min-width: 44px;
+        min-height: 44px;
+        color: #fff;
+        background: transparent;
+        border: 0;
+        border-radius: var(--erp-radius-control);
+    }
+    .erp-drawer-close:hover { background: var(--erp-nav-hover); }
+    .sidebar-overlay.opened { top: 0; z-index: 1045; background: #121a37aa; }
+    html.menu-opened { overflow: hidden; }
+}

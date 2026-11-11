@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ asset('assets/plugins/icons/bootstrap/bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}">
+    @include('partials.theme-styles')
 
     @stack('css')
 </head>
@@ -28,10 +29,10 @@
     @include('partials.topbar')
     @include('partials.sidebar')
 
-    <div class="page-wrapper" id="main-content" tabindex="-1">
+    <main class="page-wrapper" id="main-content" tabindex="-1">
         @yield('content')
         @include('partials.footer')
-    </div>
+    </main>
 </div>
 
 <script src="{{ asset('assets/js/jquery-3.7.1.min.js') }}"></script>

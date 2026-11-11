@@ -1,0 +1,39 @@
+.dashboard-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(13rem, .6fr);
+    gap: 1.5rem;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding: clamp(1.25rem, 4vw, 2.75rem);
+    border-radius: 22px;
+    background: var(--erp-hero);
+    color: #fff;
+    box-shadow: var(--erp-shadow-raised);
+}
+.dashboard-hero h2 { color: #fff; margin: 0 0 .5rem; font-size: clamp(1.5rem, 3vw, 2.4rem); letter-spacing: -.035em; }
+.dashboard-hero p { color: #e2e6fc; margin-bottom: 0; }
+.dashboard-coverage { padding: 1rem; border: 1px solid #ffffff40; border-radius: 14px; background: #121b4155; }
+.dashboard-coverage .progress { height: .5rem; --bs-progress-bg: #ffffff36; --bs-progress-bar-bg: #b5c7ff; }
+.dashboard-coverage .progress-bar { background: var(--bs-progress-bar-bg); }
+.dashboard-coverage strong { font-variant-numeric: tabular-nums; }
+.dashboard-metrics { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); margin-bottom: 1.5rem; }
+.dashboard-metric {
+    --metric-ink: #35499e;
+    --metric-tint: #e6eeff;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--erp-border);
+    border-radius: var(--erp-radius);
+    background: linear-gradient(145deg, var(--metric-tint), #fff 95%);
+    box-shadow: var(--erp-shadow);
+    transition: box-shadow var(--erp-speed), transform var(--erp-speed);
+}
+.dashboard-metric:hover { transform: translateY(-2px); box-shadow: var(--erp-shadow-raised); }
+.dashboard-metric--mint { --metric-tint: #dcf5ec; --metric-ink: #20654e; }
+.dashboard-metric--violet { --metric-tint: #efe7ff; --metric-ink: #66429c; }
+.dashboard-metric--cyan { --metric-tint: #dff5f9; --metric-ink: #1c6071; }
+.dashboard-metric--coral { --metric-tint: #fce8ef; --metric-ink: #903956; }
+.dashboard-metric-icon { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 11px; background: #ffffffa8; color: var(--metric-ink); font-size: 1.25rem; }
+.dashboard-metric-label { color: var(--metric-ink); font-weight: 650; margin: 0 0 .15rem; }
+.dashboard-metric-value { color: var(--erp-navy); font-size: clamp(1.75rem, 3vw, 2.55rem); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+@media (max-width: 575.98px) { .dashboard-hero { grid-template-columns: 1fr; } }

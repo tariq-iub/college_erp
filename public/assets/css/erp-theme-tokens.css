@@ -1,0 +1,35 @@
+:root {
+    --erp-primary: #4249bb;
+    --erp-primary-dark: #303698;
+    --erp-navy: #182343;
+    --erp-canvas: #f3f5fc;
+    --erp-surface: #fff;
+    --erp-border: #e0e5f1;
+    --erp-input-border: #8995b2;
+    --erp-text: #232e48;
+    --erp-muted: #53617b;
+    --erp-focus: #4b54ca;
+    --erp-nav: #171f3b;
+    --erp-nav-text: #dae1fa;
+    --erp-nav-hover: #293354;
+    --erp-nav-active: #343e79;
+    --erp-radius: 16px;
+    --erp-radius-control: 10px;
+    --erp-shadow: 0 1px 2px #1823430a, 0 8px 24px #2235690a;
+    --erp-shadow-raised: 0 12px 32px #22356918;
+    --erp-hero: linear-gradient(115deg, #242c59, #353c84 67%, #4e4290);
+    --erp-font: "Inter", "Segoe UI", system-ui, sans-serif;
+    --erp-gap: clamp(1rem, 2.5vw, 2rem);
+    --erp-speed: 160ms;
+    --bs-body-color: var(--erp-text);
+    --bs-body-bg: var(--erp-canvas);
+    --bs-border-color: var(--erp-border);
+    --bs-link-color: var(--erp-primary);
+    --bs-link-hover-color: var(--erp-primary-dark);
+}
+
+body { font-family: var(--erp-font); font-size: .9375rem; line-height: 1.55; }
+a { color: var(--erp-primary); }
+a:hover { color: var(--erp-primary-dark); }
+.text-secondary, .text-muted { color: var(--erp-muted) !important; }
+::selection { background: #dedfff; color: var(--erp-navy); }
