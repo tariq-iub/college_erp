@@ -34,13 +34,13 @@
 
     <section class="dashboard-hero" aria-labelledby="account-overview">
         <div>
-            <h2 id="account-overview">Account access</h2>
+            <h2 id="account-overview">Account Access</h2>
             <p>Review who can sign in and monitor recent access activity.</p>
         </div>
         <div class="dashboard-coverage">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($stats['users'] > 0): ?>
                 <div class="d-flex justify-content-between gap-2 mb-2">
-                    <span>Active accounts</span>
+                    <span>Active Accounts</span>
                     <strong><?php echo e($activeShare); ?>%</strong>
                 </div>
                 <div class="progress" role="progressbar" aria-label="Share of registered accounts active" aria-valuenow="<?php echo e($activeShare); ?>" aria-valuemin="0" aria-valuemax="100">
@@ -71,25 +71,29 @@
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
     </dl>
 
-    <div class="card">
-        <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div>
-                <h2 class="fs-17 mb-1">Recent activity</h2>
-                <p class="text-secondary small mb-0">The latest audited changes across the platform.</p>
-            </div>
+    <?php if (isset($component)) { $__componentOriginal58a1d3adf3cc407e1116f306d0841ac4 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal58a1d3adf3cc407e1116f306d0841ac4 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.directory-table','data' => ['title' => 'Recent Activity','description' => 'The latest audited changes across the platform.']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('directory-table'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => 'Recent Activity','description' => 'The latest audited changes across the platform.']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+
+         <?php $__env->slot('tools', null, []); ?> 
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()->canAccessRoute('admin.activity-logs.index')): ?>
-                <a href="<?php echo e(route('admin.activity-logs.index')); ?>" class="btn btn-sm btn-outline-primary">View all activity</a>
+                <a href="<?php echo e(route('admin.activity-logs.index')); ?>" class="btn btn-sm btn-outline-primary">View All Activity</a>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead>
+         <?php $__env->endSlot(); ?>
+        <thead>
                     <tr>
                         <th scope="col">When</th>
                         <th scope="col">Event</th>
                         <th scope="col">Description</th>
-                        <th scope="col">Action by</th>
+                        <th scope="col">Action By</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -104,18 +108,39 @@
                             <td><?php echo e($activity->causer?->name ?? 'System'); ?></td>
                         </tr>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
-                        <tr>
-                            <td colspan="4" class="empty-state">
-                                <i class="ti ti-activity-heartbeat" aria-hidden="true"></i>
-                                No activity has been recorded yet.
-                            </td>
-                        </tr>
-                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            <?php if (isset($component)) { $__componentOriginalb815d8f7f9f7f843bec97f65a11b67e3 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalb815d8f7f9f7f843bec97f65a11b67e3 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.directory-empty','data' => ['columns' => '4','title' => 'No Activity Found','icon' => 'ti-activity-heartbeat']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('directory-empty'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['columns' => '4','title' => 'No Activity Found','icon' => 'ti-activity-heartbeat']); ?>
+<?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::processComponentKey($component); ?>
+No activity has been recorded yet. <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalb815d8f7f9f7f843bec97f65a11b67e3)): ?>
+<?php $attributes = $__attributesOriginalb815d8f7f9f7f843bec97f65a11b67e3; ?>
+<?php unset($__attributesOriginalb815d8f7f9f7f843bec97f65a11b67e3); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalb815d8f7f9f7f843bec97f65a11b67e3)): ?>
+<?php $component = $__componentOriginalb815d8f7f9f7f843bec97f65a11b67e3; ?>
+<?php unset($__componentOriginalb815d8f7f9f7f843bec97f65a11b67e3); ?>
+<?php endif; ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+     <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal58a1d3adf3cc407e1116f306d0841ac4)): ?>
+<?php $attributes = $__attributesOriginal58a1d3adf3cc407e1116f306d0841ac4; ?>
+<?php unset($__attributesOriginal58a1d3adf3cc407e1116f306d0841ac4); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal58a1d3adf3cc407e1116f306d0841ac4)): ?>
+<?php $component = $__componentOriginal58a1d3adf3cc407e1116f306d0841ac4; ?>
+<?php unset($__componentOriginal58a1d3adf3cc407e1116f306d0841ac4); ?>
+<?php endif; ?>
 </div>
 <?php $__env->stopSection(); ?>
 

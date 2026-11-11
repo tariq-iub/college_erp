@@ -27,7 +27,7 @@
 
         <div class="card" style="max-width: 900px;">
             <div class="card-header">
-                <h2 class="fs-17 mb-1">Role details</h2>
+                <h2 class="fs-17 mb-1">Role Details</h2>
                 <p class="text-secondary small mb-0">Use a stable slug because authorization rules can reference it.</p>
             </div>
             <div class="card-body">
@@ -80,7 +80,7 @@
             <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
                 <a href="{{ $editing ? route('admin.roles.show', $role) : route('admin.roles.index') }}" class="btn btn-outline-secondary">Cancel</a>
                 <button type="submit" class="btn btn-primary">
-                    <i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{{ $editing ? 'Save changes' : 'Create role' }}
+                    <i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{{ $editing ? 'Save Changes' : 'Create Role' }}
                 </button>
             </div>
         </div>

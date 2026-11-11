@@ -12,7 +12,15 @@ use Modules\IdentityAccess\Services\AuditService;
 
 class FeeTemplateController extends Controller
 {
-    public function index() { return view('affiliation-programs::fees.index', ['templates' => FeeTemplate::withCount('heads')->orderBy('title')->paginate(20)]); }
+    public function index()
+    {
+        $templates = FeeTemplate::withCount('heads')
+            ->withSum('heads as total_amount', 'amount')
+            ->orderBy('title')
+            ->paginate(20);
+
+        return view('affiliation-programs::fees.index', ['templates' => $templates]);
+    }
     public function create() { return view('affiliation-programs::fees.form', ['template' => new FeeTemplate]); }
     public function edit(FeeTemplate $feeTemplate) { return view('affiliation-programs::fees.form', ['template' => $feeTemplate]); }
     public function show(FeeTemplate $feeTemplate) {

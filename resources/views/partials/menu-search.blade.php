@@ -6,11 +6,11 @@
     <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title fs-5" id="menu-search-title">Search menus</h2>
+                <h2 class="modal-title" id="menu-search-title">Search Menus</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="px-3 pt-3">
-                <label class="visually-hidden" for="menu-search-input">Filter menus</label>
+                <label class="visually-hidden" for="menu-search-input">Filter Menus</label>
                 <input class="form-control" id="menu-search-input" type="search" placeholder="Filter by menu or section" autocomplete="off" aria-controls="menu-search-results">
             </div>
             <div class="modal-body">

@@ -11,7 +11,7 @@
 
     <div class="card filter-card mb-4">
         <div class="card-header">
-            <h2 class="fs-17 mb-1">Filter activity</h2>
+            <h2 class="fs-17 mb-1">Filter Activity</h2>
             <p class="text-secondary small mb-0">Narrow the audit trail by user, event, model, date, or IP address.</p>
         </div>
         <div class="card-body">
@@ -54,34 +54,23 @@
                 </div>
 
                 <div class="col-12 col-xl-4 ms-xl-auto d-flex flex-wrap justify-content-xl-end gap-2 filter-actions">
-                    <a href="{{ route('admin.activity-logs.index') }}" class="btn btn-outline-secondary">Clear filters</a>
+                    <a href="{{ route('admin.activity-logs.index') }}" class="btn btn-outline-secondary">Clear Filters</a>
                     <button type="submit" class="btn btn-primary">
-                        <i class="ti ti-filter me-2" aria-hidden="true"></i>Apply filters
+                        <i class="ti ti-filter me-2" aria-hidden="true"></i>Apply Filters
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div>
-                <h2 class="fs-17 mb-1">Audit trail</h2>
-                <p class="text-secondary small mb-0">Newest activities are shown first.</p>
-            </div>
-            <span class="meta-chip">{{ number_format($logs->total()) }} {{ Str::plural('activity', $logs->total()) }}</span>
-        </div>
-
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead>
+    <x-directory-table title="Audit Trail" description="Newest activities are shown first." :records="$logs" record-label="activity">
+        <thead>
                     <tr>
-                        <th scope="col">Date / time</th>
+                        <th scope="col">Date / Time</th>
                         <th scope="col">Activity</th>
                         <th scope="col">Subject</th>
-                        <th scope="col">Action by</th>
-                        <th scope="col">IP address</th>
+                        <th scope="col">Action By</th>
+                        <th scope="col">IP Address</th>
                         <th scope="col" class="text-end">Properties</th>
                     </tr>
                     </thead>
@@ -132,48 +121,31 @@
                                 <div class="action-group">
                                     <button type="button"
                                             class="action-btn js-activity-properties"
-                                            title="View properties"
-                                            aria-label="View properties for activity {{ $log->id }}"
+                                            View Properties"
+                                            View Properties for activity {{ $log->id }}"
                                             data-description="{{ $log->description }}"
                                             data-properties="{{ $properties }}">
                                         <i class="ti ti-code-dots" aria-hidden="true"></i>
                                     </button>
-                                    <a href="{{ route('admin.activity-logs.show', $log) }}" class="action-btn" title="Open activity" aria-label="Open activity {{ $log->id }}">
+                                    <a href="{{ route('admin.activity-logs.show', $log) }}" class="action-btn" title="Open Activity" aria-label="Open Activity {{ $log->id }}">
                                         <i class="ti ti-eye" aria-hidden="true"></i>
                                     </a>
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="6" class="empty-state">
-                                <i class="ti ti-activity-heartbeat" aria-hidden="true"></i>
-                                <strong class="d-block text-gray-9 mb-1">No matching activity</strong>
-                                Adjust the filters to broaden the audit trail.
-                            </td>
-                        </tr>
-                    @endforelse
+            <x-directory-empty columns="6" title="No Matching Activity" icon="ti-activity-heartbeat">Adjust the filters to broaden the audit trail.</x-directory-empty>
+        @endforelse
                     </tbody>
-                </table>
-            </div>
-        </div>
+    </x-directory-table>
 
-        @if ($logs->hasPages())
-            <div class="card-footer d-flex flex-wrap align-items-center gap-3">
-                <span class="text-secondary small">
-                    Showing {{ $logs->firstItem() ?? 0 }}–{{ $logs->lastItem() ?? 0 }} of {{ $logs->total() }}
-                </span>
-                <div class="ms-auto">{{ $logs->onEachSide(1)->links() }}</div>
-            </div>
-        @endif
-    </div>
 </div>
 
 <div class="modal fade" id="activity-properties-modal" tabindex="-1" aria-labelledby="activity-properties-title" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title fs-18" id="activity-properties-title">Activity properties</h2>
+                <h2 class="modal-title fs-18" id="activity-properties-title">Activity Properties</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">

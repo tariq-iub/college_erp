@@ -23,7 +23,7 @@
     @stack('css')
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip-link" href="#main-content">Skip to Main Content</a>
 
 <div class="main-wrapper">
     @include('partials.topbar')

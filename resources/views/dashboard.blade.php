@@ -15,13 +15,13 @@
 
     <section class="dashboard-hero" aria-labelledby="account-overview">
         <div>
-            <h2 id="account-overview">Account access</h2>
+            <h2 id="account-overview">Account Access</h2>
             <p>Review who can sign in and monitor recent access activity.</p>
         </div>
         <div class="dashboard-coverage">
             @if ($stats['users'] > 0)
                 <div class="d-flex justify-content-between gap-2 mb-2">
-                    <span>Active accounts</span>
+                    <span>Active Accounts</span>
                     <strong>{{ $activeShare }}%</strong>
                 </div>
                 <div class="progress" role="progressbar" aria-label="Share of registered accounts active" aria-valuenow="{{ $activeShare }}" aria-valuemin="0" aria-valuemax="100">
@@ -52,25 +52,18 @@
         @endforeach
     </dl>
 
-    <div class="card">
-        <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div>
-                <h2 class="fs-17 mb-1">Recent activity</h2>
-                <p class="text-secondary small mb-0">The latest audited changes across the platform.</p>
-            </div>
+    <x-directory-table title="Recent Activity" description="The latest audited changes across the platform.">
+        <x-slot:tools>
             @if (auth()->user()->canAccessRoute('admin.activity-logs.index'))
-                <a href="{{ route('admin.activity-logs.index') }}" class="btn btn-sm btn-outline-primary">View all activity</a>
+                <a href="{{ route('admin.activity-logs.index') }}" class="btn btn-sm btn-outline-primary">View All Activity</a>
             @endif
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead>
+        </x-slot:tools>
+        <thead>
                     <tr>
                         <th scope="col">When</th>
                         <th scope="col">Event</th>
                         <th scope="col">Description</th>
-                        <th scope="col">Action by</th>
+                        <th scope="col">Action By</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -85,17 +78,9 @@
                             <td>{{ $activity->causer?->name ?? 'System' }}</td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="4" class="empty-state">
-                                <i class="ti ti-activity-heartbeat" aria-hidden="true"></i>
-                                No activity has been recorded yet.
-                            </td>
-                        </tr>
-                    @endforelse
+            <x-directory-empty columns="4" title="No Activity Found" icon="ti-activity-heartbeat">No activity has been recorded yet.</x-directory-empty>
+        @endforelse
                     </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+    </x-directory-table>
 </div>
 @endsection

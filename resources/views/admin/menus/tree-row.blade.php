@@ -11,10 +11,10 @@
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <strong class="text-gray-9">{{ $item['name'] }}</strong>
                 @unless ($item['is_active'])
-                    <span class="status-badge status-inactive">Inactive</span>
+                    <x-status-badge :active="false" />
                 @endunless
                 @unless ($item['is_visible'])
-                    <span class="meta-chip">Hidden</span>
+                    <x-status-badge label="Hidden" />
                 @endunless
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
@@ -25,10 +25,10 @@
     </div>
 
     <div class="action-group">
-        <a href="{{ route('admin.menus.show', $item['id']) }}" class="action-btn" title="View menu" aria-label="View {{ $item['name'] }}">
+        <a href="{{ route('admin.menus.show', $item['id']) }}" class="action-btn" title="View Menu" aria-label="View {{ $item['name'] }}">
             <i class="ti ti-eye" aria-hidden="true"></i>
         </a>
-        <a href="{{ route('admin.menus.edit', $item['id']) }}" class="action-btn" title="Edit menu" aria-label="Edit {{ $item['name'] }}">
+        <a href="{{ route('admin.menus.edit', $item['id']) }}" class="action-btn" title="Edit Menu" aria-label="Edit {{ $item['name'] }}">
             <i class="ti ti-edit" aria-hidden="true"></i>
         </a>
     </div>

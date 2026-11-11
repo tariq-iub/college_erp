@@ -34,7 +34,7 @@
 .sidebar .sidebar-logo { background: var(--erp-nav); border-color: #ffffff1a; }
 .sidebar .sidebar-logo .erp-brand { color: #fff; }
 .sidebar .sidebar-menu { padding: 22px 12px; }
-.sidebar .sidebar-menu > ul > li.submenu-open .submenu-hdr { color: #b4bfdf; }
+.sidebar .sidebar-menu > ul > li.submenu-open .submenu-hdr { color: #b4bfdf; text-transform: none; }
 #sidebar #sidebar-menu .submenu-open ul li a {
     border-radius: 10px;
     color: var(--erp-nav-text);

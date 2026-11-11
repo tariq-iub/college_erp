@@ -14,7 +14,7 @@
                 <i class="ti ti-edit me-2" aria-hidden="true"></i>Edit
             </a>
             <a href="{{ route('admin.users.roles.edit', $user) }}" class="btn btn-primary">
-                <i class="ti ti-shield-cog me-2" aria-hidden="true"></i>Manage roles
+                <i class="ti ti-shield-cog me-2" aria-hidden="true"></i>Manage Roles
             </a>
         </x-slot:actions>
     </x-page-header>
@@ -28,10 +28,7 @@
                     <img src="{{ asset('assets/img/user.jpg') }}" class="profile-avatar mb-3" alt="">
                     <h2 class="fs-21 mb-1">{{ $user->name }}</h2>
                     <p class="text-secondary mb-3 text-break">{{ $user->email }}</p>
-                    <span @class(['status-badge', 'status-active' => $user->is_active, 'status-inactive' => ! $user->is_active])>
-                        <i @class(['ti', 'ti-circle-check' => $user->is_active, 'ti-circle-x' => ! $user->is_active]) aria-hidden="true"></i>
-                        {{ $user->is_active ? 'Active account' : 'Inactive account' }}
-                    </span>
+                    <x-status-badge :active="$user->is_active" :label="$user->is_active ? 'Active account' : 'Inactive account'" />
 
                     <hr class="my-4">
 
@@ -42,7 +39,7 @@
                         </a>
                     @endif
                         <a href="{{ route('admin.users.roles.edit', $user) }}" class="btn btn-outline-secondary">
-                            <i class="ti ti-user-shield me-2" aria-hidden="true"></i>Update role access
+                            <i class="ti ti-user-shield me-2" aria-hidden="true"></i>Update Role Access
                         </a>
                     </div>
                 </div>
@@ -52,7 +49,7 @@
         <div class="col-xl-8">
             <div class="card mb-4">
                 <div class="card-header">
-                    <h2 class="fs-17 mb-0">Account information</h2>
+                    <h2 class="fs-17 mb-0">Account Information</h2>
                 </div>
                 <div class="card-body">
                     <dl class="detail-meta mb-0">
@@ -79,7 +76,7 @@
             <div class="card">
                 <div class="card-header d-flex align-items-center justify-content-between gap-3">
                     <div>
-                        <h2 class="fs-17 mb-1">Assigned roles</h2>
+                        <h2 class="fs-17 mb-1">Assigned Roles</h2>
                         <p class="text-secondary small mb-0">Effective navigation access is calculated from active roles.</p>
                     </div>
                     <span class="meta-chip">{{ $user->roles->count() }} {{ Str::plural('role', $user->roles->count()) }}</span>
@@ -94,9 +91,7 @@
                                             <h3 class="fs-15 mb-1">{{ $role->name }}</h3>
                                             <code>{{ $role->slug }}</code>
                                         </div>
-                                        <span @class(['status-badge', 'status-active' => $role->is_active, 'status-inactive' => ! $role->is_active])>
-                                            {{ $role->is_active ? 'Active' : 'Inactive' }}
-                                        </span>
+                                        <x-status-badge :active="$role->is_active" />
                                     </div>
                                     <p class="text-secondary small mt-3 mb-0">{{ $role->description ?: 'No role description provided.' }}</p>
                                 </div>
@@ -118,14 +113,14 @@
         <div class="card border-danger mt-4">
             <div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
                 <div>
-                    <h2 class="fs-16 text-danger mb-1">Delete account</h2>
+                    <h2 class="fs-16 text-danger mb-1">Delete Account</h2>
                     <p class="text-secondary mb-0">This removes the account and revokes its access.</p>
                 </div>
                 <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Delete this user account?');">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-danger">
-                        <i class="ti ti-trash me-2" aria-hidden="true"></i>Delete user
+                        <i class="ti ti-trash me-2" aria-hidden="true"></i>Delete User
                     </button>
                 </form>
             </div>

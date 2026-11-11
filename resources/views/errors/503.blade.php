@@ -11,11 +11,11 @@
         </a>
         <img src="{{ asset('assets/img/authentication/error-5xx.png') }}" class="error-illustration" alt="Service unavailable illustration">
         <div class="error-code">Error 503</div>
-        <h1 id="error-title">Service unavailable</h1>
+        <h1 id="error-title">Service Unavailable</h1>
         <p>The service is temporarily unavailable because of maintenance or high demand. Please try again shortly.</p>
         <div class="error-actions">
-            <a href="javascript:history.back()" class="btn btn-outline-secondary"><i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Go back</a>
-            <a href="{{ url('/') }}" class="btn btn-primary"><i class="ti ti-refresh me-2" aria-hidden="true"></i>Try application home</a>
+            <a href="javascript:history.back()" class="btn btn-outline-secondary"><i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Go Back</a>
+            <a href="{{ url('/') }}" class="btn btn-primary"><i class="ti ti-refresh me-2" aria-hidden="true"></i>Try Application Home</a>
         </div>
     </section>
 </main>

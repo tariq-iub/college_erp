@@ -16,9 +16,9 @@ use Modules\IdentityAccess\Services\AuditService;
 class AcademicMasterController extends Controller
 {
     private const TYPES = [
-        'levels' => [ProgramLevel::class, 'Program levels'],
+        'levels' => [ProgramLevel::class, 'Program Levels'],
         'faculties' => [Faculty::class, 'Faculties'],
-        'fee-heads' => [FeeHead::class, 'Fee heads'],
+        'fee-heads' => [FeeHead::class, 'Fee Heads'],
         'programs' => [CatalogProgram::class, 'Programs'],
     ];
 

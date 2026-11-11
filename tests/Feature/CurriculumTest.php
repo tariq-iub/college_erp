@@ -25,7 +25,7 @@ class CurriculumTest extends TestCase {
  public function test_curriculum_is_validated_published_and_immutable(): void {
   $v=$this->setupVersion();
   $this->post(route('affiliation-programs.versions.publish',$v))->assertSessionHasErrors('curriculum');
-  $this->get(route('affiliation-programs.curriculum.show',$v))->assertOk()->assertSee('Add semester');
+  $this->get(route('affiliation-programs.curriculum.show',$v))->assertOk()->assertSee('Add Semester');
   $this->put(route('affiliation-programs.curriculum.update',$v),$this->curriculum())->assertRedirect();
   $this->assertDatabaseHas('curriculum_courses',['code'=>'CS101','title'=>'Computing']); $this->assertDatabaseCount('curriculum_assessments',2);
   $this->post(route('affiliation-programs.versions.publish',$v))->assertRedirect();

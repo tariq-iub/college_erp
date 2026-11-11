@@ -23,7 +23,7 @@
     <?php echo $__env->yieldPushContent('css'); ?>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip-link" href="#main-content">Skip to Main Content</a>
 
 <div class="main-wrapper">
     <?php echo $__env->make('partials.topbar', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>

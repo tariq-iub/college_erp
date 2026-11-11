@@ -10,7 +10,7 @@
         subtitle="Choose the active roles that determine this user's authorized menus and routes.">
         <x-slot:actions>
             <a href="{{ route('admin.users.show', $user) }}" class="btn btn-outline-secondary">
-                <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Back to user
+                <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Back to User
             </a>
         </x-slot:actions>
     </x-page-header>
@@ -67,7 +67,7 @@
             <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
                 <a href="{{ route('admin.users.show', $user) }}" class="btn btn-outline-secondary">Cancel</a>
                 <button type="submit" class="btn btn-primary">
-                    <i class="ti ti-device-floppy me-2" aria-hidden="true"></i>Save role access
+                    <i class="ti ti-device-floppy me-2" aria-hidden="true"></i>Save Role Access
                 </button>
             </div>
         </div>

@@ -8,11 +8,14 @@
 }
 .card .card-header, .card .card-footer { background: var(--erp-surface); border-color: var(--erp-border); padding: 1rem 1.25rem; }
 .card .card-header { border-radius: var(--erp-radius) var(--erp-radius) 0 0; }
-.content .card :is(.card-title, .card-header :is(h2, h3, h4, h5, h6), .card-body > h2) {
+.card :is(h2, h3, h4, h5, h6).card-header,
+.card .card-header :is(h2, h3, h4, h5, h6),
+.content .card :is(.card-title, .card-body > h2) {
     font-size: 1.25rem !important;
     font-weight: 650;
     line-height: 1.3;
 }
+.card :is(h2, h3, h4, h5, h6).card-header { margin-bottom: 0; }
 .card .card-footer { border-radius: 0 0 var(--erp-radius) var(--erp-radius); }
 .card .card-body { min-width: 0; }
 .card .card-body > :last-child { margin-bottom: 0; }
@@ -57,7 +60,7 @@
 .form-control.is-invalid, .form-select.is-invalid { border-color: #a12648; }
 
 .table { --bs-table-color: var(--erp-text); --bs-table-bg: transparent; --bs-table-hover-bg: #f2f4ff; font-variant-numeric: tabular-nums; }
-.content .table > thead > tr > th, .table .thead-light th { color: #435276; background: #eef1fa; font-size: .76rem; letter-spacing: .035em; }
+.content .table > thead > tr > th, .table .thead-light th { color: #435276; background: #eef1fa; font-size: .76rem; letter-spacing: .035em; text-transform: none; }
 .table > :not(caption) > * > * { padding: .82rem 1rem; border-color: var(--erp-border); }
 .table-hover > tbody > tr:hover > * { background: #f4f5fe; }
 .table-responsive { scrollbar-color: #a7b1ce transparent; }
@@ -72,6 +75,7 @@
 .dropdown-menu .dropdown-item:hover, .dropdown-menu .dropdown-item:focus { background: #edf0fc; color: var(--erp-navy); }
 .modal-content, .offcanvas, .toast { border-color: var(--erp-border); box-shadow: var(--erp-shadow-raised); }
 .modal-content, .toast, .alert { border-radius: var(--erp-radius-control); }
+#menu-search-title { font-size: 1.25rem; font-weight: 650; line-height: 1.3; }
 .alert-success { --bs-alert-bg: #e7f6ef; --bs-alert-color: #20583f; --bs-alert-border-color: #bce6d0; }
 .alert-danger { --bs-alert-bg: #fceaf0; --bs-alert-color: #84223f; --bs-alert-border-color: #f1c3d0; }
 .alert-warning { --bs-alert-bg: #fff4df; --bs-alert-color: #774908; --bs-alert-border-color: #f2d8a2; }

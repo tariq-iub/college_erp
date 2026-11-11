@@ -27,7 +27,7 @@
 
         <div class="card" style="max-width: 1000px;">
             <div class="card-header">
-                <h2 class="fs-17 mb-1">Menu configuration</h2>
+                <h2 class="fs-17 mb-1">Menu Configuration</h2>
                 <p class="text-secondary small mb-0">Visible items appear in the sidebar; route patterns define the protected route family.</p>
             </div>
             <div class="card-body">
@@ -142,7 +142,7 @@
             <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
                 <a href="{{ $editing ? route('admin.menus.show', $menu) : route('admin.menus.index') }}" class="btn btn-outline-secondary">Cancel</a>
                 <button type="submit" class="btn btn-primary">
-                    <i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{{ $editing ? 'Save changes' : 'Create menu' }}
+                    <i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{{ $editing ? 'Save Changes' : 'Create Menu' }}
                 </button>
             </div>
         </div>

@@ -17,7 +17,7 @@
                     <i class="bi {{ $item['icon'] ?: 'bi-circle' }} me-1" aria-hidden="true"></i>{{ $item['name'] }}
                 </strong>
                 @if (! $item['is_active'])
-                    <span class="status-badge status-inactive">Inactive</span>
+                    <x-status-badge :active="false" />
                 @endif
                 @if (! $item['is_visible'])
                     <span class="meta-chip">Hidden</span>

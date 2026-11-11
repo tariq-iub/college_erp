@@ -17,10 +17,10 @@
 
         <div class="error-actions">
             <a href="javascript:history.back()" class="btn btn-outline-secondary">
-                <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Go back
+                <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Go Back
             </a>
             <a href="{{ url('/') }}" class="btn btn-primary">
-                <i class="ti ti-home me-2" aria-hidden="true"></i>Application home
+                <i class="ti ti-home me-2" aria-hidden="true"></i>Application Home
             </a>
         </div>
     </section>

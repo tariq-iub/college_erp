@@ -82,6 +82,21 @@ class AcademicMasterTest extends TestCase
         $this->delete(route('academics.fee-heads.destroy', $head))->assertRedirect();
     }
 
+    public function test_fee_template_directory_displays_the_sum_of_linked_fee_heads(): void
+    {
+        $this->manager(['academic-fee-templates']);
+        $template = FeeTemplate::create(['title' => 'Standard Template']);
+        FeeTemplate::create(['title' => 'Empty Template']);
+        $tuition = FeeHead::create(['title' => 'Tuition']);
+        $library = FeeHead::create(['title' => 'Library']);
+        $template->heads()->create(['fee_head_id' => $tuition->id, 'amount' => '1100.25', 'is_refundable' => true]);
+        $template->heads()->create(['fee_head_id' => $library->id, 'amount' => '234.42', 'is_optional' => true]);
+
+        $this->get(route('academics.fee-templates.index'))
+            ->assertOk()
+            ->assertSeeTextInOrder(['Total Amount', 'Empty Template', '0.00', 'Standard Template', '1,334.67']);
+    }
+
     public function test_menu_seeder_preserves_assignments_and_keeps_legacy_entries_outside_academics(): void
     {
         $legacy = Menu::create(['name'=>'Affiliation programs','slug'=>'affiliation-programs','route_name'=>'affiliation-programs.index','route_pattern'=>'affiliation-programs.*','is_active'=>true,'is_visible'=>true]);

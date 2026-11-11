@@ -8,15 +8,15 @@
     <x-page-header title="Users" subtitle="Manage user accounts, access status, and assigned roles.">
         <x-slot:actions>
             <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
-                <i class="ti ti-user-plus me-2" aria-hidden="true"></i>Create user
+                <i class="ti ti-user-plus me-2" aria-hidden="true"></i>Create User
             </a>
         </x-slot:actions>
     </x-page-header>
 
     @include('partials.alerts')
 
-    <div class="card">
-        <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <x-directory-table title="User Directory" :records="$users" record-label="user">
+        <x-slot:tools>
             <form method="GET" action="{{ route('admin.users.index') }}" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1" role="search">
                 <div class="position-relative flex-grow-1" style="max-width: 420px;">
                     <label for="user-search" class="visually-hidden">Search users</label>
@@ -35,15 +35,8 @@
                     <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">Clear</a>
                 @endif
             </form>
-            <span class="text-secondary small">
-                {{ number_format($users->total()) }} {{ Str::plural('user', $users->total()) }}
-            </span>
-        </div>
-
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead>
+        </x-slot:tools>
+        <thead>
                     <tr>
                         <th scope="col">User</th>
                         <th scope="col">Status</th>
@@ -67,10 +60,7 @@
                                 </div>
                             </td>
                             <td>
-                                <span @class(['status-badge', 'status-active' => $user->is_active, 'status-inactive' => ! $user->is_active])>
-                                    <i @class(['ti', 'ti-circle-check' => $user->is_active, 'ti-circle-x' => ! $user->is_active]) aria-hidden="true"></i>
-                                    {{ $user->is_active ? 'Active' : 'Inactive' }}
-                                </span>
+                                <x-status-badge :active="$user->is_active" />
                             </td>
                             <td>
                                 <div class="d-flex flex-wrap gap-1">
@@ -87,20 +77,20 @@
                             </td>
                             <td>
                                 <div class="action-group">
-                                    <a href="{{ route('admin.users.show', $user) }}" class="action-btn" title="View user" aria-label="View {{ $user->name }}">
+                                    <a href="{{ route('admin.users.show', $user) }}" class="action-btn" title="View User" aria-label="View {{ $user->name }}">
                                         <i class="ti ti-eye" aria-hidden="true"></i>
                                     </a>
-                                    <a href="{{ route('admin.users.edit', $user) }}" class="action-btn" title="Edit user" aria-label="Edit {{ $user->name }}">
+                                    <a href="{{ route('admin.users.edit', $user) }}" class="action-btn" title="Edit User" aria-label="Edit {{ $user->name }}">
                                         <i class="ti ti-edit" aria-hidden="true"></i>
                                     </a>
-                                    <a href="{{ route('admin.users.roles.edit', $user) }}" class="action-btn" title="Manage roles" aria-label="Manage roles for {{ $user->name }}">
+                                    <a href="{{ route('admin.users.roles.edit', $user) }}" class="action-btn" title="Manage Roles" aria-label="Manage Roles for {{ $user->name }}">
                                         <i class="ti ti-shield-cog" aria-hidden="true"></i>
                                     </a>
                                     @if (auth()->id() !== $user->id)
                                         <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Delete this user account?');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="action-btn action-danger" title="Delete user" aria-label="Delete {{ $user->name }}">
+                                            <button type="submit" class="action-btn action-danger" title="Delete User" aria-label="Delete {{ $user->name }}">
                                                 <i class="ti ti-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
@@ -109,27 +99,9 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="5" class="empty-state">
-                                <i class="ti ti-users-off" aria-hidden="true"></i>
-                                <strong class="d-block text-gray-9 mb-1">No users found</strong>
-                                <span>Try a different search or create a new account.</span>
-                            </td>
-                        </tr>
-                    @endforelse
+            <x-directory-empty columns="5" title="No Users Found" icon="ti-users-off">Try a different search or create a new account.</x-directory-empty>
+        @endforelse
                     </tbody>
-                </table>
-            </div>
-        </div>
-
-        @if ($users->hasPages())
-            <div class="card-footer d-flex flex-wrap align-items-center gap-3">
-                <span class="text-secondary small">
-                    Showing {{ $users->firstItem() ?? 0 }}–{{ $users->lastItem() ?? 0 }} of {{ $users->total() }}
-                </span>
-                <div class="ms-auto">{{ $users->onEachSide(1)->links() }}</div>
-            </div>
-        @endif
-    </div>
+    </x-directory-table>
 </div>
 @endsection
