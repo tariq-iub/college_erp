@@ -10,7 +10,7 @@
         subtitle="Select the navigation and route resources available to this role.">
         <x-slot:actions>
             <a href="{{ route('admin.roles.show', $role) }}" class="btn btn-outline-secondary">
-                <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Back to role
+                <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Back to Role
             </a>
         </x-slot:actions>
     </x-page-header>
@@ -32,10 +32,10 @@
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="select-all-menus">
-                        <i class="ti ti-checks me-1" aria-hidden="true"></i>Select all
+                        <i class="ti ti-checks me-1" aria-hidden="true"></i>Select All
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="clear-all-menus">
-                        <i class="ti ti-x me-1" aria-hidden="true"></i>Clear all
+                        <i class="ti ti-x me-1" aria-hidden="true"></i>Clear All
                     </button>
                 </div>
             </div>
@@ -62,7 +62,7 @@
             <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
                 <a href="{{ route('admin.roles.show', $role) }}" class="btn btn-outline-secondary">Cancel</a>
                 <button type="submit" class="btn btn-primary">
-                    <i class="ti ti-device-floppy me-2" aria-hidden="true"></i>Save menu access
+                    <i class="ti ti-device-floppy me-2" aria-hidden="true"></i>Save Menu Access
                 </button>
             </div>
         </div>

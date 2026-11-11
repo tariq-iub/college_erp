@@ -8,7 +8,7 @@
     <x-page-header title="Sidebar Menus" subtitle="Manage the navigation records that also enforce backend route authorization.">
         <x-slot:actions>
             <a href="{{ route('admin.menus.create') }}" class="btn btn-primary">
-                <i class="ti ti-menu-deep me-2" aria-hidden="true"></i>Create menu
+                <i class="ti ti-menu-deep me-2" aria-hidden="true"></i>Create Menu
             </a>
         </x-slot:actions>
     </x-page-header>
@@ -25,7 +25,7 @@
 
     <div class="card">
         <div class="card-header">
-            <h2 class="fs-17 mb-1">Menu hierarchy</h2>
+            <h2 class="fs-17 mb-1">Menu Hierarchy</h2>
             <p class="text-secondary small mb-0">Items are shown in configured sort order. Nested items inherit their visual placement from their parent.</p>
         </div>
         <div class="card-body">

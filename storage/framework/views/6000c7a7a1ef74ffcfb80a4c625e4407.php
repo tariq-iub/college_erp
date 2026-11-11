@@ -44,9 +44,9 @@ unset($__defined_vars, $__key, $__value); ?>
         </div>
     </div>
 
-    <ul class="table-top-head" aria-label="Page controls">
+    <ul class="table-top-head" aria-label="Page Controls">
         <li>
-            <button type="button" class="page-control" id="collapse-header" title="Collapse header" aria-label="Collapse header">
+            <button type="button" class="page-control" id="collapse-header" title="Collapse Header" aria-label="Collapse Header">
                 <i class="ti ti-chevron-up" aria-hidden="true"></i>
             </button>
         </li>

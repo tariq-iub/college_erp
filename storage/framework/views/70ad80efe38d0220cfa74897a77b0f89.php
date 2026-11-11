@@ -18,21 +18,24 @@
     <link rel="stylesheet" href="<?php echo e(asset('assets/plugins/icons/bootstrap/bootstrap-icons.min.css')); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('assets/css/style.css')); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('assets/css/college-erp.css')); ?>">
+    <?php echo $__env->make('partials.theme-styles', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     <?php echo $__env->yieldPushContent('css'); ?>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip-link" href="#main-content">Skip to Main Content</a>
 
 <div class="main-wrapper">
     <?php echo $__env->make('partials.topbar', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     <?php echo $__env->make('partials.sidebar', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
-    <div class="page-wrapper" id="main-content" tabindex="-1">
+    <main class="page-wrapper" id="main-content" tabindex="-1">
         <?php echo $__env->yieldContent('content'); ?>
         <?php echo $__env->make('partials.footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-    </div>
+    </main>
 </div>
+
+<?php echo $__env->make('partials.menu-search', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
 <script src="<?php echo e(asset('assets/js/jquery-3.7.1.min.js')); ?>"></script>
 <script src="<?php echo e(asset('assets/js/feather.min.js')); ?>"></script>

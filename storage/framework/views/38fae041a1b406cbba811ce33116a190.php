@@ -28,30 +28,48 @@
 
     <?php echo $__env->make('partials.alerts', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
-    <div class="row g-3 mb-4">
-        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = [
-            ['Users', $stats['users'], 'ti-users', 'All registered accounts'],
-            ['Active users', $stats['active_users'], 'ti-user-check', 'Accounts allowed to sign in'],
-            ['Roles', $stats['roles'], 'ti-user-shield', 'Access profiles'],
-            ['Menus', $stats['menus'], 'ti-menu-2', 'Protected navigation resources'],
-            ['Unauthorized / 24h', $stats['unauthorized'], 'ti-shield-exclamation', 'Recent denied requests'],
-        ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$label, $value, $icon, $description]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
-            <div class="col-sm-6 col-xl">
-                <div class="card h-100">
-                    <div class="card-body d-flex align-items-start gap-3">
-                        <span class="resource-tree-icon" style="width: 48px; height: 48px;">
-                            <i class="ti <?php echo e($icon); ?> fs-22" aria-hidden="true"></i>
-                        </span>
-                        <div>
-                            <span class="text-secondary small d-block"><?php echo e($label); ?></span>
-                            <strong class="fs-24 d-block text-gray-9 my-1"><?php echo e(number_format($value)); ?></strong>
-                            <span class="text-secondary small"><?php echo e($description); ?></span>
-                        </div>
-                    </div>
+    <?php
+        $activeShare = $stats['users'] > 0 ? min(100, (int) round($stats['active_users'] / $stats['users'] * 100)) : 0;
+    ?>
+
+    <section class="dashboard-hero" aria-labelledby="account-overview">
+        <div>
+            <h2 id="account-overview">Account access</h2>
+            <p>Review who can sign in and monitor recent access activity.</p>
+        </div>
+        <div class="dashboard-coverage">
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($stats['users'] > 0): ?>
+                <div class="d-flex justify-content-between gap-2 mb-2">
+                    <span>Active accounts</span>
+                    <strong><?php echo e($activeShare); ?>%</strong>
                 </div>
+                <div class="progress" role="progressbar" aria-label="Share of registered accounts active" aria-valuenow="<?php echo e($activeShare); ?>" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width: <?php echo e($activeShare); ?>%"></div>
+                </div>
+                <p class="small mt-2"><?php echo e(number_format($stats['active_users'])); ?> of <?php echo e(number_format($stats['users'])); ?> registered accounts</p>
+            <?php else: ?>
+                <p>No registered accounts to summarize.</p>
+            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        </div>
+    </section>
+
+    <dl class="dashboard-metrics">
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = [
+            ['Users', $stats['users'], 'ti-users', 'blue'],
+            ['Active users', $stats['active_users'], 'ti-user-check', 'mint'],
+            ['Roles', $stats['roles'], 'ti-user-shield', 'violet'],
+            ['Menus', $stats['menus'], 'ti-menu-2', 'cyan'],
+            ['Denied requests · 24h', $stats['unauthorized'], 'ti-shield-exclamation', 'coral'],
+        ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$label, $value, $icon, $tone]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+            <div class="dashboard-metric dashboard-metric--<?php echo e($tone); ?>">
+                <dt class="dashboard-metric-label">
+                    <span class="dashboard-metric-icon" aria-hidden="true"><i class="ti <?php echo e($icon); ?>"></i></span>
+                    <span class="d-block mt-2"><?php echo e($label); ?></span>
+                </dt>
+                <dd class="dashboard-metric-value mb-0"><?php echo e(number_format($value)); ?></dd>
             </div>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
-    </div>
+    </dl>
 
     <div class="card">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">

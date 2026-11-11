@@ -10,8 +10,8 @@
             <a href="{{ route('admin.menus.index') }}" class="btn btn-outline-secondary">
                 <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Menus
             </a>
-            <a href="{{ route('admin.menus.edit', $menu) }}" class="btn btn-primary">
-                <i class="ti ti-edit me-2" aria-hidden="true"></i>Edit menu
+            <a href="{{ route('admin.menus.edit', $menu) }}" class="btn btn-outline-primary">
+                <i class="ti ti-edit me-2" aria-hidden="true"></i>Edit Menu
             </a>
         </x-slot:actions>
     </x-page-header>
@@ -30,11 +30,9 @@
                             <div>
                                 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                     <h2 class="fs-22 mb-0">{{ $menu->name }}</h2>
-                                    <span @class(['status-badge', 'status-active' => $menu->is_active, 'status-inactive' => ! $menu->is_active])>
-                                        {{ $menu->is_active ? 'Active' : 'Inactive' }}
-                                    </span>
+                                    <x-status-badge :active="$menu->is_active" />
                                     @unless ($menu->is_visible)
-                                        <span class="meta-chip">Hidden</span>
+                                        <x-status-badge label="Hidden" />
                                     @endunless
                                 </div>
                                 <code>{{ $menu->slug }}</code>
@@ -75,7 +73,7 @@
         <div class="col-xl-4">
             <div class="card h-100">
                 <div class="card-header">
-                    <h2 class="fs-17 mb-1">Authorized roles</h2>
+                    <h2 class="fs-17 mb-1">Authorized Roles</h2>
                     <p class="text-secondary small mb-0">Roles currently assigned to this resource.</p>
                 </div>
                 <div class="card-body">
@@ -97,14 +95,14 @@
     <div class="card border-danger mt-4">
         <div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
             <div>
-                <h2 class="fs-16 text-danger mb-1">Delete menu</h2>
+                <h2 class="fs-16 text-danger mb-1">Delete Menu</h2>
                 <p class="text-secondary mb-0">Menus with child items must be reorganized before they can be deleted.</p>
             </div>
             <form method="POST" action="{{ route('admin.menus.destroy', $menu) }}" onsubmit="return confirm('Delete this menu resource?');">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger">
-                    <i class="ti ti-trash me-2" aria-hidden="true"></i>Delete menu
+                    <i class="ti ti-trash me-2" aria-hidden="true"></i>Delete Menu
                 </button>
             </form>
         </div>

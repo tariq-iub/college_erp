@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="<?php echo e(asset('assets/plugins/icons/bootstrap/bootstrap-icons.min.css')); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('assets/css/style.css')); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('assets/css/college-erp.css')); ?>">
+    <?php echo $__env->make('partials.theme-styles', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     <?php echo $__env->yieldPushContent('css'); ?>
 </head>
@@ -28,10 +29,10 @@
     <?php echo $__env->make('partials.topbar', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     <?php echo $__env->make('partials.sidebar', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
-    <div class="page-wrapper" id="main-content" tabindex="-1">
+    <main class="page-wrapper" id="main-content" tabindex="-1">
         <?php echo $__env->yieldContent('content'); ?>
         <?php echo $__env->make('partials.footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-    </div>
+    </main>
 </div>
 
 <script src="<?php echo e(asset('assets/js/jquery-3.7.1.min.js')); ?>"></script>

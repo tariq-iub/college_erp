@@ -8,7 +8,7 @@
     <x-page-header title="Activity Details" subtitle="Inspect the complete audit record and captured request context.">
         <x-slot:actions>
             <a href="{{ route('admin.activity-logs.index') }}" class="btn btn-outline-secondary">
-                <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Activity log
+                <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Activity Log
             </a>
         </x-slot:actions>
     </x-page-header>
@@ -58,7 +58,7 @@
                         </div>
                     </dl>
 
-                    <h3 class="fs-16 mb-3">Recorded properties</h3>
+                    <h3 class="fs-16 mb-3">Recorded Properties</h3>
                     <pre class="json-viewer">{{ json_encode($activity->properties ?? (object) [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</pre>
                 </div>
             </div>
@@ -94,7 +94,7 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h2 class="fs-17 mb-0">Request context</h2>
+                    <h2 class="fs-17 mb-0">Request Context</h2>
                 </div>
                 <div class="card-body">
                     <dl class="mb-0">

@@ -3,7 +3,7 @@
         <div class="alert alert-success alert-dismissible fade show d-flex align-items-start" role="status">
             <i class="ti ti-circle-check fs-20 me-2 mt-1" aria-hidden="true"></i>
             <div class="flex-grow-1"><?php echo e(session('success')); ?></div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss success message"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss Success Message"></button>
         </div>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
@@ -11,7 +11,7 @@
         <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start" role="alert">
             <i class="ti ti-alert-circle fs-20 me-2 mt-1" aria-hidden="true"></i>
             <div class="flex-grow-1"><?php echo e(session('error')); ?></div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss error message"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss Error Message"></button>
         </div>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
@@ -26,7 +26,7 @@
                     <li><?php echo e($error); ?></li>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
             </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss validation errors"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss Validation Errors"></button>
         </div>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div>

@@ -470,6 +470,17 @@ body {
     color: #851923;
 }
 
+.action-btn.action-success {
+    border-color: #badbcc;
+    color: #0f5132;
+}
+
+.action-btn.action-success:hover {
+    border-color: #0f5132;
+    background: #d1e7dd;
+    color: #0a2e20;
+}
+
 .action-group {
     display: flex;
     justify-content: flex-end;

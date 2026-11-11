@@ -5,7 +5,7 @@
         && $currentUser->canAccessRoute('admin.users.show');
 ?>
 
-<header class="header" aria-label="Application header">
+<header class="header" aria-label="Application Header">
     <div class="main-header">
         <div class="header-left active">
             <a href="<?php echo e(route('dashboard')); ?>" class="logo logo-normal erp-brand" aria-label="<?php echo e(config('app.name')); ?> dashboard">
@@ -17,7 +17,7 @@
             </a>
         </div>
 
-        <a id="mobile_btn" class="mobile_btn" href="#sidebar" aria-label="Open navigation menu" aria-controls="sidebar">
+        <a id="mobile_btn" class="mobile_btn" href="#sidebar" aria-label="Open Navigation Menu" aria-controls="sidebar" aria-expanded="false">
             <span class="bar-icon" aria-hidden="true">
                 <span></span>
                 <span></span>
@@ -25,24 +25,31 @@
             </span>
         </a>
 
-        <div class="topbar-context" aria-hidden="true">
-            <span class="topbar-context-label">Workspace</span>
-            <strong><?php echo $__env->yieldContent('page-title', 'Dashboard'); ?></strong>
-        </div>
+        <nav class="topbar-context" aria-label="Breadcrumb">
+            <a class="topbar-context-label" href="<?php echo e(route('dashboard')); ?>">Workspace</a>
+            <i class="ti ti-chevron-right" aria-hidden="true"></i>
+            <strong aria-current="page"><?php echo $__env->yieldContent('page-title', 'Dashboard'); ?></strong>
+        </nav>
 
-        <ul class="nav user-menu ms-auto">
+        <button type="button" class="erp-menu-search-trigger" data-bs-toggle="modal" data-bs-target="#menu-search-modal" aria-label="Search Menus" aria-haspopup="dialog">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <span>Search Menus</span>
+        </button>
+
+        <ul class="nav user-menu">
             <li class="nav-item nav-item-box">
-                <a href="javascript:void(0);" id="btnFullscreen" class="win-maximize" title="Toggle full screen" aria-label="Toggle full screen">
+                <a href="javascript:void(0);" id="btnFullscreen" class="win-maximize" title="Toggle Full Screen" aria-label="Toggle Full Screen">
                     <i class="ti ti-maximize" aria-hidden="true"></i>
                 </a>
             </li>
             <li class="nav-item dropdown has-arrow main-drop profile-nav">
-                <a href="javascript:void(0);" class="nav-link userset topbar-profile" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
+                <a href="javascript:void(0);" class="nav-link userset topbar-profile" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open Account Menu">
                     <span class="user-info p-0">
                         <span class="user-letter">
-                            <img src="<?php echo e(asset('assets/img/user.jpg')); ?>" alt="<?php echo e($currentUser->name); ?>" class="img-fluid">
+                            <img src="<?php echo e(asset('assets/img/user.jpg')); ?>" alt="" class="img-fluid">
                         </span>
                     </span>
+                    <span class="erp-account-name text-truncate"><?php echo e($currentUser->name); ?></span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-end menu-drop-user">
                     <div class="profileset d-flex align-items-center">
@@ -56,7 +63,7 @@
                     </div>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canViewProfile): ?>
                         <a class="dropdown-item" href="<?php echo e(route('admin.users.show', $currentUser)); ?>">
-                            <i class="ti ti-user-circle me-2" aria-hidden="true"></i>My account
+                            <i class="ti ti-user-circle me-2" aria-hidden="true"></i>My Account
                         </a>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <a class="dropdown-item" href="<?php echo e(route('dashboard')); ?>">
@@ -66,7 +73,7 @@
                     <form method="POST" action="<?php echo e(route('logout')); ?>">
                         <?php echo csrf_field(); ?>
                         <button type="submit" class="dropdown-item logout">
-                            <i class="ti ti-logout me-2" aria-hidden="true"></i>Sign out
+                            <i class="ti ti-logout me-2" aria-hidden="true"></i>Sign Out
                         </button>
                     </form>
                 </div>
@@ -74,17 +81,17 @@
         </ul>
 
         <div class="dropdown mobile-user-menu">
-            <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
+            <a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open Account Menu">
                 <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
             </a>
             <div class="dropdown-menu dropdown-menu-end">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canViewProfile): ?>
-                    <a class="dropdown-item" href="<?php echo e(route('admin.users.show', $currentUser)); ?>">My account</a>
+                    <a class="dropdown-item" href="<?php echo e(route('admin.users.show', $currentUser)); ?>">My Account</a>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <a class="dropdown-item" href="<?php echo e(route('dashboard')); ?>">Dashboard</a>
                 <form method="POST" action="<?php echo e(route('logout')); ?>">
                     <?php echo csrf_field(); ?>
-                    <button type="submit" class="dropdown-item text-danger">Sign out</button>
+                    <button type="submit" class="dropdown-item text-danger">Sign Out</button>
                 </form>
             </div>
         </div>

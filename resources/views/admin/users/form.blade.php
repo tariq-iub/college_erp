@@ -32,7 +32,7 @@
             <div class="col-xl-8">
                 <div class="card h-100">
                     <div class="card-header">
-                        <h2 class="fs-17 mb-1">Account details</h2>
+                        <h2 class="fs-17 mb-1">Account Details</h2>
                         <p class="text-secondary mb-0 small">Identity and sign-in information for this user.</p>
                     </div>
                     <div class="card-body">
@@ -103,7 +103,7 @@
             <div class="col-xl-4">
                 <div class="card h-100">
                     <div class="card-header">
-                        <h2 class="fs-17 mb-1">Role assignment</h2>
+                        <h2 class="fs-17 mb-1">Role Assignment</h2>
                         <p class="text-secondary mb-0 small">Roles determine available menus and routes.</p>
                     </div>
                     <div class="card-body">
@@ -140,7 +140,7 @@
         <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
             <a href="{{ $editing ? route('admin.users.show', $user) : route('admin.users.index') }}" class="btn btn-outline-secondary">Cancel</a>
             <button type="submit" class="btn btn-primary">
-                <i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{{ $editing ? 'Save changes' : 'Create user' }}
+                <i class="ti ti-device-floppy me-2" aria-hidden="true"></i>{{ $editing ? 'Save Changes' : 'Create User' }}
             </button>
         </div>
     </form>

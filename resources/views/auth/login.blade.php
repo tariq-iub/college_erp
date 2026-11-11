@@ -11,9 +11,8 @@
                 <span>{{ config('app.name') }}</span>
             </a>
             <div>
-                <span class="auth-eyebrow">Institutional administration</span>
-                <h1 id="auth-intro-title">Secure access to your college operations.</h1>
-                <p>Manage users, roles, authorized menus, reports, and audit history from one protected workspace.</p>
+                <h1 id="auth-intro-title">College Administration</h1>
+                <p>Access your institution’s academic and administrative tools from one workspace.</p>
             </div>
             <div class="auth-security-note">
                 <i class="ti ti-shield-lock" aria-hidden="true"></i>
@@ -27,7 +26,7 @@
                 <span>{{ config('app.name') }}</span>
             </div>
             <div class="mb-4">
-                <h2 id="sign-in-title" class="fs-26 mb-2">Welcome back</h2>
+                <h2 id="sign-in-title" class="fs-26 mb-2">Welcome Back</h2>
                 <p class="text-secondary mb-0">Sign in with your authorized account.</p>
             </div>
 
@@ -46,7 +45,7 @@
                 <div class="mb-3">
                     <div class="d-flex align-items-center justify-content-between gap-2">
                         <label for="password" class="form-label">Password</label>
-                        <a href="{{ route('password.request') }}" class="small fw-semibold">Forgot password?</a>
+                        <a href="{{ route('password.request') }}" class="small fw-semibold">Forgot Password?</a>
                     </div>
                     <input id="password" class="form-control" type="password" name="password" autocomplete="current-password" required>
                 </div>
@@ -55,7 +54,7 @@
                     <label class="form-check-label" for="remember">Keep me signed in on this device</label>
                 </div>
                 <button type="submit" class="btn btn-primary w-100">
-                    <i class="ti ti-login me-2" aria-hidden="true"></i>Sign in
+                    <i class="ti ti-login me-2" aria-hidden="true"></i>Sign In
                 </button>
             </form>
         </section>

@@ -18,21 +18,24 @@
     <link rel="stylesheet" href="{{ asset('assets/plugins/icons/bootstrap/bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}">
+    @include('partials.theme-styles')
 
     @stack('css')
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip-link" href="#main-content">Skip to Main Content</a>
 
 <div class="main-wrapper">
     @include('partials.topbar')
     @include('partials.sidebar')
 
-    <div class="page-wrapper" id="main-content" tabindex="-1">
+    <main class="page-wrapper" id="main-content" tabindex="-1">
         @yield('content')
         @include('partials.footer')
-    </div>
+    </main>
 </div>
+
+@include('partials.menu-search')
 
 <script src="{{ asset('assets/js/jquery-3.7.1.min.js') }}"></script>
 <script src="{{ asset('assets/js/feather.min.js') }}"></script>

@@ -14,7 +14,7 @@
                 <i class="ti ti-edit me-2" aria-hidden="true"></i>Edit
             </a>
             <a href="{{ route('admin.roles.menus.edit', $role) }}" class="btn btn-primary">
-                <i class="ti ti-lock-access me-2" aria-hidden="true"></i>Assign menus
+                <i class="ti ti-lock-access me-2" aria-hidden="true"></i>Assign Menus
             </a>
         </x-slot:actions>
     </x-page-header>
@@ -31,9 +31,7 @@
                     <div>
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                             <h2 class="fs-22 mb-0">{{ $role->name }}</h2>
-                            <span @class(['status-badge', 'status-active' => $role->is_active, 'status-inactive' => ! $role->is_active])>
-                                {{ $role->is_active ? 'Active' : 'Inactive' }}
-                            </span>
+                            <x-status-badge :active="$role->is_active" />
                         </div>
                         <code>{{ $role->slug }}</code>
                         <p class="text-secondary mt-3 mb-0">{{ $role->description ?: 'No description provided for this role.' }}</p>
@@ -51,7 +49,7 @@
         <div class="col-xl-5">
             <div class="card h-100">
                 <div class="card-header">
-                    <h2 class="fs-17 mb-1">Assigned users</h2>
+                    <h2 class="fs-17 mb-1">Assigned Users</h2>
                     <p class="text-secondary small mb-0">Users currently carrying this role.</p>
                 </div>
                 <div class="card-body p-0">
@@ -63,9 +61,7 @@
                                     <strong class="d-block text-truncate">{{ $user->name }}</strong>
                                     <small class="text-secondary d-block text-truncate">{{ $user->email }}</small>
                                 </span>
-                                <span @class(['status-badge', 'status-active' => $user->is_active, 'status-inactive' => ! $user->is_active, 'ms-auto'])>
-                                    {{ $user->is_active ? 'Active' : 'Inactive' }}
-                                </span>
+                                <x-status-badge :active="$user->is_active" class="ms-auto" />
                             </a>
                         @empty
                             <div class="empty-state">
@@ -82,7 +78,7 @@
             <div class="card h-100">
                 <div class="card-header d-flex align-items-center justify-content-between gap-3">
                     <div>
-                        <h2 class="fs-17 mb-1">Authorized menus</h2>
+                        <h2 class="fs-17 mb-1">Authorized Menus</h2>
                         <p class="text-secondary small mb-0">Menu records also protect their matching backend routes.</p>
                     </div>
                     <a href="{{ route('admin.roles.menus.edit', $role) }}" class="btn btn-sm btn-outline-primary">Manage</a>
@@ -109,14 +105,14 @@
         <div class="card border-danger mt-4">
             <div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
                 <div>
-                    <h2 class="fs-16 text-danger mb-1">Delete role</h2>
+                    <h2 class="fs-16 text-danger mb-1">Delete Role</h2>
                     <p class="text-secondary mb-0">Deleting this role removes its user and menu associations.</p>
                 </div>
                 <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" onsubmit="return confirm('Delete this role?');">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-danger">
-                        <i class="ti ti-trash me-2" aria-hidden="true"></i>Delete role
+                        <i class="ti ti-trash me-2" aria-hidden="true"></i>Delete Role
                     </button>
                 </form>
             </div>

@@ -19,3 +19,11 @@ The enabled IdentityAccess foundation is the dependency for all modules. Verific
 Ordering is provisional: refine contracts and dependencies as each approved module is designed. Obtain approval before each subsequent module under the master contract.
 
 AffiliationPrograms now includes semester-level course, assessment and grade-band templates. AcademicStructure, Students and AcademicsAssessment still need to implement published-version references, course enrollment, teaching assignments, marks, attempts, grading calculations and results approval; template storage alone does not implement these workflows.
+
+Academics master data is partially implemented. Complete Manage Programs and fee-template administration, connect the catalog to existing affiliation programs without changing historical references, and verify deployment before proceeding to further modules.
+
+Academics management now includes catalog programs, program levels, faculties, fee heads and templates, plus optional links to existing affiliation programs. Later admissions and finance phases must establish fee assessment, historical fee snapshots and centralized accounting integration.
+
+## Standalone Academics redesign
+
+Standalone University Listing and basic program management are the current Academics scope. University affiliation design is deferred.

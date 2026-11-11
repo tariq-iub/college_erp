@@ -18,8 +18,11 @@
     };
 ?>
 
-<aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+<aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
     <div class="sidebar-logo">
+        <button type="button" class="erp-drawer-close" aria-label="Close Navigation">
+            <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
         <a href="<?php echo e(route('dashboard')); ?>" class="logo logo-normal erp-brand" aria-label="<?php echo e(config('app.name')); ?> dashboard">
             <img src="<?php echo e(asset('assets/img/logo.png')); ?>" alt="">
             <span><?php echo e(config('app.name')); ?></span>
@@ -27,13 +30,13 @@
         <a href="<?php echo e(route('dashboard')); ?>" class="logo-small erp-brand-small" aria-label="<?php echo e(config('app.name')); ?> dashboard">
             <img src="<?php echo e(asset('assets/img/logo.png')); ?>" alt="">
         </a>
-        <a id="toggle_btn" href="javascript:void(0);" class="active" aria-label="Collapse navigation menu">
+        <a id="toggle_btn" href="javascript:void(0);" class="active" aria-label="Collapse Navigation Menu">
             <i data-feather="chevrons-right" class="feather-16" aria-hidden="true"></i>
         </a>
     </div>
 
     <div class="sidebar-inner">
-        <nav id="sidebar-menu" class="sidebar-menu" aria-label="Authorized menu">
+        <nav id="sidebar-menu" class="sidebar-menu" aria-label="Authorized Menu">
             <ul>
                 <li class="submenu-open">
                     <h2 class="submenu-hdr">Navigation</h2>

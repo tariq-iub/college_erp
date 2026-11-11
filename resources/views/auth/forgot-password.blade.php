@@ -12,7 +12,7 @@
         <div class="resource-tree-icon mx-auto mb-3" style="width: 56px; height: 56px;">
             <i class="ti ti-mail-forward fs-24" aria-hidden="true"></i>
         </div>
-        <h1 id="reset-title" class="fs-26 mb-2 text-center">Reset your password</h1>
+        <h1 id="reset-title" class="fs-26 mb-2 text-center">Reset Your Password</h1>
         <p class="text-secondary text-center mb-4">Enter your account email and we will send a secure reset link.</p>
 
         @if (session('status'))
@@ -29,11 +29,11 @@
                 <input id="email" class="form-control" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required autofocus>
             </div>
             <button type="submit" class="btn btn-primary w-100">
-                <i class="ti ti-send me-2" aria-hidden="true"></i>Email reset link
+                <i class="ti ti-send me-2" aria-hidden="true"></i>Email Reset Link
             </button>
         </form>
         <a class="btn btn-outline-secondary w-100 mt-3" href="{{ route('login') }}">
-            <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Back to sign in
+            <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Back to Sign In
         </a>
     </section>
 </main>

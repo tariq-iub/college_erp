@@ -1,0 +1,35 @@
+@props(['title', 'description' => null, 'records' => null, 'recordLabel' => 'record'])
+
+<div {{ $attributes->class(['card']) }}>
+    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+            <h2 class="fs-17 {{ $description ? 'mb-1' : 'mb-0' }}">{{ $title }}</h2>
+            @if ($description)
+                <p class="text-secondary small mb-0">{{ $description }}</p>
+            @endif
+        </div>
+
+        {{ $tools ?? '' }}
+
+        @if ($records)
+            <span class="meta-chip">{{ number_format($records->total()) }} {{ Str::plural($recordLabel, $records->total()) }}</span>
+        @endif
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle" aria-label="{{ $title }}">
+                {{ $slot }}
+            </table>
+        </div>
+    </div>
+
+    @if ($records?->hasPages())
+        <div class="card-footer d-flex flex-wrap align-items-center gap-3">
+            <span class="text-secondary small">
+                Showing {{ $records->firstItem() ?? 0 }}–{{ $records->lastItem() ?? 0 }} of {{ $records->total() }}
+            </span>
+            <div class="ms-auto">{{ $records->onEachSide(1)->links() }}</div>
+        </div>
+    @endif
+</div>
