@@ -10,7 +10,7 @@
             <a href="{{ route('admin.menus.index') }}" class="btn btn-outline-secondary">
                 <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Menus
             </a>
-            <a href="{{ route('admin.menus.edit', $menu) }}" class="btn btn-primary">
+            <a href="{{ route('admin.menus.edit', $menu) }}" class="btn btn-outline-primary">
                 <i class="ti ti-edit me-2" aria-hidden="true"></i>Edit menu
             </a>
         </x-slot:actions>

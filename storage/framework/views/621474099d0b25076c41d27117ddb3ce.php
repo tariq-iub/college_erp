@@ -17,7 +17,7 @@
             </a>
         </div>
 
-        <a id="mobile_btn" class="mobile_btn" href="#sidebar" aria-label="Open navigation menu" aria-controls="sidebar">
+        <a id="mobile_btn" class="mobile_btn" href="#sidebar" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
             <span class="bar-icon" aria-hidden="true">
                 <span></span>
                 <span></span>
@@ -25,10 +25,11 @@
             </span>
         </a>
 
-        <div class="topbar-context" aria-hidden="true">
-            <span class="topbar-context-label">Workspace</span>
-            <strong><?php echo $__env->yieldContent('page-title', 'Dashboard'); ?></strong>
-        </div>
+        <nav class="topbar-context" aria-label="Breadcrumb">
+            <a class="topbar-context-label" href="<?php echo e(route('dashboard')); ?>">Workspace</a>
+            <i class="ti ti-chevron-right" aria-hidden="true"></i>
+            <strong aria-current="page"><?php echo $__env->yieldContent('page-title', 'Dashboard'); ?></strong>
+        </nav>
 
         <ul class="nav user-menu ms-auto">
             <li class="nav-item nav-item-box">
@@ -40,9 +41,10 @@
                 <a href="javascript:void(0);" class="nav-link userset topbar-profile" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
                     <span class="user-info p-0">
                         <span class="user-letter">
-                            <img src="<?php echo e(asset('assets/img/user.jpg')); ?>" alt="<?php echo e($currentUser->name); ?>" class="img-fluid">
+                            <img src="<?php echo e(asset('assets/img/user.jpg')); ?>" alt="" class="img-fluid">
                         </span>
                     </span>
+                    <span class="erp-account-name text-truncate"><?php echo e($currentUser->name); ?></span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-end menu-drop-user">
                     <div class="profileset d-flex align-items-center">

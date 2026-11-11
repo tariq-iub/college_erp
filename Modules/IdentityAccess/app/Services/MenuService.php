@@ -4,7 +4,9 @@ namespace Modules\IdentityAccess\Services;
 
 use Modules\IdentityAccess\Models\Menu;
 use App\Models\User;
+use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Route;
 
 class MenuService
 {
@@ -69,5 +71,31 @@ class MenuService
     public function fullTree(): Collection
     {
         return $this->buildTree(Menu::query()->orderBy('sort_order')->orderBy('name')->get());
+    }
+
+    public function searchableForUser(User $user): array
+    {
+        $results = [];
+        $walk = function (iterable $nodes, array $parents = []) use (&$walk, &$results, $user): void {
+            foreach ($nodes as $node) {
+                $routeName = $node['route_name'] ?? null;
+                $route = $routeName ? Route::getRoutes()->getByName($routeName) : null;
+                if ($route && in_array('GET', $route->methods(), true) && $this->authorization->canAccessRoute($user, $routeName)) {
+                    try {
+                        $results[] = [
+                            'name' => $node['name'],
+                            'path' => implode(' / ', $parents),
+                            'url' => route($routeName, $node['route_parameters'] ?? []),
+                        ];
+                    } catch (UrlGenerationException) {
+                        // A menu with missing route parameters has no usable destination.
+                    }
+                }
+                $walk($node['children'] ?? [], [...$parents, $node['name']]);
+            }
+        };
+        $walk($this->forUser($user));
+
+        return $results;
     }
 }

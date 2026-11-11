@@ -42,3 +42,21 @@ Restore access to the intended MySQL instance and inspect `php artisan migrate:s
 - Full suite `php artisan test --no-ansi` passed 27 tests / 142 assertions on in-memory SQLite with isolated caches. Route middleware inspection and `composer validate --no-check-publish` succeeded. One intermediate test used an incompatible SQLite date-storage assertion; corrected and reran successfully.
 - Outside the sandbox, `php artisan migrate:status --no-ansi` connected to configured MySQL: Institution and initial AffiliationPrograms migrations ran; curriculum `000300` and AcademicStructure `000400` remain pending. Inspect backups and deploy both in order before enabling this workflow; then seed and assign its menu.
 - Limitations: no year/cohort edit or delete, schedule delete, calendar overlap enforcement, sections, individual course offerings, enrollment, teaching or results; menu access is global. MySQL migration execution has not been tested.
+
+## Academics master data — partial implementation
+
+Added an Academics menu seeder with University Listing, university affiliation CRUD, an additive migration for program levels, faculties, programs, fee heads, fee templates and fee-template heads, and an idempotent program-level seeder. Existing university affiliations and published program references remain in place. University routes use `auth`, `active.user` and `menu.access`, with `universities.*` mapped by the new menu seeder. Existing installations must run the seeder and grant the menu to appropriate roles after applying migrations through their deployment process.
+
+The program catalog, fee-head and fee-template management screens, Manage Programs submenu, examples seed data and integration from the new program catalog to existing affiliation programs are still outstanding. No persistent migration or seeder was run. The additive migration rollback drops all six new master tables and their data. The suite passed 29 tests / 150 assertions on isolated SQLite; MySQL migration execution remains unverified.
+
+## Academics master data — prior approach
+
+The AffiliationPrograms module now provides University Listing and separate Manage Programs menus for catalog programs, program levels, faculties, fee heads, fee templates, and the existing affiliation/curriculum workflow. Catalog programs can optionally be linked to existing affiliation programs without changing their IDs or published template references. Fee templates support ordered master fee heads, decimal amounts, optional and refundable flags. Changes are validated and audited. The example fee data is provided as an explicit `ExampleFeeTemplateSeeder`; it creates an inactive example template and is not run by the default seeder.
+
+The additive `2026_11_11_000110_link_affiliation_program_catalog` migration depends on the academic master migration and preserves existing rows with a nullable catalog link. The Academics seeder reparents existing affiliation and AcademicStructure menu records while retaining their IDs, route patterns and role assignments. New menus require role assignment. Routes use the existing auth, active-user and menu-access middleware.
+
+Full suite passed 35 tests / 197 assertions using isolated SQLite and Laravel caches. Route inspection verified middleware on the new `academics.*` routes. No persistent migrations or seeders were run and MySQL execution was not verified. The migration rollback removes the catalog link, while rolling back the earlier master migration deletes the new master tables and their data.
+
+## Standalone Academics redesign
+
+University Listing now manages standalone university records. The directory stores university name, optional code, website, contact details, location and status. Manage Programs uses the standalone program, level, faculty and fee tables. The full SQLite suite passed 34 tests with 199 assertions.

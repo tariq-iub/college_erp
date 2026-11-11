@@ -9,9 +9,8 @@
                 <span><?php echo e(config('app.name')); ?></span>
             </a>
             <div>
-                <span class="auth-eyebrow">Institutional administration</span>
-                <h1 id="auth-intro-title">Secure access to your college operations.</h1>
-                <p>Manage users, roles, authorized menus, reports, and audit history from one protected workspace.</p>
+                <h1 id="auth-intro-title">College administration</h1>
+                <p>Access your institution’s academic and administrative tools from one workspace.</p>
             </div>
             <div class="auth-security-note">
                 <i class="ti ti-shield-lock" aria-hidden="true"></i>

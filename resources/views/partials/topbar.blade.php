@@ -31,7 +31,12 @@
             <strong aria-current="page">@yield('page-title', 'Dashboard')</strong>
         </nav>
 
-        <ul class="nav user-menu ms-auto">
+        <button type="button" class="erp-menu-search-trigger" data-bs-toggle="modal" data-bs-target="#menu-search-modal" aria-label="Search menus" aria-haspopup="dialog">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <span>Search menus</span>
+        </button>
+
+        <ul class="nav user-menu">
             <li class="nav-item nav-item-box">
                 <a href="javascript:void(0);" id="btnFullscreen" class="win-maximize" title="Toggle full screen" aria-label="Toggle full screen">
                     <i class="ti ti-maximize" aria-hidden="true"></i>
