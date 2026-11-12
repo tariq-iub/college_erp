@@ -1,2 +1,0 @@
-<dl <?php echo e($attributes->class('ndb:divide-y ndb:divide-zinc-200/90 ndb:dark:divide-zinc-800')); ?>><?php echo e($slot); ?></dl>
-<?php /**PATH D:\Projects\www\college_erp\vendor\newdebugbar\newdebugbar\resources\views\components\inspector-definition-list.blade.php ENDPATH**/ ?>
