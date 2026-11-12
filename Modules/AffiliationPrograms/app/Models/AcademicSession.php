@@ -1,7 +1,8 @@
 <?php
 
-namespace Modules\AcademicStructure\Models;
+namespace Modules\AffiliationPrograms\Models;
 
+use App\Models\SessionProgram;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -26,5 +27,17 @@ class AcademicSession extends Model
             'is_current' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function sessionPrograms(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(SessionProgram::class);
+    }
+
+    public function programs(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Program::class, 'session_programs')
+            ->withPivot('is_active')
+            ->withTimestamps();
     }
 }

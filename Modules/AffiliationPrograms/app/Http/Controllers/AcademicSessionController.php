@@ -1,13 +1,13 @@
 <?php
 
-namespace Modules\AcademicStructure\Http\Controllers;
+namespace Modules\AffiliationPrograms\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Modules\AcademicStructure\Models\AcademicSession;
+use Modules\AffiliationPrograms\Models\AcademicSession;
 
 class AcademicSessionController extends Controller
 {
@@ -28,7 +28,7 @@ class AcademicSessionController extends Controller
             ->latest('deleted_at')
             ->paginate(10, ['*'], 'trashed_page');
 
-        return view('academic-structure::academic-sessions.index', compact(
+        return view('affiliation-programs::academic-sessions.index', compact(
             'sessions',
             'trashedSessions'
         ));
@@ -36,7 +36,7 @@ class AcademicSessionController extends Controller
 
     public function create()
     {
-        return view('academic-structure::academic-sessions.create');
+        return view('affiliation-programs::academic-sessions.create');
     }
 
     public function store(Request $request)
@@ -68,18 +68,18 @@ class AcademicSessionController extends Controller
             AcademicSession::create($data);
         });
 
-        return redirect()->route('academic-structure.sessions.index')
+        return redirect()->route('sessions.index')
             ->with('success', 'Academic session created successfully.');
     }
 
     public function show(AcademicSession $academicSession)
     {
-        return view('academic-structure::academic-sessions.show', compact('academicSession'));
+        return view('affiliation-programs::academic-sessions.show', compact('academicSession'));
     }
 
     public function edit(AcademicSession $academicSession)
     {
-        return view('academic-structure::academic-sessions.edit', compact('academicSession'));
+        return view('affiliation-programs::academic-sessions.edit', compact('academicSession'));
     }
 
     public function update(Request $request, AcademicSession $academicSession)
@@ -118,7 +118,7 @@ class AcademicSessionController extends Controller
             $academicSession->update($data);
         });
 
-        return redirect()->route('academic-structure.sessions.index')
+        return redirect()->route('sessions.index')
             ->with('success', 'Academic session updated successfully.');
     }
 
@@ -129,7 +129,7 @@ class AcademicSessionController extends Controller
             $academicSession->delete();
         });
 
-        return redirect()->route('academic-structure.sessions.index')
+        return redirect()->route('sessions.index')
             ->with('success', 'Academic session moved to trash.');
     }
 
