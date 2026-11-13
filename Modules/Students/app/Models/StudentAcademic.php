@@ -1,0 +1,28 @@
+<?php
+namespace Modules\Students\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class StudentAcademic extends Model
+{
+    use HasFactory;
+
+    protected $table = 'student_academics';
+
+    protected $fillable = [
+        'student_id',
+        'degree_level',
+        'board_university',
+        'passing_year',
+        'roll_no',
+        'total_marks',
+        'obtained_marks',
+        'percentage',
+    ];
+
+    public function student()
+    {
+        return $this->belongsTo(Student::class, 'student_id');
+    }
+}

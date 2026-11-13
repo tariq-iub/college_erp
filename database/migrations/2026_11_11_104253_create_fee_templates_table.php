@@ -9,13 +9,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('fee_templates', function (Blueprint $table) {
-            $table->id();
-            $table->string('title');
-            $table->text('remarks')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('fee_templates')) {
+            Schema::create('fee_templates', function (Blueprint $table) {
+                $table->id();
+                $table->string('title');
+                $table->text('remarks')->nullable();
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void

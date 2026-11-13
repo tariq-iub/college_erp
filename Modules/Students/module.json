@@ -1,9 +1,9 @@
 {
     "name": "Students",
     "alias": "students",
-    "description": "Planned module \u2014 not implemented",
+    "description": "Student registration and management module",
     "keywords": [],
     "priority": 5,
-    "providers": [],
+    "providers": ["Modules\\Students\\Providers\\StudentServiceProvider"],
     "files": []
 }
