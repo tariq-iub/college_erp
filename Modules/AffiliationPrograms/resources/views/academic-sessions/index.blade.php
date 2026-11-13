@@ -26,7 +26,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h5>All Academic Sessions</h5>
 
-        <a href="{{ route('academic-structure.sessions.create') }}"
+        <a href="{{ route('sessions.create') }}"
            class="btn btn-primary">
             <i class="ti ti-plus"></i> Create Session
         </a>
@@ -36,7 +36,7 @@
         <div class="card-body">
 
             <form method="GET"
-                  action="{{ route('academic-structure.sessions.index') }}"
+                  action="{{ route('sessions.index') }}"
                   class="row g-2 mb-3">
 
                 <div class="col-md-5">
@@ -49,7 +49,7 @@
 
                 <div class="col-auto">
                     <button class="btn btn-primary">Search</button>
-                    <a href="{{ route('academic-structure.sessions.index') }}"
+                    <a href="{{ route('sessions.index') }}"
                        class="btn btn-outline-secondary">Reset</a>
                 </div>
             </form>
@@ -103,20 +103,20 @@
                             <td class="text-end">
                                 <div class="action-group">
 
-                                    <a href="{{ route('academic-structure.sessions.show', $session) }}"
+                                    <a href="{{ route('sessions.show', $session) }}"
                                        class="action-btn"
                                        title="View">
                                         <i class="ti ti-eye"></i>
                                     </a>
 
-                                    <a href="{{ route('academic-structure.sessions.edit', $session) }}"
+                                    <a href="{{ route('sessions.edit', $session) }}"
                                        class="action-btn"
                                        title="Edit">
                                         <i class="ti ti-edit"></i>
                                     </a>
 
                                     <form method="POST"
-                                          action="{{ route('academic-structure.sessions.destroy', $session) }}"
+                                          action="{{ route('sessions.destroy', $session) }}"
                                           onsubmit="return confirm('Move this session to trash?')">
                                         @csrf
                                         @method('DELETE')
@@ -173,7 +173,7 @@
 
                             <td class="text-end">
                                 <form method="POST"
-                                      action="{{ route('academic-structure.sessions.restore', $session->id) }}"
+                                      action="{{ route('sessions.restore', $session->id) }}"
                                       class="d-inline">
                                     @csrf
                                     <button class="btn btn-sm btn-success">
@@ -182,7 +182,7 @@
                                 </form>
 
                                 <form method="POST"
-                                      action="{{ route('academic-structure.sessions.force-delete', $session->id) }}"
+                                      action="{{ route('sessions.force-delete', $session->id) }}"
                                       class="d-inline"
                                       onsubmit="return confirm('Permanently delete this session?')">
                                     @csrf

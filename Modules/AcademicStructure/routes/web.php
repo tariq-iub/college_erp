@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\AcademicStructure\Http\Controllers\AcademicStructureController;
-use Modules\AcademicStructure\Http\Controllers\AcademicSessionController;
+use Modules\AffiliationPrograms\Http\Controllers\AcademicSessionController;
 
 Route::middleware(['auth', 'active.user', 'menu.access'])
     ->prefix('academic-structure')
@@ -29,16 +29,4 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
             ->name('semesters.update');
 
 
-        // Academic Sessions CRUD
-       // Route::resource('sessions', AcademicSessionController::class);
-       Route::resource('sessions', AcademicSessionController::class)
-    ->parameters(['sessions' => 'academicSession']);
-
-        // Restore soft deleted session
-        Route::post('/sessions/{id}/restore', [AcademicSessionController::class, 'restore'])
-            ->name('sessions.restore');
-
-        // Permanently delete session
-        Route::delete('/sessions/{id}/force-delete', [AcademicSessionController::class, 'forceDelete'])
-            ->name('sessions.force-delete');
     });

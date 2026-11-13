@@ -29,7 +29,7 @@
             <h5 class="mb-0">Session Information</h5>
         </div>
 
-        <form method="POST" action="{{ route('academic-structure.sessions.store') }}">
+        <form method="POST" action="{{ route('sessions.store') }}">
             @csrf
 
             <div class="card-body">
@@ -127,7 +127,7 @@
             </div>
 
             <div class="card-footer d-flex justify-content-between">
-                <a href="{{ route('academic-structure.sessions.index') }}"
+                <a href="{{ route('sessions.index') }}"
                    class="btn btn-outline-secondary">
                     Cancel
                 </a>

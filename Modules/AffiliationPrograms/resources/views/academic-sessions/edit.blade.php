@@ -30,7 +30,7 @@
         </div>
 
         <form method="POST"
-              action="{{ route('academic-structure.sessions.update', $academicSession) }}">
+              action="{{ route('sessions.update', $academicSession) }}">
             @csrf
             @method('PUT')
 
@@ -112,7 +112,7 @@
 
             <div class="card-footer d-flex justify-content-between">
 
-                <a href="{{ route('academic-structure.sessions.index') }}"
+                <a href="{{ route('sessions.index') }}"
                    class="btn btn-outline-secondary">
                     Cancel
                 </a>
