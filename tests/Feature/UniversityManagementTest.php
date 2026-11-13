@@ -7,7 +7,7 @@ use Database\Seeders\ProgramLevelSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
-use Modules\AffiliationPrograms\Models\University;
+use Modules\Academics\Models\University;
 use Tests\TestCase;
 
 class UniversityManagementTest extends TestCase

@@ -1,0 +1,82 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Database\Seeders\AcademicsMenuSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Academics\Models\AcademicSession;
+use Modules\Academics\Models\CatalogProgram;
+use Modules\Academics\Models\ProgramLevel;
+use Modules\Academics\Models\SessionProgram;
+use Modules\IdentityAccess\Models\Menu;
+use Modules\IdentityAccess\Models\Role;
+use Modules\IdentityAccess\Services\MenuService;
+use Tests\TestCase;
+
+class AcademicSessionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_reseeding_moves_existing_academic_sessions_and_preserves_access(): void
+    {
+        $this->seed(AcademicsMenuSeeder::class);
+        $academics = Menu::where('slug', 'academics')->firstOrFail();
+        $sessions = Menu::where('slug', 'academic-sessions')->firstOrFail();
+        $this->assertSame($academics->id, $sessions->parent_id);
+        $sessions->update(['parent_id' => null]);
+
+        $user = User::factory()->create();
+        $role = Role::create(['name' => 'Session Manager', 'slug' => 'session-manager', 'is_active' => true]);
+        $role->menus()->attach($sessions);
+        $user->roles()->attach($role);
+        $menus = app(MenuService::class);
+        $this->assertSame('', $menus->searchableForUser($user)[0]['path']);
+
+        $this->seed(AcademicsMenuSeeder::class);
+
+        $this->assertSame($academics->id, $sessions->fresh()->parent_id);
+        $this->assertDatabaseHas('menu_role', ['menu_id' => $sessions->id, 'role_id' => $role->id]);
+        $this->assertSame('Academics', $menus->searchableForUser($user)[0]['path']);
+        $this->assertTrue($user->canAccessRoute('sessions.index'));
+    }
+
+    public function test_session_programs_use_the_catalog_and_session_trash_routes_are_protected(): void
+    {
+        $this->seed(AcademicsMenuSeeder::class);
+        $user = User::factory()->create();
+        $role = Role::create(['name' => 'Session Manager', 'slug' => 'session-manager', 'is_active' => true]);
+        $role->menus()->attach(Menu::whereIn('slug', ['academic-sessions', 'session-programs'])->pluck('id'));
+        $user->roles()->attach($role);
+        $level = ProgramLevel::create(['name' => 'Undergraduate']);
+        $program = CatalogProgram::create(['title' => 'Computer Science', 'program_level_id' => $level->id]);
+        $session = AcademicSession::create(['name' => 'Fall 2026', 'code' => 'F26']);
+
+        $this->post(route('sessions.restore', $session))->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create())
+            ->delete(route('sessions.force-delete', $session))->assertForbidden();
+
+        $this->actingAs($user);
+        $this->get(route('sessions.index'))->assertOk()->assertSee('Fall 2026');
+        $this->get(route('sessions.show', $session))->assertOk();
+        $this->get(route('sessions.edit', $session))->assertOk();
+        $this->get(route('session-programs.create'))->assertOk()->assertSee('Computer Science');
+        $assignment = ['academic_session_id' => $session->id, 'program_id' => $program->id, 'is_active' => 1];
+        $this->post(route('session-programs.store'), $assignment)->assertRedirect(route('session-programs.index'));
+        $this->post(route('session-programs.store'), $assignment)->assertSessionHasErrors('program_id');
+        $link = SessionProgram::firstOrFail();
+        $this->get(route('session-programs.index', ['search' => 'Computer']))->assertOk()->assertSee('Computer Science');
+        $this->get(route('session-programs.show', $link))->assertOk()->assertSee('Computer Science');
+        $this->get(route('session-programs.edit', $link))->assertOk()->assertSee('Computer Science');
+        $this->put(route('session-programs.update', $link), array_replace($assignment, ['is_active' => 0]))
+            ->assertRedirect(route('session-programs.index'));
+        $this->assertFalse($link->fresh()->is_active);
+        $this->delete(route('sessions.destroy', $session))->assertRedirect(route('sessions.index'));
+        $this->get(route('session-programs.show', $link))->assertOk()->assertSee('Fall 2026');
+        $this->post(route('sessions.restore', $session))->assertRedirect();
+        $this->assertNotSoftDeleted($session);
+        $this->delete(route('sessions.destroy', $session))->assertRedirect(route('sessions.index'));
+        $this->delete(route('sessions.force-delete', $session))->assertRedirect();
+        $this->assertModelMissing($link);
+    }
+}

@@ -8,7 +8,7 @@ class Address extends Model
 {
     use HasFactory;
 
-    protected $table = 'student_addresses';
+    protected $table = 'addresses';
 
     protected $fillable = [
         'student_id',

@@ -22,6 +22,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('fee_templates');
+        // The academic master migration owns this table and its dependent foreign keys.
     }
 };

@@ -17,14 +17,16 @@ class AcademicsMenuSeeder extends Seeder
         }
         Menu::withTrashed()->firstOrCreate(['slug' => 'universities'], ['parent_id' => $academics->id, 'name' => 'University Listing', 'route_name' => 'universities.index', 'route_pattern' => 'universities.*', 'icon' => 'bi-building', 'sort_order' => 10, 'is_active' => true, 'is_visible' => true]);
         $manage = Menu::withTrashed()->firstOrCreate(['slug' => 'manage-programs'], ['parent_id' => $academics->id, 'name' => 'Manage Programs', 'icon' => 'bi-journal-bookmark', 'sort_order' => 20, 'is_active' => true, 'is_visible' => true]);
-        if ($manage->trashed()) return;
-        // Undo the earlier placement of legacy menus in the standalone Academics directory.
-        foreach (['affiliation-programs' => $manage->id, 'academic-structure' => $academics->id] as $slug => $parentId) {
-            $menu = Menu::where('slug', $slug)->first();
-            if ($menu && $menu->parent_id === $parentId) {
-                $menu->update(['parent_id' => null]);
+        foreach ([
+            ['academic-sessions', 'Academic Sessions', 'sessions', 'bi-calendar3', 40],
+            ['session-programs', 'Session Programs', 'session-programs', 'bi-journal-check', 50],
+        ] as [$slug, $name, $route, $icon, $sort]) {
+            $menu = Menu::withTrashed()->firstOrCreate(['slug' => $slug], ['parent_id' => $academics->id, 'name' => $name, 'route_name' => "$route.index", 'route_pattern' => "$route.*", 'icon' => $icon, 'sort_order' => $sort, 'is_active' => true, 'is_visible' => true]);
+            if ($slug === 'academic-sessions' && $menu->parent_id !== $academics->id) {
+                $menu->update(['parent_id' => $academics->id]);
             }
         }
+        if ($manage->trashed()) return;
         foreach ([
             ['academic-programs', 'Programs', 'programs', 'bi-book'],
             ['academic-program-levels', 'Program Levels', 'levels', 'bi-layers'],

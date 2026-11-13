@@ -21,7 +21,7 @@ The College Management ERP master requirements from the conversation are authori
 First install compatible Nwidart dependencies and validate the RBAC modularization. Run regression tests, inspect route names and middleware, verify migrations, and repair any issues. Produce an existing-system analysis and a dependency-ordered module roadmap. STOP for approval before implementing the first business module.
 
 ## Business module inventory (planning only)
-Institution; AffiliationPrograms; AcademicStructure; Admissions; Students; FacultyHR; AcademicsAssessment; Payroll; FinanceAccounting; Expenses; BankReconciliation; ReportsAnalytics; WorkflowVisualization. Refine boundaries after inspecting the repository and requirements.
+Institution; Academics; Admissions; Students; FacultyHR; AcademicsAssessment; Payroll; FinanceAccounting; Expenses; BankReconciliation; ReportsAnalytics; WorkflowVisualization. Refine boundaries after inspecting the repository and requirements.
 
 ## Handover checklist after EVERY phase
 - Exact modules and files changed; commands executed; tests actually run and outcomes.

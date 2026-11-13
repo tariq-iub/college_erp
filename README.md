@@ -3,7 +3,7 @@
 College ERP is an **in-progress, modular college enterprise resource planning and management system** built on Laravel 12. The current repository provides an Identity and Access Management foundation based on custom **User → Role → Menu** authorization; it does **not** yet contain a complete college ERP implementation.
 
 > [!WARNING]
-> This snapshot is a migration candidate, not a production-ready release. Only the `IdentityAccess` module has implementation code. The remaining domain modules are disabled placeholders, and the current runtime/test results are listed in [Validation status](#validation-status).
+> This snapshot is a migration candidate. See the enabled modules and validation status below.
 
 ## What is implemented
 
@@ -28,11 +28,10 @@ Module enablement is controlled by [`modules_statuses.json`](modules_statuses.js
 | Module | Status | Scope in this repository |
 |---|---|---|
 | `IdentityAccess` | Enabled | RBAC models, services, admin controllers, and admin routes |
-| `Institution` | Disabled / planned | Manifest and placeholder README only |
-| `AffiliationPrograms` | Disabled / planned | Manifest and placeholder README only |
-| `AcademicStructure` | Disabled / planned | Manifest and placeholder README only |
+| Institution | Enabled | Institution directory |
+| Academics | Enabled | Universities, catalog programs, fees, sessions |
 | `Admissions` | Disabled / planned | Manifest and placeholder README only |
-| `Students` | Disabled / planned | Manifest and placeholder README only |
+| Students | Enabled | Three-step student registration |
 | `FacultyHR` | Disabled / planned | Manifest and placeholder README only |
 | `AcademicsAssessment` | Disabled / planned | Manifest and placeholder README only |
 | `Payroll` | Disabled / planned | Manifest and placeholder README only |
@@ -244,11 +243,11 @@ Current local verification found the following state:
 - PHP source files pass syntax linting.
 - Package discovery registers `newdebugbar/newdebugbar`; the legacy `fruitcake/laravel-debugbar` package and its configuration file are absent.
 - New Debug Bar renders on local HTTP requests when `NEWDEBUGBAR_ENABLED=true`.
-- Module discovery reports `IdentityAccess` enabled and all 13 domain modules disabled.
-- The application registers the core and IdentityAccess administration routes.
-- The PHPUnit suite passes: 10 tests with 20 assertions.
+- IdentityAccess, Institution, Academics, and Students are enabled.
+- The application registers routes for all enabled modules.
+- The PHPUnit suite covers all three Students registration steps and academic session program assignments.
 
-The remaining production limitation is functional scope: only IdentityAccess is implemented, while the other domain modules are placeholders. Complete the planned modules and perform deployment-specific security, load, backup, and recovery validation before production use.
+The Students wizard is available at /students/create-wizard. See the [development handover](docs/DEVELOPMENT_HANDOVER.md) for upgrade steps.
 
 ## Documentation
 

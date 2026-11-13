@@ -33,11 +33,10 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Modules\\IdentityAccess\\": "modules/IdentityAccess/app/",
-            "Modules\\Institution\\": "modules/Institution/app/",
-            "Modules\\AffiliationPrograms\\": "modules/AffiliationPrograms/app/",
-            "Modules\\AcademicStructure\\": "modules/AcademicStructure/app/",
-            "Modules\\Students\\": "modules/Students/app/"
+            "Modules\\IdentityAccess\\": "Modules/IdentityAccess/app/",
+            "Modules\\Institution\\": "Modules/Institution/app/",
+            "Modules\\Academics\\": "Modules/Academics/app/",
+            "Modules\\Students\\": "Modules/Students/app/"
         }
     },
     "autoload-dev": {

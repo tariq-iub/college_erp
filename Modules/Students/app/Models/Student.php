@@ -18,11 +18,18 @@ class Student extends Model
         'dob',
         'gender',
         'blood_group',
-        'phone',
+        'contact_no',
         'email',
+        'emergency_contact_name',
+        'emergency_contact_phone',
         'status',
         'registration_step',
     ];
+
+    protected function casts(): array
+    {
+        return ['dob' => 'date', 'registration_step' => 'integer'];
+    }
 
     public function academics()
     {

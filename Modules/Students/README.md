@@ -1,5 +1,7 @@
 # Students
 
-Status: PLANNED / NOT IMPLEMENTED.
+The Students menu opens /students/create-wizard for users with the Students menu grant. The wizard saves personal details as a draft, records one or more qualifications, then saves both addresses and the emergency contact and activates the student.
 
-No migrations, routes or business logic are included. Implement only after architecture review and approval.
+The server calculates qualification percentages from the marks and validates city selections. The registration draft can be updated by the initiating user in the same session. Enrollment, student directory, and lifecycle management are future workflows.
+
+StudentSeeder installs the Students menu. MisCitiesSeeder populates the optional city selections. The default database seeder runs both.

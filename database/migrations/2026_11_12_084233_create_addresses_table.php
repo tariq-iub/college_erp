@@ -17,11 +17,10 @@ return new class extends Migration
                 ->constrained('students')
                 ->cascadeOnDelete();
 
-            //$table->foreignId('employee_id') ->nullable()->constrained('employees') ->nullOnDelete();
-            $table->string('employee_id')->nullable()->constrained('employees')->nullOnDelete();
+            $table->string('employee_id')->nullable();
 
             // Location reference
-            $table->foreignId('id')
+            $table->foreignId('mis_city_id')
                 ->nullable()
                 ->constrained('mis_cities')
                 ->nullOnDelete();
@@ -40,7 +39,7 @@ return new class extends Migration
 
             // Indexes for fast lookups
             $table->index('address_type');
-            $table->index(['student_id', 'address_type']);
+            $table->unique(['student_id', 'address_type']);
             $table->index(['employee_id', 'address_type']);
         });
     }

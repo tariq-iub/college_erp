@@ -1,8 +1,8 @@
 <?php
 namespace Database\Seeders;
 use Illuminate\Database\Seeder;
-use Modules\AffiliationPrograms\Models\FeeHead;
-use Modules\AffiliationPrograms\Models\FeeTemplate;
+use Modules\Academics\Models\FeeHead;
+use Modules\Academics\Models\FeeTemplate;
 class ExampleFeeTemplateSeeder extends Seeder
 {
     public function run(): void

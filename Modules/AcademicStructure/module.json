@@ -1,9 +1,0 @@
-{
-    "name": "AcademicStructure",
-    "alias": "academicstructure",
-    "description": "Academic years, cohorts and semester schedules",
-    "keywords": [],
-    "priority": 3,
-    "providers": ["Modules\\AcademicStructure\\Providers\\AcademicStructureServiceProvider"],
-    "files": []
-}

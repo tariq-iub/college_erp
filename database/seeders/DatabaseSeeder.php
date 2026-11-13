@@ -6,12 +6,12 @@ class DatabaseSeeder extends Seeder {
     [
         RoleSeeder::class,
         MenuSeeder::class,
-        RoleMenuSeeder::class,
         InstitutionMenuSeeder::class,
-        AffiliationProgramsMenuSeeder::class,
-        AcademicStructureMenuSeeder::class,
         AcademicsMenuSeeder::class,
+        StudentSeeder::class,
+        RoleMenuSeeder::class,
         ProgramLevelSeeder::class,
+        MisCitiesSeeder::class,
         AdminUserSeeder::class
     ]);
 }

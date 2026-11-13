@@ -6,9 +6,9 @@ use Database\Seeders\AcademicsMenuSeeder;
 use Database\Seeders\ExampleFeeTemplateSeeder;
 use Database\Seeders\ProgramLevelSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\AffiliationPrograms\Models\CatalogProgram;
-use Modules\AffiliationPrograms\Models\FeeHead;
-use Modules\AffiliationPrograms\Models\FeeTemplate;
+use Modules\Academics\Models\CatalogProgram;
+use Modules\Academics\Models\FeeHead;
+use Modules\Academics\Models\FeeTemplate;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
 use Tests\TestCase;
@@ -32,7 +32,7 @@ class AcademicMasterTest extends TestCase
         $this->manager(['academic-programs']);
         $this->get(route('academics.fee-heads.index'))->assertForbidden();
         $this->seed(ProgramLevelSeeder::class);
-        $level = \Modules\AffiliationPrograms\Models\ProgramLevel::firstOrFail();
+        $level = \Modules\Academics\Models\ProgramLevel::firstOrFail();
         $this->post(route('academics.programs.store'), ['title'=>'Computer Science','code'=>'CS','program_level_id'=>$level->id,'duration'=>4,'duration_unit'=>'year','is_active'=>1])->assertRedirect();
         $program = CatalogProgram::firstOrFail();
         $this->get(route('academics.programs.index'))
@@ -54,7 +54,7 @@ class AcademicMasterTest extends TestCase
         foreach (['levels' => ['name' => 'Certificate', 'bootstrap_class' => 'badge bg-secondary'], 'faculties' => ['name' => 'Science']] as $kind => $data) {
             $this->get(route("academics.$kind.create"))->assertOk();
             $this->post(route("academics.$kind.store"), $data)->assertRedirect();
-            $model = $kind === 'levels' ? \Modules\AffiliationPrograms\Models\ProgramLevel::firstOrFail() : \Modules\AffiliationPrograms\Models\Faculty::firstOrFail();
+            $model = $kind === 'levels' ? \Modules\Academics\Models\ProgramLevel::firstOrFail() : \Modules\Academics\Models\Faculty::firstOrFail();
             $this->get(route("academics.$kind.index"))->assertOk()->assertSee($data['name']);
             $this->get(route("academics.$kind.edit", $model))->assertOk();
             $this->put(route("academics.$kind.update", $model), array_merge($data, ['name' => 'Updated']))->assertRedirect();
@@ -97,9 +97,9 @@ class AcademicMasterTest extends TestCase
             ->assertSeeTextInOrder(['Total Amount', 'Empty Template', '0.00', 'Standard Template', '1,334.67']);
     }
 
-    public function test_menu_seeder_preserves_assignments_and_keeps_legacy_entries_outside_academics(): void
+    public function test_menu_seeder_preserves_assignments(): void
     {
-        $legacy = Menu::create(['name'=>'Affiliation programs','slug'=>'affiliation-programs','route_name'=>'affiliation-programs.index','route_pattern'=>'affiliation-programs.*','is_active'=>true,'is_visible'=>true]);
+        $legacy = Menu::create(['name'=>'Affiliated Programs','slug'=>'affiliated-programs','route_name'=>'academics.affiliated-programs.index','route_pattern'=>'academics.affiliated-programs.*','is_active'=>true,'is_visible'=>true]);
         $role = Role::create(['name'=>'Existing role','slug'=>'existing-role','is_active'=>true]);
         $role->menus()->attach($legacy);
         $this->seed(AcademicsMenuSeeder::class);

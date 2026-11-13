@@ -1,0 +1,74 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Database\Seeders\StudentSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Modules\IdentityAccess\Models\Menu;
+use Modules\IdentityAccess\Models\Role;
+use Tests\TestCase;
+
+class StudentRegistrationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_student_registration_validates_and_saves_all_three_steps(): void
+    {
+        $this->seed(StudentSeeder::class);
+        $manager = User::factory()->create();
+        $otherManager = User::factory()->create();
+        $role = Role::create(['name' => 'Registrar', 'slug' => 'registrar', 'is_active' => true]);
+        $role->menus()->attach(Menu::where('slug', 'students')->firstOrFail());
+        $manager->roles()->attach($role);
+        $otherManager->roles()->attach($role);
+        $city = DB::table('mis_cities')->insertGetId(['title' => 'Bahawalpur', 'country' => 'PK']);
+
+        $this->get(route('students.wizard.create'))->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create())->get(route('students.wizard.create'))->assertForbidden();
+        $this->actingAs($manager)->get(route('students.wizard.create'))->assertOk()->assertSee('Bahawalpur');
+
+        $personal = [
+            'first_name' => 'Amina', 'father_name' => 'Hassan', 'cnic' => '31202-1234567-1',
+            'dob' => '2007-01-02', 'gender' => 'Female', 'phone' => '03001234567', 'blood_group' => 'A+',
+        ];
+        $this->postJson(route('students.wizard.step1'), [])->assertUnprocessable()->assertJsonValidationErrors('cnic');
+        $student = $this->postJson(route('students.wizard.step1'), $personal)->assertOk()->json('student_id');
+        $this->assertDatabaseHas('students', ['id' => $student, 'contact_no' => '03001234567', 'blood_group' => 'A+', 'status' => 'draft']);
+        $this->postJson(route('students.wizard.step1'), $personal)->assertUnprocessable()->assertJsonValidationErrors('cnic');
+        $this->postJson(route('students.wizard.step1'), $personal + ['student_id' => $student, 'last_name' => 'Khan'])->assertOk();
+
+        $addresses = [
+            'student_id' => $student, 'present_address_line' => 'Present Street', 'present_mis_city_id' => $city,
+            'permanent_address_line' => 'Permanent Street',
+            'emergency_contact_name' => 'Hassan', 'emergency_contact_phone' => '03007654321',
+        ];
+        $this->postJson(route('students.wizard.step3'), $addresses)->assertUnprocessable()->assertJsonValidationErrors('student_id');
+
+        $qualification = [
+            'degree_level' => 'Matric', 'board_university' => 'BISE', 'passing_year' => 2024,
+            'roll_no' => '1234', 'total_marks' => '1100', 'obtained_marks' => '880', 'percentage' => '100',
+        ];
+        $academics = ['student_id' => $student, 'academics' => [0 => $qualification, 2 => array_replace($qualification, ['degree_level' => 'Intermediate'])]];
+        $this->actingAs($otherManager)->postJson(route('students.wizard.step2'), $academics)->assertForbidden();
+        $this->actingAs($manager);
+        $this->postJson(route('students.wizard.step2'), ['student_id' => $student, 'academics' => [array_replace($qualification, ['obtained_marks' => '1101'])]])
+            ->assertUnprocessable()->assertJsonValidationErrors('academics.0.obtained_marks');
+        $this->postJson(route('students.wizard.step2'), $academics)->assertOk();
+        $this->assertDatabaseCount('student_academics', 2);
+        $this->postJson(route('students.wizard.step2'), ['student_id' => $student, 'academics' => [$qualification]])->assertOk();
+        $this->assertDatabaseCount('student_academics', 1);
+        $this->assertDatabaseHas('student_academics', ['student_id' => $student, 'percentage' => 80]);
+
+        $this->postJson(route('students.wizard.step3'), array_replace($addresses, ['present_mis_city_id' => $city + 1]))
+            ->assertUnprocessable()->assertJsonValidationErrors('present_mis_city_id');
+        $this->postJson(route('students.wizard.step3'), $addresses)->assertOk()->assertJsonPath('redirect', route('students.wizard.create'));
+        $this->postJson(route('students.wizard.step3'), $addresses)->assertOk();
+        $this->assertDatabaseHas('students', ['id' => $student, 'last_name' => 'Khan', 'status' => 'active', 'registration_step' => 3, 'emergency_contact_name' => 'Hassan', 'emergency_contact_phone' => '03007654321']);
+        $this->assertDatabaseCount('addresses', 2);
+        $this->assertDatabaseHas('addresses', ['student_id' => $student, 'address_type' => 'present', 'mis_city_id' => $city]);
+        $this->assertDatabaseHas('addresses', ['student_id' => $student, 'address_type' => 'permanent', 'mis_city_id' => null]);
+        $this->postJson(route('students.wizard.step2'), $academics)->assertUnprocessable()->assertJsonValidationErrors('student_id');
+    }
+}

@@ -1,0 +1,9 @@
+{
+    "name": "Academics",
+    "alias": "academics",
+    "description": "Universities, programs, academic sessions, fee templates, and curriculum",
+    "keywords": [],
+    "priority": 2,
+    "providers": ["Modules\\Academics\\Providers\\AcademicsServiceProvider"],
+    "files": []
+}
