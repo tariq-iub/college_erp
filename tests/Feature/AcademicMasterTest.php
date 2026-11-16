@@ -7,8 +7,8 @@ use Database\Seeders\ExampleFeeTemplateSeeder;
 use Database\Seeders\ProgramLevelSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Academics\Models\CatalogProgram;
-use Modules\Academics\Models\FeeHead;
-use Modules\Academics\Models\FeeTemplate;
+use Modules\DataLibrary\Models\FeeHead;
+use Modules\DataLibrary\Models\FeeTemplate;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
 use Tests\TestCase;
@@ -17,9 +17,27 @@ class AcademicMasterTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_data_library_moves_existing_menus_without_changing_grants(): void
+    {
+        $this->seed(\Database\Seeders\DataLibraryMenuSeeder::class);
+        $library = Menu::where('slug', 'data-library')->firstOrFail();
+        $menu = Menu::where('slug', 'academic-fee-heads')->firstOrFail();
+        $role = Role::create(['name' => 'Fee Manager', 'slug' => 'fee-manager', 'is_active' => true]);
+        $role->menus()->attach($menu);
+        $menu->update(['parent_id' => null]);
+        $this->seed(\Database\Seeders\AcademicsMenuSeeder::class);
+        $this->seed(\Database\Seeders\DataLibraryMenuSeeder::class);
+        $this->assertSame($library->id, $menu->fresh()->parent_id);
+        $this->assertDatabaseHas('menu_role', ['menu_id' => $menu->id, 'role_id' => $role->id]);
+        foreach (['institutions', 'universities', 'academic-fee-heads', 'academic-fee-templates'] as $slug) {
+            $this->assertDatabaseHas('menus', ['slug' => $slug, 'parent_id' => $library->id]);
+        }
+    }
+
     private function manager(array $slugs): void
     {
         $this->seed(AcademicsMenuSeeder::class);
+        $this->seed(\Database\Seeders\DataLibraryMenuSeeder::class);
         $user = User::factory()->create();
         $role = Role::create(['name' => 'Academic manager', 'slug' => 'academic-manager', 'is_active' => true]);
         $role->menus()->attach(Menu::whereIn('slug', $slugs)->pluck('id'));

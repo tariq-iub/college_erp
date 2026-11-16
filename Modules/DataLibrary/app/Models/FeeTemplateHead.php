@@ -1,5 +1,5 @@
 <?php
-namespace Modules\Academics\Models;
+namespace Modules\DataLibrary\Models;
 use Illuminate\Database\Eloquent\Model;
 class FeeTemplateHead extends Model {
     protected $fillable = ['fee_head_id', 'amount', 'sort_order', 'is_refundable', 'is_optional'];

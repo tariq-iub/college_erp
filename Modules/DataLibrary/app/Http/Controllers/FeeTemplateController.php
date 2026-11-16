@@ -1,13 +1,13 @@
 <?php
-namespace Modules\Academics\Http\Controllers;
+namespace Modules\DataLibrary\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Modules\Academics\Models\FeeHead;
-use Modules\Academics\Models\FeeTemplate;
-use Modules\Academics\Models\FeeTemplateHead;
+use Modules\DataLibrary\Models\FeeHead;
+use Modules\DataLibrary\Models\FeeTemplate;
+use Modules\DataLibrary\Models\FeeTemplateHead;
 use Modules\IdentityAccess\Services\AuditService;
 
 class FeeTemplateController extends Controller
@@ -19,13 +19,13 @@ class FeeTemplateController extends Controller
             ->orderBy('title')
             ->paginate(20);
 
-        return view('academics::fees.index', ['templates' => $templates]);
+        return view('data-library::fees.index', ['templates' => $templates]);
     }
-    public function create() { return view('academics::fees.form', ['template' => new FeeTemplate]); }
-    public function edit(FeeTemplate $feeTemplate) { return view('academics::fees.form', ['template' => $feeTemplate]); }
+    public function create() { return view('data-library::fees.form', ['template' => new FeeTemplate]); }
+    public function edit(FeeTemplate $feeTemplate) { return view('data-library::fees.form', ['template' => $feeTemplate]); }
     public function show(FeeTemplate $feeTemplate) {
         $feeTemplate->load('heads.feeHead');
-        return view('academics::fees.show', ['template' => $feeTemplate, 'feeHeads' => FeeHead::where('is_active', true)->orderBy('title')->get()]);
+        return view('data-library::fees.show', ['template' => $feeTemplate, 'feeHeads' => FeeHead::where('is_active', true)->orderBy('title')->get()]);
     }
     private function rules(): array { return ['title' => ['required', 'string', 'max:255'], 'remarks' => ['nullable', 'string'], 'is_active' => ['required', 'boolean']]; }
     public function store(Request $request, AuditService $audit) {

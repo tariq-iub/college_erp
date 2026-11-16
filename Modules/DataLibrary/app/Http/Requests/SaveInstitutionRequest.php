@@ -1,5 +1,5 @@
 <?php
-namespace Modules\Institution\Http\Requests;
+namespace Modules\DataLibrary\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

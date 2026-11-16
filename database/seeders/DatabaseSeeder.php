@@ -8,6 +8,7 @@ class DatabaseSeeder extends Seeder {
         MenuSeeder::class,
         InstitutionMenuSeeder::class,
         AcademicsMenuSeeder::class,
+        DataLibraryMenuSeeder::class,
         StudentSeeder::class,
         RoleMenuSeeder::class,
         ProgramLevelSeeder::class,

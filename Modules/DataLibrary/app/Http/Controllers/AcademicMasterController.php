@@ -1,5 +1,5 @@
 <?php
-namespace Modules\Academics\Http\Controllers;
+namespace Modules\DataLibrary\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Database\QueryException;
@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Modules\Academics\Models\CatalogProgram;
 use Modules\Academics\Models\Faculty;
-use Modules\Academics\Models\FeeHead;
-use Modules\Academics\Models\FeeTemplate;
+use Modules\DataLibrary\Models\FeeHead;
+use Modules\DataLibrary\Models\FeeTemplate;
 use Modules\Academics\Models\ProgramLevel;
 use Modules\IdentityAccess\Services\AuditService;
 
@@ -34,7 +34,7 @@ class AcademicMasterController extends Controller
         [$kind, $model, $title] = $this->type($request);
         $query = $model::query();
         if ($kind === 'programs') $query->with(['level', 'faculty', 'feeTemplate']);
-        return view('academics::masters.index', compact('kind', 'title') + ['items' => $query->orderBy($kind === 'levels' || $kind === 'faculties' ? 'name' : 'title')->paginate(20)]);
+        return view('data-library::masters.index', compact('kind', 'title') + ['items' => $query->orderBy($kind === 'levels' || $kind === 'faculties' ? 'name' : 'title')->paginate(20)]);
     }
 
     public function create(Request $request)
@@ -51,7 +51,7 @@ class AcademicMasterController extends Controller
 
     private function form(string $kind, string $title, $item)
     {
-        return view('academics::masters.form', compact('kind', 'title', 'item') + [
+        return view('data-library::masters.form', compact('kind', 'title', 'item') + [
             'levels' => $kind === 'programs' ? ProgramLevel::orderBy('name')->get() : collect(),
             'faculties' => $kind === 'programs' ? Faculty::orderBy('name')->get() : collect(),
             'templates' => $kind === 'programs' ? FeeTemplate::where('is_active', true)->orWhere('id', $item->fee_template_id)->orderBy('title')->get() : collect(),

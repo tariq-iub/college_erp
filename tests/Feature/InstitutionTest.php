@@ -6,7 +6,7 @@ use Database\Seeders\InstitutionMenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
-use Modules\Institution\Models\Institution;
+use Modules\DataLibrary\Models\Institution;
 use Tests\TestCase;
 
 class InstitutionTest extends TestCase

@@ -28,7 +28,7 @@ Module enablement is controlled by [`modules_statuses.json`](modules_statuses.js
 | Module | Status | Scope in this repository |
 |---|---|---|
 | `IdentityAccess` | Enabled | RBAC models, services, admin controllers, and admin routes |
-| Institution | Enabled | Institution directory |
+| DataLibrary | Enabled | Institutions, universities, fee heads and fee templates |
 | Academics | Enabled | Universities, catalog programs, fees, sessions |
 | `Admissions` | Disabled / planned | Manifest and placeholder README only |
 | Students | Enabled | Three-step student registration |
@@ -243,7 +243,7 @@ Current local verification found the following state:
 - PHP source files pass syntax linting.
 - Package discovery registers `newdebugbar/newdebugbar`; the legacy `fruitcake/laravel-debugbar` package and its configuration file are absent.
 - New Debug Bar renders on local HTTP requests when `NEWDEBUGBAR_ENABLED=true`.
-- IdentityAccess, Institution, Academics, and Students are enabled.
+- IdentityAccess, DataLibrary, Academics, and Students are enabled.
 - The application registers routes for all enabled modules.
 - The PHPUnit suite covers all three Students registration steps and academic session program assignments.
 

@@ -1,6 +1,7 @@
 <?php
-namespace Modules\Academics\Models;
+namespace Modules\DataLibrary\Models;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Academics\Models\CatalogProgram;
 class FeeTemplate extends Model {
     protected $fillable = ['title', 'remarks', 'is_active'];
     protected function casts(): array { return ['is_active' => 'boolean']; }

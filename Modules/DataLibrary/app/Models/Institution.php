@@ -1,5 +1,5 @@
 <?php
-namespace Modules\Institution\Models;
+namespace Modules\DataLibrary\Models;
 
 use Illuminate\Database\Eloquent\Model;
 

@@ -1,7 +1,0 @@
-# Institution
-
-The enabled Institution module maintains a directory of institutional records: unique code, name, optional contact details and address, and active status. IDs are stable integration references; records are deactivated rather than deleted. This is a global directory: per-institution tenant scoping is not implemented.
-
-Routes `institutions.index`, `institutions.create`, `institutions.store`, `institutions.edit`, and `institutions.update` require the existing auth, active-user and menu-access middleware. The `institutions` menu authorizes `institutions.*`; its seeder creates it without assigning any role or altering an existing menu, including a soft-deleted one. On existing installations, after reviewing and applying the migration, run `php artisan db:seed --class=Database\Seeders\InstitutionMenuSeeder`, then assign the menu to appropriate roles through existing administration. Fresh `DatabaseSeeder` includes it after existing role grants, so no additional grant is implied.
-
-Create/update and their audit records run in one transaction. The migration is additive; its rollback drops the institutions table and all its data, so do not roll back a populated table without an approved data plan. No institution-specific foreign keys exist yet. Future modules should reference the stable ID with appropriate foreign keys and decide their own historical and scoped-access rules.

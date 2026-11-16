@@ -1,0 +1,1 @@
+{"name":"DataLibrary","alias":"data-library","description":"Institution, university and fee reference data","keywords":[],"priority":1,"providers":["Modules\\DataLibrary\\Providers\\DataLibraryServiceProvider"],"files":[]}

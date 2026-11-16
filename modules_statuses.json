@@ -1,6 +1,6 @@
 {
     "IdentityAccess": true,
-    "Institution": true,
+    "DataLibrary": true,
     "Academics": true,
     "Admissions": false,
     "Students": true,

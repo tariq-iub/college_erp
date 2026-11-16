@@ -1,9 +1,0 @@
-{
-    "name": "Institution",
-    "alias": "institution",
-    "description": "Institutional master records",
-    "keywords": [],
-    "priority": 1,
-    "providers": ["Modules\\Institution\\Providers\\InstitutionServiceProvider"],
-    "files": []
-}

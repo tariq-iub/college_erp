@@ -34,7 +34,7 @@
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
             "Modules\\IdentityAccess\\": "Modules/IdentityAccess/app/",
-            "Modules\\Institution\\": "Modules/Institution/app/",
+            "Modules\\DataLibrary\\": "Modules/DataLibrary/app/",
             "Modules\\Academics\\": "Modules/Academics/app/",
             "Modules\\Students\\": "Modules/Students/app/"
         }

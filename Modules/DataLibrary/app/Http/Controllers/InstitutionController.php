@@ -1,21 +1,21 @@
 <?php
-namespace Modules\Institution\Http\Controllers;
+namespace Modules\DataLibrary\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use Modules\IdentityAccess\Services\AuditService;
-use Modules\Institution\Http\Requests\SaveInstitutionRequest;
-use Modules\Institution\Models\Institution;
+use Modules\DataLibrary\Http\Requests\SaveInstitutionRequest;
+use Modules\DataLibrary\Models\Institution;
 
 class InstitutionController extends Controller
 {
     public function index()
     {
-        return view('institution::index', ['institutions' => Institution::orderBy('name')->paginate(20)]);
+        return view('data-library::institutions.index', ['institutions' => Institution::orderBy('name')->paginate(20)]);
     }
 
-    public function create() { return view('institution::form', ['institution' => new Institution]); }
-    public function edit(Institution $institution) { return view('institution::form', compact('institution')); }
+    public function create() { return view('data-library::institutions.form', ['institution' => new Institution]); }
+    public function edit(Institution $institution) { return view('data-library::institutions.form', compact('institution')); }
 
     public function store(SaveInstitutionRequest $request, AuditService $audit)
     {

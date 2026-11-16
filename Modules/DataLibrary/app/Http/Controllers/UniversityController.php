@@ -1,19 +1,19 @@
 <?php
 
-namespace Modules\Academics\Http\Controllers;
+namespace Modules\DataLibrary\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Modules\Academics\Models\University;
+use Modules\DataLibrary\Models\University;
 use Modules\IdentityAccess\Services\AuditService;
 
 class UniversityController extends Controller
 {
     public function index()
     {
-        return view('academics::universities.index', [
+        return view('data-library::universities.index', [
             'universities' => University::orderBy('name')->paginate(20),
         ]);
     }
@@ -62,7 +62,7 @@ class UniversityController extends Controller
 
     private function form(University $university)
     {
-        return view('academics::universities.form', compact('university'));
+        return view('data-library::universities.form', compact('university'));
     }
 
     private function validateUniversity(Request $request, ?University $university = null): array

@@ -7,7 +7,7 @@ use Database\Seeders\ProgramLevelSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
-use Modules\Academics\Models\University;
+use Modules\DataLibrary\Models\University;
 use Tests\TestCase;
 
 class UniversityManagementTest extends TestCase
@@ -17,6 +17,7 @@ class UniversityManagementTest extends TestCase
     public function test_university_routes_require_menu_permission_and_support_crud(): void
     {
         $this->seed(AcademicsMenuSeeder::class);
+        $this->seed(\Database\Seeders\DataLibraryMenuSeeder::class);
         $user = User::factory()->create();
         $this->actingAs($user)->get(route('universities.index'))->assertForbidden();
         $role = Role::create(['name' => 'University manager', 'slug' => 'university-manager', 'is_active' => true]);
