@@ -4,7 +4,11 @@
 @section('page-title', 'Student Registration')
 @section('content')
 <div class="content">
-    <x-page-header title="Student Registration" />
+    <x-page-header title="Student Registration">
+        <x-slot:actions>
+            <a href="{{ route('students.wizard.index') }}" class="btn btn-outline-secondary">Back</a>
+        </x-slot:actions>
+    </x-page-header>
     <noscript><div class="alert alert-warning" role="alert">Enable JavaScript to register a student.</div></noscript>
     <div class="card mb-4">
         <h2 class="card-header">New Student Registration</h2>

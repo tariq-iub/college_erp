@@ -12,14 +12,17 @@ class StudentSeeder extends Seeder
      */
     public function run(): void
     {
-        Menu::withTrashed()->firstOrCreate(['slug' => 'students'], [
+        $menu = Menu::withTrashed()->firstOrCreate(['slug' => 'students'], [
             'name' => 'Students',
-            'route_name' => 'students.wizard.create',
+            'route_name' => 'students.wizard.index',
             'route_pattern' => 'students.wizard.*',
             'icon' => 'bi-people',
             'sort_order' => 18,
             'is_active' => true,
             'is_visible' => true,
         ]);
+        if ($menu->route_name === 'students.wizard.create') {
+            $menu->update(['route_name' => 'students.wizard.index']);
+        }
     }
 }

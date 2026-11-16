@@ -23,7 +23,7 @@ Restore access to the intended MySQL instance and inspect `php artisan migrate:s
 ## Academics and Students
 
 - Academics is enabled with University Listing, Programs, Program Levels, Faculties, Fee Heads, Fee Templates, Academic Sessions, Session Programs.
-- Students is enabled at /students/create-wizard. The wizard saves personal information, qualifications, addresses, and emergency contact details. Only the user who started a draft in the current session can continue it.
+- Students is enabled at /students/create. The wizard saves personal information, qualifications, addresses, and emergency contact details. Only the user who started a draft in the current session can continue it.
 - Automated coverage verifies registration access, validation, qualification replacement, calculated percentages, finalization, retry behavior, and academic session program assignment and deletion.
 - The full suite passed 34 tests with 249 assertions. A browser run completed all three registration steps and persisted an active student with two qualifications and both addresses in an isolated database.
 - The configured database reported no migration history table. Application changes were verified against isolated SQLite.

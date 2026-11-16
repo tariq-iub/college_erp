@@ -247,7 +247,7 @@ Current local verification found the following state:
 - The application registers routes for all enabled modules.
 - The PHPUnit suite covers all three Students registration steps and academic session program assignments.
 
-The Students wizard is available at /students/create-wizard. See the [development handover](docs/DEVELOPMENT_HANDOVER.md) for upgrade steps.
+The Students wizard is available at /students/create. See the [development handover](docs/DEVELOPMENT_HANDOVER.md) for upgrade steps.
 
 ## Documentation
 

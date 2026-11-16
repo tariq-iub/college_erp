@@ -2,14 +2,15 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Students\Http\Controllers\StudentWizardController;
+use Modules\Students\Http\Controllers\StudentDirectoryController;
 
 Route::middleware(['auth', 'active.user', 'menu.access'])
     ->prefix('students')
     ->name('students.')
     ->group(function () {
 
-        // Show Wizard Page (URL: /students/create-wizard)
-        Route::get('/create-wizard', [StudentWizardController::class, 'index'])->name('wizard.create');
+        Route::get('/', [StudentDirectoryController::class, 'index'])->name('wizard.index');
+        Route::get('/create', [StudentWizardController::class, 'index'])->name('wizard.create');
 
         // AJAX Step Handlers
         Route::post('/wizard/step-1', [StudentWizardController::class, 'storeStep1'])->name('wizard.step1');

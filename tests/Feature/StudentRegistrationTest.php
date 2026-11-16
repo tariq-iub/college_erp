@@ -8,11 +8,39 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
+use Modules\Students\Models\Student;
 use Tests\TestCase;
 
 class StudentRegistrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_directory_paginates_and_preserves_the_students_menu_grant(): void
+    {
+        $this->seed(StudentSeeder::class);
+        $menu = Menu::where('slug', 'students')->firstOrFail();
+        $menu->update(['route_name' => 'students.wizard.create']);
+        $role = Role::create(['name' => 'Registrar', 'slug' => 'registrar', 'is_active' => true]);
+        $role->menus()->attach($menu);
+        $user = User::factory()->create();
+        $user->roles()->attach($role);
+        $this->seed(StudentSeeder::class);
+        $this->assertSame('students.wizard.index', $menu->fresh()->route_name);
+        $this->assertDatabaseHas('menu_role', ['menu_id' => $menu->id, 'role_id' => $role->id]);
+        $this->get('/students')->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create())->get('/students')->assertForbidden();
+        $this->actingAs($user)->get('/students')->assertOk()->assertSee('No Students Found')->assertSee('/students/create');
+
+        foreach (range(1, 21) as $number) {
+            Student::create([
+                'first_name' => sprintf('Student %02d', $number), 'father_name' => 'Parent',
+                'cnic' => 'test-'.$number, 'dob' => '2000-01-01', 'gender' => 'Other',
+            ]);
+        }
+        $this->get('/students')->assertOk()->assertSee('Student 01')->assertDontSee('Student 21')->assertSee('Showing 1–20 of 21');
+        $this->get('/students?page=2')->assertOk()->assertSee('Student 21')->assertDontSee('Student 01');
+        $this->get('/students/create')->assertOk()->assertSee('Student Registration');
+    }
 
     public function test_student_registration_validates_and_saves_all_three_steps(): void
     {
