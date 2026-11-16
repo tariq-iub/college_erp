@@ -8,8 +8,11 @@ use Modules\Academics\Models\CatalogProgram;
 use Modules\Academics\Models\SessionProgram;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class SessionProgramController extends Controller
 {
@@ -17,7 +20,7 @@ class SessionProgramController extends Controller
     {
         $search = $request->input('search');
 
-        $sessionPrograms = SessionProgram::with(['academicSession', 'program'])
+        $sessionPrograms = SessionProgram::with(['academicSession', 'program', 'media'])
             ->when($search, function ($query, $search) {
                 $query->whereHas('academicSession', function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
@@ -53,15 +56,27 @@ class SessionProgramController extends Controller
                 }),
             ],
             'is_active' => ['nullable', 'boolean'],
+            'letter' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ], [
             'program_id.unique' => 'This program is already assigned to the selected academic session.',
         ]);
 
-        SessionProgram::create([
-            'academic_session_id' => $validated['academic_session_id'],
-            'program_id' => $validated['program_id'],
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        $storedFile = null;
+        try {
+            DB::transaction(function () use ($validated, $request, &$storedFile) {
+                $sessionProgram = SessionProgram::create([
+                    'academic_session_id' => $validated['academic_session_id'],
+                    'program_id' => $validated['program_id'],
+                    'is_active' => $request->boolean('is_active'),
+                ]);
+                if ($request->hasFile('letter')) {
+                    $storedFile = $sessionProgram->addMedia($request->file('letter'))->file_name;
+                }
+            });
+        } catch (Throwable $exception) {
+            if ($storedFile) Storage::disk('media')->delete($storedFile);
+            throw $exception;
+        }
 
         return redirect()
             ->route('session-programs.index')
@@ -70,7 +85,7 @@ class SessionProgramController extends Controller
 
     public function show(SessionProgram $sessionProgram): View
     {
-        $sessionProgram->load(['academicSession', 'program']);
+        $sessionProgram->load(['academicSession', 'program', 'media']);
 
         return view('academics::session-programs.show', compact('sessionProgram'));
     }
@@ -79,6 +94,7 @@ class SessionProgramController extends Controller
     {
         $sessions = AcademicSession::orderByDesc('id')->get();
         $programs = CatalogProgram::orderBy('title')->get();
+        $sessionProgram->load('media');
 
         return view('academics::session-programs.edit', compact('sessionProgram', 'sessions', 'programs'));
     }
@@ -97,15 +113,35 @@ class SessionProgramController extends Controller
                     ->ignore($sessionProgram->id),
             ],
             'is_active' => ['nullable', 'boolean'],
+            'letter' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ], [
             'program_id.unique' => 'This program is already assigned to the selected academic session.',
         ]);
 
-        $sessionProgram->update([
-            'academic_session_id' => $validated['academic_session_id'],
-            'program_id' => $validated['program_id'],
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        $storedFile = null;
+        $oldFiles = [];
+        try {
+            DB::transaction(function () use ($sessionProgram, $validated, $request, &$storedFile, &$oldFiles) {
+                $sessionProgram = SessionProgram::whereKey($sessionProgram->id)->lockForUpdate()->firstOrFail();
+                $sessionProgram->update([
+                    'academic_session_id' => $validated['academic_session_id'],
+                    'program_id' => $validated['program_id'],
+                    'is_active' => $request->boolean('is_active'),
+                ]);
+                if ($request->hasFile('letter')) {
+                    $oldMedia = $sessionProgram->media()->get();
+                    $storedFile = $sessionProgram->addMedia($request->file('letter'))->file_name;
+                    $oldFiles = $oldMedia->pluck('file_name')->all();
+                    $sessionProgram->media()->whereIn('id', $oldMedia->modelKeys())->delete();
+                }
+            });
+        } catch (Throwable $exception) {
+            if ($storedFile) Storage::disk('media')->delete($storedFile);
+            throw $exception;
+        }
+        foreach ($oldFiles as $oldFile) {
+            Storage::disk('media')->delete($oldFile);
+        }
 
         return redirect()
             ->route('session-programs.index')
@@ -114,7 +150,16 @@ class SessionProgramController extends Controller
 
     public function destroy(SessionProgram $sessionProgram): RedirectResponse
     {
-        $sessionProgram->delete();
+        $files = DB::transaction(function () use ($sessionProgram) {
+            $sessionProgram = SessionProgram::whereKey($sessionProgram->id)->lockForUpdate()->firstOrFail();
+            $files = $sessionProgram->media()->pluck('file_name')->all();
+            $sessionProgram->media()->delete();
+            $sessionProgram->delete();
+            return $files;
+        });
+        foreach ($files as $file) {
+            Storage::disk('media')->delete($file);
+        }
 
         return redirect()
             ->route('session-programs.index')

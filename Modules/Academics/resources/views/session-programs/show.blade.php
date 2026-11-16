@@ -92,5 +92,21 @@
 
         </div>
 
+        @if ($letter = $sessionProgram->media->first())
+            <section class="card">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <h2 class="fs-5 mb-0">Affiliation or Renewal Letter</h2>
+                    <a href="{{ $letter->url }}" target="_blank" rel="noopener" class="btn btn-outline-primary">
+                        <i class="ti ti-external-link me-2" aria-hidden="true"></i>Open Full Size
+                    </a>
+                </div>
+                <div class="card-body bg-light text-center">
+                    <a href="{{ $letter->url }}" target="_blank" rel="noopener" aria-label="Open letter image at full size">
+                        <img src="{{ $letter->url }}" alt="Affiliation or renewal letter" class="img-fluid rounded border bg-white p-2" style="max-height: 85vh; width: auto;">
+                    </a>
+                </div>
+            </section>
+        @endif
+
     </div>
 @endsection

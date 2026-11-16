@@ -5,6 +5,7 @@ namespace Modules\Academics\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Academics\Models\AcademicSession;
@@ -146,7 +147,19 @@ class AcademicSessionController extends Controller
     {
         $session = AcademicSession::onlyTrashed()->findOrFail($id);
 
-        $session->forceDelete();
+        $files = DB::transaction(function () use ($session) {
+            $session = AcademicSession::onlyTrashed()->whereKey($session->id)->lockForUpdate()->firstOrFail();
+            $files = [];
+            foreach ($session->sessionPrograms()->lockForUpdate()->get() as $program) {
+                $files = array_merge($files, $program->media()->pluck('file_name')->all());
+                $program->media()->delete();
+            }
+            $session->forceDelete();
+            return $files;
+        });
+        foreach ($files as $file) {
+            Storage::disk('media')->delete($file);
+        }
 
         return back()->with('success', 'Academic session permanently deleted.');
     }

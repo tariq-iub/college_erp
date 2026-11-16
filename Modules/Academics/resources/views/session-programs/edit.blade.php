@@ -28,12 +28,13 @@
                 <h5 class="mb-0">Session Program Information</h5>
             </div>
 
-            <form method="POST" action="{{ route('session-programs.update', $sessionProgram) }}">
+            <form method="POST" action="{{ route('session-programs.update', $sessionProgram) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
                 <div class="card-body">
                     <div class="row g-3">
+                        <div class="col-md-7"><div class="row g-3">
 
                         <div class="col-md-6">
                             <label for="academic_session_id" class="form-label">
@@ -106,6 +107,9 @@
                             </div>
                         </div>
 
+                        @include('academics::session-programs.letter-field', ['section' => 'input'])
+                        </div></div>
+                        @include('academics::session-programs.letter-field', ['section' => 'preview'])
                     </div>
                 </div>
 

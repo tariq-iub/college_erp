@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\AcademicsMenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\CatalogProgram;
 use Modules\Academics\Models\ProgramLevel;
@@ -17,6 +19,46 @@ use Tests\TestCase;
 class AcademicSessionTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_optional_letter_can_be_uploaded_previewed_and_replaced(): void
+    {
+        Storage::fake('media');
+        $this->seed(AcademicsMenuSeeder::class);
+        $user = User::factory()->create();
+        $role = Role::create(['name' => 'Manager', 'slug' => 'manager', 'is_active' => true]);
+        $role->menus()->attach(Menu::where('slug', 'session-programs')->firstOrFail());
+        $user->roles()->attach($role);
+        $this->actingAs($user);
+        $level = ProgramLevel::create(['name' => 'Degree']);
+        $program = CatalogProgram::create(['title' => 'Science', 'program_level_id' => $level->id]);
+        $session = AcademicSession::create(['name' => 'Spring', 'code' => 'S1']);
+        $data = ['academic_session_id' => $session->id, 'program_id' => $program->id, 'is_active' => 1];
+
+        $this->get(route('session-programs.create'))->assertOk()->assertSee('Letter Image');
+        $this->post(route('session-programs.store'), $data + ['letter' => UploadedFile::fake()->create('invalid.pdf', 10, 'application/pdf')])
+            ->assertSessionHasErrors('letter');
+        $this->post(route('session-programs.store'), $data + ['letter' => UploadedFile::fake()->image('first.jpg')])->assertRedirect();
+        $link = SessionProgram::firstOrFail();
+        $first = $link->media()->firstOrFail();
+        Storage::disk('media')->assertExists($first->file_name);
+        $this->get(route('session-programs.index'))->assertOk()
+            ->assertSee('Letter')
+            ->assertSee('letter-modal-'.$link->id)
+            ->assertSee($first->url);
+        $this->get(route('session-programs.show', $link))->assertOk()->assertSee($first->url);
+        $this->get(route('session-programs.edit', $link))->assertOk()->assertSee($first->url);
+        $this->put(route('session-programs.update', $link), $data)->assertRedirect();
+        $this->assertSame($first->id, $link->media()->firstOrFail()->id);
+        $this->put(route('session-programs.update', $link), $data + ['letter' => UploadedFile::fake()->image('second.png')])->assertRedirect();
+        $second = $link->media()->firstOrFail();
+        $this->assertNotSame($first->id, $second->id);
+        Storage::disk('media')->assertMissing($first->file_name);
+        Storage::disk('media')->assertExists($second->file_name);
+        $this->assertSame(1, $link->media()->count());
+        $this->delete(route('session-programs.destroy', $link))->assertRedirect();
+        Storage::disk('media')->assertMissing($second->file_name);
+        $this->assertDatabaseMissing('media', ['id' => $second->id]);
+    }
 
     public function test_reseeding_moves_existing_academic_sessions_and_preserves_access(): void
     {

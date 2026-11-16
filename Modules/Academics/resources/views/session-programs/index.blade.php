@@ -43,6 +43,7 @@
                             <th scope="col">Academic Session</th>
                             <th scope="col">Session Code</th>
                             <th scope="col">Program</th>
+                            <th scope="col">Letter</th>
                             <th scope="col">Status</th>
                             <th scope="col" class="text-end">Actions</th>
                         </tr>
@@ -57,6 +58,18 @@
                                     {{ $item->program->title ?? 'N/A' }}
                                     @if(!empty($item->program->code))
                                         <span class="text-muted small">({{ $item->program->code }})</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($letter = $item->media->first())
+                                        <button type="button" class="p-0 border rounded bg-white"
+                                                data-bs-toggle="modal" data-bs-target="#letter-modal-{{ $item->id }}"
+                                                aria-label="View letter for {{ $item->program->title ?? 'session program' }}">
+                                            <img src="{{ $letter->url }}" alt="" class="rounded"
+                                                 style="width: 42px; height: 56px; object-fit: cover;">
+                                        </button>
+                                    @else
+                                        <span class="text-secondary">—</span>
                                     @endif
                                 </td>
                                 <td>
@@ -81,9 +94,28 @@
                                 </td>
                             </tr>
                         @empty
-                            <x-directory-empty columns="6" title="No Session Programs Found" icon="ti-list-search" />
+                            <x-directory-empty columns="7" title="No Session Programs Found" icon="ti-list-search" />
                         @endforelse
                         </tbody>
         </x-directory-table>
+        @foreach ($sessionPrograms as $item)
+            @if ($letter = $item->media->first())
+                <div class="modal fade" id="letter-modal-{{ $item->id }}" tabindex="-1"
+                     aria-labelledby="letter-title-{{ $item->id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title" id="letter-title-{{ $item->id }}">Affiliation or Renewal Letter</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body bg-light text-center">
+                                <img src="{{ $letter->url }}" alt="Affiliation or renewal letter for {{ $item->program->title ?? 'session program' }}"
+                                     class="img-fluid rounded border bg-white p-2">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        @endforeach
     </div>
 @endsection

@@ -2,6 +2,7 @@
 
 namespace Modules\Academics\Models;
 
+use App\Traits\HasMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SessionProgram extends Model
 {
     use HasFactory;
+    use HasMedia;
 
     protected $fillable = [
         'academic_session_id',
