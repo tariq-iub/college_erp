@@ -1,4 +1,4 @@
-@props(['title', 'description' => null, 'records' => null, 'recordLabel' => 'record'])
+@props(['title', 'description' => null, 'records' => null, 'recordLabel' => 'record', 'showTotal' => true])
 
 <div {{ $attributes->class(['card']) }}>
     <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
@@ -11,7 +11,7 @@
 
         {{ $tools ?? '' }}
 
-        @if ($records)
+        @if ($records && $showTotal)
             <span class="meta-chip">{{ number_format($records->total()) }} {{ Str::plural($recordLabel, $records->total()) }}</span>
         @endif
     </div>

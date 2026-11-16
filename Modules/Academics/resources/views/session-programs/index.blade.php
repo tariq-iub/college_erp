@@ -9,17 +9,20 @@
         <x-page-header
                 title="Session Programs"
                 subtitle="Manage academic programs offered under each academic session."
-        />
-
-        @include('partials.alerts')
-
-        <x-directory-table title="All Session Programs" :records="$sessionPrograms" record-label="assignment">
-            <x-slot:tools>
+        >
+            <x-slot:actions>
                 <a href="{{ route('session-programs.create') }}" class="btn btn-primary">
                     <i class="ti ti-plus" aria-hidden="true"></i> Assign Program
                 </a>
-                <form method="GET" action="{{ route('session-programs.index') }}" class="d-flex flex-wrap gap-2">
-                    <div class="col-md-5 col-lg-4">
+            </x-slot:actions>
+        </x-page-header>
+
+        @include('partials.alerts')
+
+        <x-directory-table title="All Session Programs" :records="$sessionPrograms" record-label="assignment" :show-total="false">
+            <x-slot:tools>
+                <form method="GET" action="{{ route('session-programs.index') }}" class="d-flex flex-wrap justify-content-end gap-2 ms-auto">
+                    <div>
                         <input
                                 type="text"
                                 name="search"

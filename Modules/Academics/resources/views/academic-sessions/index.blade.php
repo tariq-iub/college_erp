@@ -9,7 +9,13 @@
     <x-page-header
         title="Academic Sessions"
         subtitle="Manage academic sessions, current session and session history."
-    />
+    >
+        <x-slot:actions>
+            <a href="{{ route('sessions.create') }}" class="btn btn-primary">
+                <i class="ti ti-plus" aria-hidden="true"></i> Create Session
+            </a>
+        </x-slot:actions>
+    </x-page-header>
 
     @include('partials.alerts')
 
@@ -23,16 +29,13 @@
         </div>
     @endif
 
-    <x-directory-table title="All Academic Sessions" :records="$sessions" record-label="session" class="mb-4">
+    <x-directory-table title="All Academic Sessions" :records="$sessions" record-label="session" :show-total="false" class="mb-4">
         <x-slot:tools>
-            <a href="{{ route('sessions.create') }}" class="btn btn-primary">
-                <i class="ti ti-plus" aria-hidden="true"></i> Create Session
-            </a>
             <form method="GET"
                   action="{{ route('sessions.index') }}"
-                  class="d-flex flex-wrap gap-2">
+                  class="d-flex flex-wrap justify-content-end gap-2 ms-auto">
 
-                <div class="col-md-5">
+                <div>
                     <input type="text"
                            name="search"
                            class="form-control"
