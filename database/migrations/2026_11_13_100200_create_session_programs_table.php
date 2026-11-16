@@ -12,6 +12,17 @@ return new class extends Migration
             $table->id();
             $table->foreignId('academic_session_id')->constrained()->cascadeOnDelete();
             $table->foreignId('program_id')->constrained('programs')->restrictOnDelete();
+            $table->foreignId('university_id')
+                ->nullable()
+                ->constrained('universities')
+                ->nullOnDelete();
+
+            $table->unsignedInteger('allowed_seats')
+                ->default(0);
+
+            $table->text('remarks')
+                ->nullable();
+
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->unique(['academic_session_id', 'program_id']);

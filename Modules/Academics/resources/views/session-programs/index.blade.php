@@ -27,7 +27,7 @@
                                 type="text"
                                 name="search"
                                 class="form-control"
-                                placeholder="Search session or program..."
+                                placeholder="Search session, program, or university..."
                                 value="{{ $search ?? '' }}"
                         >
                     </div>
@@ -38,66 +38,71 @@
                 </form>
             </x-slot:tools>
             <thead class="table-light">
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Academic Session</th>
-                            <th scope="col">Session Code</th>
-                            <th scope="col">Program</th>
-                            <th scope="col">Letter</th>
-                            <th scope="col">Status</th>
-                            <th scope="col" class="text-end">Actions</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @forelse($sessionPrograms as $index => $item)
-                            <tr>
-                                <td>{{ $sessionPrograms->firstItem() + $index }}</td>
-                                <td>{{ $item->academicSession->name ?? 'N/A' }}</td>
-                                <td>{{ $item->academicSession->code ?? '-' }}</td>
-                                <td>
-                                    {{ $item->program->title ?? 'N/A' }}
-                                    @if(!empty($item->program->code))
-                                        <span class="text-muted small">({{ $item->program->code }})</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if ($letter = $item->media->first())
-                                        <button type="button" class="p-0 border rounded bg-white"
-                                                data-bs-toggle="modal" data-bs-target="#letter-modal-{{ $item->id }}"
-                                                aria-label="View letter for {{ $item->program->title ?? 'session program' }}">
-                                            <img src="{{ $letter->url }}" alt="" class="rounded"
-                                                 style="width: 42px; height: 56px; object-fit: cover;">
-                                        </button>
-                                    @else
-                                        <span class="text-secondary">—</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <x-status-badge :active="$item->is_active" />
-                                </td>
-                                <td class="text-end">
-                                    <div class="action-group">
-                                        <a href="{{ route('session-programs.show', $item) }}" class="action-btn" title="View">
-                                            <i class="ti ti-eye"></i>
-                                        </a>
-                                        <a href="{{ route('session-programs.edit', $item) }}" class="action-btn" title="Edit">
-                                            <i class="ti ti-edit"></i>
-                                        </a>
-                                        <form method="POST" action="{{ route('session-programs.destroy', $item) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this session program?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="action-btn action-danger" title="Delete">
-                                                <i class="ti ti-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <x-directory-empty columns="7" title="No Session Programs Found" icon="ti-list-search" />
-                        @endforelse
-                        </tbody>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Academic Session</th>
+                <th scope="col">Session Code</th>
+                <th scope="col">Program</th>
+                <th scope="col">Affiliated University</th>
+                <th scope="col">Allowed Seats</th>
+                <th scope="col">Letter</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            @forelse($sessionPrograms as $index => $item)
+                <tr>
+                    <td>{{ $sessionPrograms->firstItem() + $index }}</td>
+                    <td>{{ $item->academicSession->name ?? 'N/A' }}</td>
+                    <td>{{ $item->academicSession->code ?? '-' }}</td>
+                    <td>
+                        {{ $item->program->title ?? 'N/A' }}
+                        @if(!empty($item->program->code))
+                            <span class="text-muted small">({{ $item->program->code }})</span>
+                        @endif
+                    </td>
+                    <td>{{ $item->university->name ?? 'N/A' }}</td>
+                    <td>{{ $item->allowed_seats }}</td>
+                    <td>
+                        @if ($letter = $item->media->first())
+                            <button type="button" class="p-0 border rounded bg-white"
+                                    data-bs-toggle="modal" data-bs-target="#letter-modal-{{ $item->id }}"
+                                    aria-label="View letter for {{ $item->program->title ?? 'session program' }}">
+                                <img src="{{ $letter->url }}" alt="" class="rounded"
+                                     style="width: 42px; height: 56px; object-fit: cover;">
+                            </button>
+                        @else
+                            <span class="text-secondary">—</span>
+                        @endif
+                    </td>
+                    <td>
+                        <x-status-badge :active="$item->is_active" />
+                    </td>
+                    <td class="text-end">
+                        <div class="action-group">
+                            <a href="{{ route('session-programs.show', $item) }}" class="action-btn" title="View">
+                                <i class="ti ti-eye"></i>
+                            </a>
+                            <a href="{{ route('session-programs.edit', $item) }}" class="action-btn" title="Edit">
+                                <i class="ti ti-edit"></i>
+                            </a>
+                            <form method="POST" action="{{ route('session-programs.destroy', $item) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this session program?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="action-btn action-danger" title="Delete">
+                                    <i class="ti ti-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <x-directory-empty columns="9" title="No Session Programs Found" icon="ti-list-search" />
+            @endforelse
+            </tbody>
         </x-directory-table>
+
         @foreach ($sessionPrograms as $item)
             @if ($letter = $item->media->first())
                 <div class="modal fade" id="letter-modal-{{ $item->id }}" tabindex="-1"

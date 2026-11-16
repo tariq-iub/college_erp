@@ -49,6 +49,16 @@
                     </div>
 
                     <div class="col-md-6">
+                        <label class="text-muted">Affiliated University</label>
+                        <h6>{{ $sessionProgram->university->name ?? 'Not Set' }}</h6>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="text-muted">Allowed Seats</label>
+                        <h6>{{ $sessionProgram->allowed_seats }}</h6>
+                    </div>
+
+                    <div class="col-md-6">
                         <label class="text-muted">Session Start Date</label>
                         <h6>{{ $sessionProgram->academicSession?->start_date?->format('d F Y') ?? 'Not Set' }}</h6>
                     </div>
@@ -77,6 +87,11 @@
                     <div class="col-md-6">
                         <label class="text-muted">Last Updated</label>
                         <h6>{{ $sessionProgram->updated_at?->format('d M Y, h:i A') }}</h6>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="text-muted">Remarks / Description</label>
+                        <p class="mb-0">{{ $sessionProgram->remarks ?: 'No remarks provided.' }}</p>
                     </div>
 
                 </div>

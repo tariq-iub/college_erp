@@ -3,6 +3,7 @@
 namespace Modules\DataLibrary\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Modules\Academics\Models\SessionProgram;
 
 class University extends Model
 {
@@ -13,5 +14,9 @@ class University extends Model
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];
+    }
+    public function sessionPrograms(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(SessionProgram::class);
     }
 }

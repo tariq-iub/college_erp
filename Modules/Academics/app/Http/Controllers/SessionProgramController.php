@@ -3,15 +3,16 @@
 namespace Modules\Academics\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Modules\Academics\Models\AcademicSession;
-use Modules\Academics\Models\CatalogProgram;
-use Modules\Academics\Models\SessionProgram;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Modules\Academics\Models\AcademicSession;
+use Modules\Academics\Models\CatalogProgram;
+use Modules\Academics\Models\SessionProgram;
+use Modules\DataLibrary\Models\University;
 use Throwable;
 
 class SessionProgramController extends Controller
@@ -20,13 +21,18 @@ class SessionProgramController extends Controller
     {
         $search = $request->input('search');
 
-        $sessionPrograms = SessionProgram::with(['academicSession', 'program', 'media'])
+        $sessionPrograms = SessionProgram::with(['academicSession', 'program', 'university', 'media'])
             ->when($search, function ($query, $search) {
-                $query->whereHas('academicSession', function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('code', 'like', "%{$search}%");
-                })->orWhereHas('program', function ($q) use ($search) {
-                    $q->where('title', 'like', "%{$search}%");
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->whereHas('academicSession', function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%")
+                            ->orWhere('code', 'like', "%{$search}%");
+                    })->orWhereHas('program', function ($q) use ($search) {
+                        $q->where('title', 'like', "%{$search}%")
+                            ->orWhere('code', 'like', "%{$search}%");
+                    })->orWhereHas('university', function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%");
+                    });
                 });
             })
             ->latest()
@@ -40,8 +46,9 @@ class SessionProgramController extends Controller
     {
         $sessions = AcademicSession::orderByDesc('id')->get();
         $programs = CatalogProgram::orderBy('title')->get();
+        $universities = University::orderBy('name')->get();
 
-        return view('academics::session-programs.create', compact('sessions', 'programs'));
+        return view('academics::session-programs.create', compact('sessions', 'programs', 'universities'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -52,13 +59,17 @@ class SessionProgramController extends Controller
                 'required',
                 'exists:programs,id',
                 Rule::unique('session_programs')->where(function ($query) use ($request) {
-                    return $query->where('academic_session_id', $request->academic_session_id);
+                    return $query->where('academic_session_id', $request->academic_session_id)
+                        ->where('university_id', $request->university_id);
                 }),
             ],
+            'university_id' => ['required', 'exists:universities,id'],
+            'allowed_seats' => ['required', 'integer', 'min:1', 'max:100000'],
+            'remarks' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['nullable', 'boolean'],
             'letter' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ], [
-            'program_id.unique' => 'This program is already assigned to the selected academic session.',
+            'program_id.unique' => 'This program from the selected university is already assigned to this academic session.',
         ]);
 
         $storedFile = null;
@@ -67,6 +78,9 @@ class SessionProgramController extends Controller
                 $sessionProgram = SessionProgram::create([
                     'academic_session_id' => $validated['academic_session_id'],
                     'program_id' => $validated['program_id'],
+                    'university_id' => $validated['university_id'],
+                    'allowed_seats' => $validated['allowed_seats'],
+                    'remarks' => $validated['remarks'] ?? null,
                     'is_active' => $request->boolean('is_active'),
                 ]);
                 if ($request->hasFile('letter')) {
@@ -74,7 +88,9 @@ class SessionProgramController extends Controller
                 }
             });
         } catch (Throwable $exception) {
-            if ($storedFile) Storage::disk('media')->delete($storedFile);
+            if ($storedFile) {
+                Storage::disk('media')->delete($storedFile);
+            }
             throw $exception;
         }
 
@@ -85,7 +101,7 @@ class SessionProgramController extends Controller
 
     public function show(SessionProgram $sessionProgram): View
     {
-        $sessionProgram->load(['academicSession', 'program', 'media']);
+        $sessionProgram->load(['academicSession', 'program', 'university', 'media']);
 
         return view('academics::session-programs.show', compact('sessionProgram'));
     }
@@ -94,9 +110,10 @@ class SessionProgramController extends Controller
     {
         $sessions = AcademicSession::orderByDesc('id')->get();
         $programs = CatalogProgram::orderBy('title')->get();
+        $universities = University::orderBy('name')->get();
         $sessionProgram->load('media');
 
-        return view('academics::session-programs.edit', compact('sessionProgram', 'sessions', 'programs'));
+        return view('academics::session-programs.edit', compact('sessionProgram', 'sessions', 'programs', 'universities'));
     }
 
     public function update(Request $request, SessionProgram $sessionProgram): RedirectResponse
@@ -108,14 +125,18 @@ class SessionProgramController extends Controller
                 'exists:programs,id',
                 Rule::unique('session_programs')
                     ->where(function ($query) use ($request) {
-                        return $query->where('academic_session_id', $request->academic_session_id);
+                        return $query->where('academic_session_id', $request->academic_session_id)
+                            ->where('university_id', $request->university_id);
                     })
                     ->ignore($sessionProgram->id),
             ],
+            'university_id' => ['required', 'exists:universities,id'],
+            'allowed_seats' => ['required', 'integer', 'min:1', 'max:100000'],
+            'remarks' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['nullable', 'boolean'],
             'letter' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ], [
-            'program_id.unique' => 'This program is already assigned to the selected academic session.',
+            'program_id.unique' => 'This program from the selected university is already assigned to this academic session.',
         ]);
 
         $storedFile = null;
@@ -126,6 +147,9 @@ class SessionProgramController extends Controller
                 $sessionProgram->update([
                     'academic_session_id' => $validated['academic_session_id'],
                     'program_id' => $validated['program_id'],
+                    'university_id' => $validated['university_id'],
+                    'allowed_seats' => $validated['allowed_seats'],
+                    'remarks' => $validated['remarks'] ?? null,
                     'is_active' => $request->boolean('is_active'),
                 ]);
                 if ($request->hasFile('letter')) {
@@ -136,7 +160,9 @@ class SessionProgramController extends Controller
                 }
             });
         } catch (Throwable $exception) {
-            if ($storedFile) Storage::disk('media')->delete($storedFile);
+            if ($storedFile) {
+                Storage::disk('media')->delete($storedFile);
+            }
             throw $exception;
         }
         foreach ($oldFiles as $oldFile) {
