@@ -36,7 +36,8 @@
             "Modules\\IdentityAccess\\": "Modules/IdentityAccess/app/",
             "Modules\\DataLibrary\\": "Modules/DataLibrary/app/",
             "Modules\\Academics\\": "Modules/Academics/app/",
-            "Modules\\Students\\": "Modules/Students/app/"
+            "Modules\\Students\\": "Modules/Students/app/",
+            "Modules\\FacultyHR\\": "Modules/FacultyHR/app/"
         }
     },
     "autoload-dev": {

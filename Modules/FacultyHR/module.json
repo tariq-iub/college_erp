@@ -1,9 +1,9 @@
 {
     "name": "FacultyHR",
     "alias": "facultyhr",
-    "description": "Planned module \u2014 not implemented",
+    "description": "Faculty and HR management module",
     "keywords": [],
     "priority": 6,
-    "providers": [],
+    "providers": ["Modules\\FacultyHR\\Providers\\FacultyHRServiceProvider"],
     "files": []
 }
