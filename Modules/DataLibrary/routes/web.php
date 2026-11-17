@@ -10,6 +10,14 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::resource('institutions', InstitutionController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::resource('universities', UniversityController::class)->except('show');
     Route::prefix('academics')->name('academics.')->group(function () {
+        foreach (['levels', 'faculties'] as $kind) {
+            Route::get($kind, [AcademicMasterController::class, 'index'])->defaults('kind', $kind)->name("$kind.index");
+            Route::get("$kind/create", [AcademicMasterController::class, 'create'])->defaults('kind', $kind)->name("$kind.create");
+            Route::post($kind, [AcademicMasterController::class, 'store'])->defaults('kind', $kind)->name("$kind.store");
+            Route::get("$kind/{id}/edit", [AcademicMasterController::class, 'edit'])->defaults('kind', $kind)->name("$kind.edit");
+            Route::put("$kind/{id}", [AcademicMasterController::class, 'update'])->defaults('kind', $kind)->name("$kind.update");
+            Route::delete("$kind/{id}", [AcademicMasterController::class, 'destroy'])->defaults('kind', $kind)->name("$kind.destroy");
+        }
         Route::get('fee-heads', [AcademicMasterController::class, 'index'])->defaults('kind', 'fee-heads')->name('fee-heads.index');
         Route::get('fee-heads/create', [AcademicMasterController::class, 'create'])->defaults('kind', 'fee-heads')->name('fee-heads.create');
         Route::post('fee-heads', [AcademicMasterController::class, 'store'])->defaults('kind', 'fee-heads')->name('fee-heads.store');

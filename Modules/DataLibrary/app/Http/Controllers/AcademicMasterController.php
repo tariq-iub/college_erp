@@ -7,10 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Modules\Academics\Models\CatalogProgram;
-use Modules\Academics\Models\Faculty;
+use Modules\DataLibrary\Models\Faculty;
 use Modules\DataLibrary\Models\FeeHead;
 use Modules\DataLibrary\Models\FeeTemplate;
-use Modules\Academics\Models\ProgramLevel;
+use Modules\DataLibrary\Models\ProgramLevel;
 use Modules\IdentityAccess\Services\AuditService;
 
 class AcademicMasterController extends Controller

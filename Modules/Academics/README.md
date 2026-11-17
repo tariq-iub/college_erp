@@ -1,6 +1,6 @@
 # Academics
 
-Academics provides Programs, Program Levels, Faculties, Academic Sessions, and Session Programs.
+Academics provides Programs, Academic Sessions, and Session Programs.
 
 In the sidebar, open **Academics → Academic Sessions** to manage sessions at /sessions. Running AcademicsMenuSeeder moves an existing Academic Sessions menu under Academics and preserves its role grants.
 

@@ -9,7 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\CatalogProgram;
-use Modules\Academics\Models\ProgramLevel;
+use Modules\DataLibrary\Models\ProgramLevel;
 use Modules\Academics\Models\SessionProgram;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;

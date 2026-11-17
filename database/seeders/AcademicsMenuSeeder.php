@@ -8,7 +8,6 @@ class AcademicsMenuSeeder extends Seeder
     {
         $academics = Menu::withTrashed()->firstOrCreate(['slug' => 'academics'], ['name' => 'Academics', 'icon' => 'bi-mortarboard', 'sort_order' => 15, 'is_active' => true, 'is_visible' => true]);
         if ($academics->trashed()) return;
-        $manage = Menu::withTrashed()->firstOrCreate(['slug' => 'manage-programs'], ['parent_id' => $academics->id, 'name' => 'Manage Programs', 'icon' => 'bi-journal-bookmark', 'sort_order' => 20, 'is_active' => true, 'is_visible' => true]);
         foreach ([
             ['academic-sessions', 'Academic Sessions', 'sessions', 'bi-calendar3', 40],
             ['session-programs', 'Session Programs', 'session-programs', 'bi-journal-check', 50],
@@ -18,13 +17,13 @@ class AcademicsMenuSeeder extends Seeder
                 $menu->update(['parent_id' => $academics->id]);
             }
         }
-        if ($manage->trashed()) return;
-        foreach ([
-            ['academic-programs', 'Programs', 'programs', 'bi-book'],
-            ['academic-program-levels', 'Program Levels', 'levels', 'bi-layers'],
-            ['academic-faculties', 'Faculties', 'faculties', 'bi-diagram-3'],
-        ] as $index => [$slug, $name, $route, $icon]) {
-            Menu::withTrashed()->firstOrCreate(['slug' => $slug], ['parent_id' => $manage->id, 'name' => $name, 'route_name' => "academics.$route.index", 'route_pattern' => "academics.$route.*", 'icon' => $icon, 'sort_order' => ($index + 1) * 10, 'is_active' => true, 'is_visible' => true]);
+        $programs = Menu::withTrashed()->firstOrCreate(['slug' => 'academic-programs'], [
+            'parent_id' => $academics->id, 'name' => 'Programs',
+            'route_name' => 'academics.programs.index', 'route_pattern' => 'academics.programs.*',
+            'icon' => 'bi-book', 'sort_order' => 20, 'is_active' => true, 'is_visible' => true,
+        ]);
+        if ($programs->parent_id !== $academics->id) {
+            $programs->update(['parent_id' => $academics->id]);
         }
     }
 }

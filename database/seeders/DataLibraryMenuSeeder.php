@@ -18,6 +18,8 @@ class DataLibraryMenuSeeder extends Seeder
         foreach ([
             ['institutions', 'Institutions', 'institutions', 'bi-building'],
             ['universities', 'University Listing', 'universities', 'bi-building'],
+            ['academic-program-levels', 'Program Levels', 'academics.levels', 'bi-layers'],
+            ['academic-faculties', 'Faculties', 'academics.faculties', 'bi-diagram-3'],
             ['academic-fee-heads', 'Fee Heads', 'academics.fee-heads', 'bi-tags'],
             ['academic-fee-templates', 'Fee Templates', 'academics.fee-templates', 'bi-receipt'],
         ] as $index => [$slug, $name, $route, $icon]) {

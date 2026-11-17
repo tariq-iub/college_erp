@@ -26,7 +26,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
     ->prefix('academics')
     ->name('academics.')
     ->group(function () {
-        foreach (['levels', 'faculties', 'programs'] as $kind) {
+        foreach (['programs'] as $kind) {
             Route::get($kind, [AcademicMasterController::class, 'index'])->defaults('kind', $kind)->name("$kind.index");
             Route::get("$kind/create", [AcademicMasterController::class, 'create'])->defaults('kind', $kind)->name("$kind.create");
             Route::post($kind, [AcademicMasterController::class, 'store'])->defaults('kind', $kind)->name("$kind.store");

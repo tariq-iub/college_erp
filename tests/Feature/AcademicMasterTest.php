@@ -29,7 +29,7 @@ class AcademicMasterTest extends TestCase
         $this->seed(\Database\Seeders\DataLibraryMenuSeeder::class);
         $this->assertSame($library->id, $menu->fresh()->parent_id);
         $this->assertDatabaseHas('menu_role', ['menu_id' => $menu->id, 'role_id' => $role->id]);
-        foreach (['institutions', 'universities', 'academic-fee-heads', 'academic-fee-templates'] as $slug) {
+        foreach (['institutions', 'universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates'] as $slug) {
             $this->assertDatabaseHas('menus', ['slug' => $slug, 'parent_id' => $library->id]);
         }
     }
@@ -50,7 +50,7 @@ class AcademicMasterTest extends TestCase
         $this->manager(['academic-programs']);
         $this->get(route('academics.fee-heads.index'))->assertForbidden();
         $this->seed(ProgramLevelSeeder::class);
-        $level = \Modules\Academics\Models\ProgramLevel::firstOrFail();
+        $level = \Modules\DataLibrary\Models\ProgramLevel::firstOrFail();
         $this->post(route('academics.programs.store'), ['title'=>'Computer Science','code'=>'CS','program_level_id'=>$level->id,'duration'=>4,'duration_unit'=>'year','is_active'=>1])->assertRedirect();
         $program = CatalogProgram::firstOrFail();
         $this->get(route('academics.programs.index'))
@@ -72,7 +72,7 @@ class AcademicMasterTest extends TestCase
         foreach (['levels' => ['name' => 'Certificate', 'bootstrap_class' => 'badge bg-secondary'], 'faculties' => ['name' => 'Science']] as $kind => $data) {
             $this->get(route("academics.$kind.create"))->assertOk();
             $this->post(route("academics.$kind.store"), $data)->assertRedirect();
-            $model = $kind === 'levels' ? \Modules\Academics\Models\ProgramLevel::firstOrFail() : \Modules\Academics\Models\Faculty::firstOrFail();
+            $model = $kind === 'levels' ? \Modules\DataLibrary\Models\ProgramLevel::firstOrFail() : \Modules\DataLibrary\Models\Faculty::firstOrFail();
             $this->get(route("academics.$kind.index"))->assertOk()->assertSee($data['name']);
             $this->get(route("academics.$kind.edit", $model))->assertOk();
             $this->put(route("academics.$kind.update", $model), array_merge($data, ['name' => 'Updated']))->assertRedirect();
