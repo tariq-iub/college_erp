@@ -274,4 +274,8 @@ class StudentDirectoryController extends Controller
             (object)['id' => 5, 'title' => 'Other'],
         ]);
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 21c8f95254a834db1438a25dc3f919b60eed3dda
