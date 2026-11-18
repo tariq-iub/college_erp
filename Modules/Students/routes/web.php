@@ -8,6 +8,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
     ->name('students.')
     ->group(function () {
 
+        // Route::get('/', [StudentDirectoryController::class, 'index'])->name('wizard.index');
         Route::get('/', [StudentDirectoryController::class, 'index'])->name('index');
         Route::get('/create', [StudentDirectoryController::class, 'create'])->name('wizard.create');
         Route::get('/{id}/edit', [StudentDirectoryController::class, 'edit'])->name('edit');
