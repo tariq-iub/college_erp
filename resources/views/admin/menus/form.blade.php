@@ -70,17 +70,19 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="icon" class="form-label">Bootstrap icon class</label>
-                        <div class="input-group">
-                            <span class="input-group-text" aria-hidden="true"><i id="icon-preview" class="bi {{ old('icon', $menu->icon) ?: 'bi-circle' }}"></i></span>
-                            <input id="icon"
-                                   name="icon"
-                                   type="text"
-                                   class="form-control @error('icon') is-invalid @enderror"
-                                   value="{{ old('icon', $menu->icon) }}"
-                                   placeholder="bi-people">
-                            @error('icon')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
+                        <label for="icon" class="form-label">Bootstrap Icon Class</label>
+                        @php($selectedIcon = old('icon', $menu->icon))
+                        <select id="icon" name="icon" class="form-select erp-select2 @error('icon') is-invalid @enderror">
+                            <option value="">No Icon</option>
+                            @if ($selectedIcon && !in_array($selectedIcon, $icons, true))
+                                <option value="{{ $selectedIcon }}" selected>{{ $selectedIcon }}</option>
+                            @endif
+                            @foreach ($icons as $icon)
+                                <option value="{{ $icon }}" @selected($selectedIcon === $icon)>{{ $icon }}</option>
+                            @endforeach
+                        </select>
+                        <div class="form-text">Search by icon name or choose No Icon.</div>
+                        @error('icon')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="col-md-6">
@@ -150,14 +152,27 @@
 </div>
 @endsection
 
+@push('css')
+<link rel="stylesheet" href="{{ asset('assets/plugins/select2/css/select2.min.css') }}">
+@endpush
+
 @push('js')
+<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const input = document.getElementById('icon');
-        const preview = document.getElementById('icon-preview');
-
-        input?.addEventListener('input', function () {
-            preview.className = 'bi ' + (this.value.trim() || 'bi-circle');
+        const select = $('#icon');
+        function renderIcon(option) {
+            const container = $('<span class="icon-option"></span>');
+            const icon = $('<i class="bi" aria-hidden="true"></i>');
+            icon.addClass(option.id || 'bi-dash-circle');
+            return container.append(icon, $('<span></span>').text(option.text));
+        }
+        select.select2({
+            width: '100%',
+            dropdownCssClass: 'erp-select2-dropdown',
+            selectionCssClass: 'form-select erp-select2-selection',
+            templateResult: renderIcon,
+            templateSelection: renderIcon,
         });
     });
 </script>

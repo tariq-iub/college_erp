@@ -11,10 +11,19 @@ use Modules\IdentityAccess\Services\MenuService;
 class MenuController extends Controller
 {
  public function index(MenuService $service){return view('admin.menus.index',['tree'=>$service->fullTree()]);}
- public function create(){return view('admin.menus.form',['menu'=>new Menu,'parents'=>Menu::orderBy('name')->get()]);}
+ public function create(){return view('admin.menus.form',['menu'=>new Menu,'parents'=>Menu::orderBy('name')->get(),'icons'=>$this->bootstrapIcons()]);}
  public function store(StoreMenuRequest $r, AuditService $audit){$menu=Menu::create($r->validated());$audit->log('menu_created','Menu created.',$menu);return redirect()->route('admin.menus.index')->with('success','Menu created.');}
  public function show(Menu $menu){$menu->load(['roles','parent']);return view('admin.menus.show',compact('menu'));}
- public function edit(Menu $menu){return view('admin.menus.form',['menu'=>$menu,'parents'=>Menu::whereKeyNot($menu->id)->orderBy('name')->get()]);}
+ public function edit(Menu $menu){return view('admin.menus.form',['menu'=>$menu,'parents'=>Menu::whereKeyNot($menu->id)->orderBy('name')->get(),'icons'=>$this->bootstrapIcons()]);}
  public function update(UpdateMenuRequest $r, Menu $menu, AuditService $audit){$old=$menu->toArray();$menu->update($r->validated());$audit->log('menu_updated','Menu updated.',$menu,['old'=>$old,'new'=>$menu->fresh()->toArray()]);return redirect()->route('admin.menus.index')->with('success','Menu updated.');}
  public function destroy(Menu $menu, AuditService $audit){abort_if($menu->children()->exists(),422,'Move or delete child menus first.');$audit->log('menu_deleted','Menu deleted.',$menu);$menu->delete();return redirect()->route('admin.menus.index')->with('success','Menu deleted.');}
+
+ private function bootstrapIcons(): array
+ {
+  $css = file_get_contents(public_path('assets/plugins/icons/bootstrap/bootstrap-icons.min.css'));
+  preg_match_all('/\.((?:bi-)[a-z0-9-]+)::?before\s*\{/i', $css, $matches);
+  $icons = array_values(array_unique($matches[1]));
+  sort($icons, SORT_NATURAL);
+  return $icons;
+ }
 }

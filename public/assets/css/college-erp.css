@@ -1120,3 +1120,59 @@ body.error-page {
         animation-iteration-count: 1 !important;
     }
 }
+
+/* Match Select2 fields to Bootstrap selects while retaining search. */
+.erp-select2 + .select2-container { width: 100% !important; }
+.erp-select2 + .select2-container .select2-selection--single.erp-select2-selection {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    height: auto;
+    padding: 0;
+    border: 1px solid var(--erp-input-border);
+    border-radius: var(--erp-radius-control);
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right .75rem center;
+    background-size: 1.25rem;
+}
+.erp-select2 + .select2-container .select2-selection__rendered {
+    flex: 1;
+    padding: .375rem 2.25rem .375rem .75rem;
+    color: var(--erp-text);
+    line-height: 1.5;
+}
+.erp-select2 + .select2-container .select2-selection__arrow { display: none; }
+.erp-select2 + .select2-container--open .select2-selection--single,
+.erp-select2 + .select2-container--focus .select2-selection--single {
+    border-color: var(--erp-focus);
+    box-shadow: 0 0 0 .2rem #4b54ca24;
+}
+.erp-select2.is-invalid + .select2-container .select2-selection--single { border-color: #a12648; }
+.icon-option { display: flex; align-items: center; gap: .55rem; }
+.icon-option i { width: 1.15rem; flex-shrink: 0; text-align: center; }
+.erp-select2-dropdown {
+    border: 1px solid var(--erp-input-border);
+    border-radius: var(--erp-radius-control);
+    overflow: hidden;
+    box-shadow: var(--erp-shadow);
+}
+.erp-select2-dropdown .select2-search--dropdown { padding: .5rem; }
+.erp-select2-dropdown .select2-search__field {
+    min-height: 40px;
+    padding: .375rem .75rem;
+    border: 1px solid var(--erp-input-border);
+    border-radius: var(--erp-radius-control);
+}
+.erp-select2-dropdown .select2-search__field:focus {
+    outline: none;
+    border-color: var(--erp-focus);
+    box-shadow: 0 0 0 .2rem #4b54ca24;
+}
+.erp-select2-dropdown .select2-results__options { max-height: 300px; }
+.erp-select2-dropdown .select2-results__option { padding: .5rem .75rem; }
+.erp-select2-dropdown .select2-results__option--highlighted.select2-results__option--selectable {
+    background-color: var(--erp-primary);
+    color: #fff;
+}
