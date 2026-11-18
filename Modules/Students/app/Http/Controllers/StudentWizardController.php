@@ -39,8 +39,23 @@ class StudentWizardController extends Controller
             'email' => 'nullable|email|max:255',
         ]);
 
+<<<<<<< Updated upstream
         $data['contact_no'] = $data['phone'];
         unset($data['phone']);
+=======
+        DB::beginTransaction();
+        try {
+            if ($request->filled('student_id')) {
+                $student = Student::findOrFail($request->student_id);
+                $student->update($validated);
+            } else {
+                $validated['status'] = 'draft';
+                $validated['registration_step'] = 1;
+                $student = Student::create($validated);
+            }
+
+            DB::commit();
+>>>>>>> Stashed changes
 
         if ($student) {
             DB::transaction(function () use ($student, $data) {
