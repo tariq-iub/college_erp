@@ -13,8 +13,6 @@ class StudentDirectoryController extends Controller
             'students' => Student::query()->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(20),
         ]);
     }
-<<<<<<< HEAD
-=======
 
     public function create()
     {
@@ -269,5 +267,4 @@ class StudentDirectoryController extends Controller
             (object)['id' => 5, 'title' => 'Other'],
         ]);
     }
->>>>>>> 399243e (Update student module)
 }
