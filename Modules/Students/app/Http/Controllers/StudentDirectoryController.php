@@ -16,7 +16,7 @@ class StudentDirectoryController extends Controller
     public function index()
     {
         return view('students::students.index', [
-            'students' => Student::query()->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(20),
+            'students' => Student::with('media')->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(20),
         ]);
     }
 
@@ -59,7 +59,7 @@ class StudentDirectoryController extends Controller
     public function storeStep1(Request $request)
     {
         $student = $this->wizardStudent($request, required: false);
-        $cnicRule = Rule::unique('students', 'cnic')->whereNull('deleted_at');
+        $cnicRule = Rule::unique('students', 'cnic');
         if ($student) {
             $cnicRule->ignore($student->id);
         }
@@ -102,16 +102,16 @@ class StudentDirectoryController extends Controller
         }
 
         if ($profilePicture) {
-            if (method_exists($student, 'clearMediaCollection')) {
-                $student->clearMediaCollection();
+            foreach ($student->media as $existingMedia) {
+                $student->deleteMedia($existingMedia->id);
             }
             
-            $media = $student->addMedia($profilePicture)->toMediaCollection();
+            $media = $student->addMedia($profilePicture);
 
             if (\Illuminate\Support\Facades\Schema::hasColumn('students', 'photo_path')) {
             
                 $student->update([
-                    'photo_path' => $media->getPath() // Ya relative path agar zaroori ho
+                    'photo_path' => $media->file_name
                 ]);
             }
         }
@@ -168,8 +168,8 @@ class StudentDirectoryController extends Controller
                 $keptIds[] = $academic->id;
 
                 if ($request->hasFile("academics.{$index}.document")) {
-                    if (method_exists($academic, 'clearMediaCollection')) {
-                        $academic->clearMediaCollection();
+                    foreach ($academic->media as $existingMedia) {
+                        $academic->deleteMedia($existingMedia->id);
                     }
                     $academic->addMedia($request->file("academics.{$index}.document"));
                 }
@@ -274,8 +274,4 @@ class StudentDirectoryController extends Controller
             (object)['id' => 5, 'title' => 'Other'],
         ]);
     }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 21c8f95254a834db1438a25dc3f919b60eed3dda

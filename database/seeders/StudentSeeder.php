@@ -14,15 +14,15 @@ class StudentSeeder extends Seeder
     {
         $menu = Menu::withTrashed()->firstOrCreate(['slug' => 'students'], [
             'name' => 'Students',
-            'route_name' => 'students.wizard.index',
-            'route_pattern' => 'students.wizard.*',
+            'route_name' => 'students.index',
+            'route_pattern' => 'students.*',
             'icon' => 'bi-people',
             'sort_order' => 18,
             'is_active' => true,
             'is_visible' => true,
         ]);
-        if ($menu->route_name === 'students.wizard.create') {
-            $menu->update(['route_name' => 'students.wizard.index']);
+        if (in_array($menu->route_name, ['students.wizard.create', 'students.wizard.index'], true)) {
+            $menu->update(['route_name' => 'students.index', 'route_pattern' => 'students.*']);
         }
     }
 }
