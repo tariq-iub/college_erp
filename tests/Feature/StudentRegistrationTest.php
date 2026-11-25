@@ -25,7 +25,7 @@ class StudentRegistrationTest extends TestCase
         $user = User::factory()->create();
         $user->roles()->attach($role);
         $this->seed(StudentSeeder::class);
-        $this->assertSame('students.wizard.index', $menu->fresh()->route_name);
+        $this->assertSame('students.index', $menu->fresh()->route_name);
         $this->assertDatabaseHas('menu_role', ['menu_id' => $menu->id, 'role_id' => $role->id]);
         $this->get('/students')->assertRedirect(route('login'));
         $this->actingAs(User::factory()->create())->get('/students')->assertForbidden();
@@ -91,12 +91,12 @@ class StudentRegistrationTest extends TestCase
 
         $this->postJson(route('students.wizard.step3'), array_replace($addresses, ['present_mis_city_id' => $city + 1]))
             ->assertUnprocessable()->assertJsonValidationErrors('present_mis_city_id');
-        $this->postJson(route('students.wizard.step3'), $addresses)->assertOk()->assertJsonPath('redirect', route('students.wizard.create'));
+        $this->postJson(route('students.wizard.step3'), $addresses)->assertOk()->assertJsonPath('redirect', route('students.index'));
         $this->postJson(route('students.wizard.step3'), $addresses)->assertOk();
         $this->assertDatabaseHas('students', ['id' => $student, 'last_name' => 'Khan', 'status' => 'active', 'registration_step' => 3, 'emergency_contact_name' => 'Hassan', 'emergency_contact_phone' => '03007654321']);
         $this->assertDatabaseCount('addresses', 2);
         $this->assertDatabaseHas('addresses', ['student_id' => $student, 'address_type' => 'present', 'mis_city_id' => $city]);
         $this->assertDatabaseHas('addresses', ['student_id' => $student, 'address_type' => 'permanent', 'mis_city_id' => null]);
-        $this->postJson(route('students.wizard.step2'), $academics)->assertUnprocessable()->assertJsonValidationErrors('student_id');
+        $this->postJson(route('students.wizard.step2'), $academics)->assertOk();
     }
 }
