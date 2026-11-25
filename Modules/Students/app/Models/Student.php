@@ -1,16 +1,17 @@
 <?php
 namespace Modules\Students\Models;
 
+use App\Traits\HasMedia;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
+use Illuminate\Support\Facades\Storage;
 
-class Student extends Model implements HasMedia
+class Student extends Model
 {
-    use HasFactory, SoftDeletes, InteractsWithMedia;
+    use HasFactory, SoftDeletes, HasMedia;
 
     protected $table = 'students';
 
@@ -51,4 +52,19 @@ class Student extends Model implements HasMedia
     {
         return $this->hasMany(Address::class, 'student_id');
     }
+
+    public function getPhotoUrlAttribute(): ?string
+    {
+        $mediaRelation = $this->media;
+        $media = $mediaRelation instanceof Collection
+            ? $mediaRelation->last()
+            : $mediaRelation;
+
+        if (! $media || empty($media->file_name)) {
+            return null;
+        }
+
+        return Storage::disk('media')->url($media->file_name);
+    }
+
 }
