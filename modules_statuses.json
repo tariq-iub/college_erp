@@ -7,7 +7,7 @@
     "FacultyHR": true,
     "AcademicsAssessment": false,
     "Payroll": false,
-    "FinanceAccounting": false,
+    "FinanceAccounting": true,
     "Expenses": false,
     "BankReconciliation": false,
     "ReportsAnalytics": false,

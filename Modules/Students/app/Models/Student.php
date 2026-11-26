@@ -3,13 +3,12 @@ namespace Modules\Students\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use App\Traits\HasMedia;
 
 class Student extends Model
 {
-    use HasFactory, SoftDeletes, HasMedia;
+    use HasFactory,  HasMedia;
 
     protected $table = 'students';
 
