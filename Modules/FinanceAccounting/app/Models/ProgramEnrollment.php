@@ -1,0 +1,53 @@
+<?php
+
+namespace Modules\FinanceAccounting\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Academics\Models\SessionProgram;
+use Modules\Students\Models\Student; // Change to App\Models\Student if your Student model is in app/Models
+
+class ProgramEnrollment extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'student_id',
+        'session_program_id',
+        'registration_no',
+        'roll_no',
+        'enrollment_date',
+        'status',
+        'remarks',
+    ];
+
+    protected $casts = [
+        'enrollment_date' => 'date',
+    ];
+
+    public function student()
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function sessionProgram()
+    {
+        return $this->belongsTo(SessionProgram::class);
+    }
+
+    public function feePackage()
+    {
+        return $this->hasOne(StudentFeePackage::class);
+    }
+
+    public function challans()
+    {
+        return $this->hasMany(FeeChallan::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(FeePayment::class);
+    }
+}

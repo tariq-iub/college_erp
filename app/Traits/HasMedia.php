@@ -17,6 +17,11 @@ trait HasMedia
         return $this->morphMany(Media::class, 'model');
     }
 
+    public function getFirstMediaUrl(): string
+    {
+        return $this->media->first()?->url ?? '';
+    }
+
     public function addMedia(UploadedFile $file): Media
     {
         $disk = Storage::disk('media');

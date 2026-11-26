@@ -1,9 +1,11 @@
 {
     "name": "FinanceAccounting",
     "alias": "financeaccounting",
-    "description": "Planned module \u2014 not implemented",
+    "description": "Student Program Enrollments, Fee Packages, Installments, Challans, and Payments",
     "keywords": [],
-    "priority": 9,
-    "providers": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\FinanceAccounting\\Providers\\FinanceAccountingServiceProvider"
+    ],
     "files": []
 }
