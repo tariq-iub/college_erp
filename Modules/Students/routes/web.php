@@ -20,4 +20,11 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
         Route::post('/wizard/step-2', [StudentDirectoryController::class, 'storeStep2'])->name('wizard.step2');
         Route::post('/wizard/step-3', [StudentDirectoryController::class, 'storeStep3'])->name('wizard.step3');
 
+        // Entery Test Marks
+        Route::get('/test-marks/session-programs', [StudentDirectoryController::class, 'getSessionProgramsBySession'])
+            ->name('test-marks.session-programs');
+
+        Route::get('/test-marks/{student}', [StudentDirectoryController::class, 'editTestMarks'])->name('test-marks');
+
+        Route::put('/test-marks/{student}', [StudentDirectoryController::class, 'updateTestMarks'])->name('test-marks.update');
     });

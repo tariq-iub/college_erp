@@ -51,4 +51,12 @@ class Student extends Model implements HasMedia
     {
         return $this->hasMany(Address::class, 'student_id');
     }
+    public function admissionTests()
+    {
+        return $this->hasMany(StudentAdmissionTest::class, 'student_id')->latest('id');
+    }
+    public function latestAdmissionTest()
+    {
+        return $this->hasOne(StudentAdmissionTest::class, 'student_id')->latestOfMany();
+    }
 }
