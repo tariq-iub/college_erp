@@ -279,8 +279,213 @@ class StudentDirectoryController extends Controller
             (object)['id' => 5, 'title' => 'Other'],
         ]);
     }
-<<<<<<< HEAD
+     public function editTestMarks(Request $request, Student $student)
+    {
+        $academicSessionId = $request->query('academic_session_id');
+        $sessionProgramId  = $request->query('session_program_id');
+
+        $testRecord = StudentAdmissionTest::query()
+            ->where('student_id', $student->id)
+            ->when($academicSessionId, fn ($q) => $q->where('academic_session_id', $academicSessionId))
+            ->when($sessionProgramId, fn ($q) => $q->where('session_program_id', $sessionProgramId))
+            ->latest('id')
+            ->first();
+
+        $selectedSessionId = old('academic_session_id', $testRecord->academic_session_id ?? $academicSessionId);
+        $selectedProgramId = old('session_program_id', $testRecord->session_program_id ?? $sessionProgramId);
+
+        $sessionsQuery = AcademicSession::query();
+        $sessionTable = (new AcademicSession())->getTable();
+
+        if (Schema::hasColumn($sessionTable, 'is_active')) {
+            $sessionsQuery->where('is_active', 1);
+        } elseif (Schema::hasColumn($sessionTable, 'status')) {
+            $sessionsQuery->where('status', 'active');
+        }
+
+        $sessions = $sessionsQuery->orderByDesc('id')->get();
+       
+        $sessionPrograms = collect();
+        if ($selectedSessionId) {
+            $sessionPrograms = $this->querySessionPrograms((int) $selectedSessionId);
+        }
+ 
+        $attachments = collect();
+        if ($testRecord && Schema::hasTable('media')) {
+            $attachments = DB::table('media')
+                ->where('model_id', $testRecord->id)
+                ->whereIn('model_type', [
+                    StudentAdmissionTest::class,
+                    'Modules\\Students\\Models\\StudentAdmissionTest',
+                ])->latest('id')->get();
+        }
+
+        return view('students::test-marks.edit', compact(
+            'student',
+            'testRecord',
+            'sessions',
+            'sessionPrograms',
+            'selectedSessionId',
+            'selectedProgramId',
+            'attachments'
+        ));
+    }
+    public function getSessionProgramsBySession(Request $request)
+    {
+        $sessionId = (int) $request->query('academic_session_id');
+
+        if (!$sessionId) {
+            return response()->json([]);
+        }
+
+        $programs = $this->querySessionPrograms($sessionId)->map(function ($program) {
+            $title = $program->name
+                ?? $program->title
+                ?? ($program->program->name ?? null)
+                ?? ('Session Program #' . $program->id);
+
+            return [
+                'id'   => $program->id,
+                'name' => $title,
+            ];
+        })->values();
+
+        return response()->json($programs);
+    }
+    public function updateTestMarks(Request $request, Student $student)
+    {
+        $validated = $request->validate([
+            'academic_session_id' => ['required', 'integer'],
+            'session_program_id'  => ['nullable', 'integer'],
+            'test_title'          => ['required', 'string', 'max:150'],
+            'roll_no'             => ['nullable', 'string', 'max:100'],
+            'test_date'           => ['nullable', 'date'],
+            'obtained_marks'      => ['required', 'numeric', 'min:0'],
+            'total_marks'         => ['required', 'numeric', 'gt:0', 'gte:obtained_marks'],
+            'status'              => ['nullable', 'in:pending,passed,failed'],
+            'remarks'             => ['nullable', 'string', 'max:1000'],
+            'result_card'         => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $testRecord = StudentAdmissionTest::updateOrCreate(
+            [
+                'student_id'          => $student->id,
+                'academic_session_id' => $validated['academic_session_id'],
+                'session_program_id'  => $validated['session_program_id'] ?? null,
+            ],
+            ['test_title'     => $validated['test_title'],
+                'roll_no'        => $validated['roll_no'] ?? null,
+                'test_date'      => $validated['test_date'] ?? null,
+                'obtained_marks' => $validated['obtained_marks'],
+                'total_marks'    => $validated['total_marks'],
+                'status'         => $validated['status'] ?? 'pending',
+                'remarks'        => $validated['remarks'] ?? null,
+                'recorded_by'    => auth()->id(),
+            ]
+        );
+
+        if ($request->hasFile('result_card') && Schema::hasTable('media')) {
+            $this->storeResultCardInMedia($request->file('result_card'), $testRecord);
+        }
+
+        return redirect()
+            ->route('students.test-marks', [
+                'student'             => $student->id,
+                'academic_session_id' => $testRecord->academic_session_id,
+                'session_program_id'  => $testRecord->session_program_id,
+            ])
+            ->with('success', 'Admission test marks and result card saved successfully.');
+    }
+
+    protected function querySessionPrograms(int $sessionId)
+{
+    return DB::table('academic_sessions as s')
+        ->join('session_programs as sp', 's.id', '=', 'sp.academic_session_id')
+        ->join('programs as p', 'p.id', '=', 'sp.program_id')
+        ->where('s.id', $sessionId)
+        ->where('s.is_active', 1)
+        ->where('p.is_active', 1)
+        ->select(
+            'p.id',
+            'p.code',
+            'p.title'
+        )->orderBy('p.id')->get();
 }
-=======
+    protected function querySessionPrograms_old(int $sessionId)
+    {
+    
+        $query = SessionProgram::query();
+        $table = (new SessionProgram())->getTable();
+
+        if (Schema::hasColumn($table, 'academic_session_id')) {
+            $query->where('academic_session_id', $sessionId);
+        } elseif (Schema::hasColumn($table, 'session_id')) {
+            $query->where('session_id', $sessionId);
+        }
+
+        return $query->orderBy('id')->get();
+    }
+    protected function storeResultCardInMedia($file, StudentAdmissionTest $testRecord): void
+    {
+        $storedName = Str::random(40) . '.' . $file->getClientOriginalExtension();
+        $file->storeAs('media', $storedName, 'public');
+
+        $url  = asset('storage/media/' . $storedName);
+        $size = $file->getSize() ?: 0;
+        $mime = $file->getMimeType() ?: 'application/octet-stream';
+        $now  = now();
+
+        $payload = [
+            'model_type' => StudentAdmissionTest::class,
+            'model_id'   => $testRecord->id,
+            'file_name'  => $storedName,
+            'url'        => $url,
+            'size'       => $size,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ];
+
+        if (Schema::hasColumn('media', 'name')) {
+            $payload['name'] = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        }
+        if (Schema::hasColumn('media', 'disk')) {
+            $payload['disk'] = 'public';
+        }
+        if (Schema::hasColumn('media', 'conversions_disk')) {
+            $payload['conversions_disk'] = 'public';
+        }
+        if (Schema::hasColumn('media', 'collection_name')) {
+            $payload['collection_name'] = 'result_cards';
+        }
+        if (Schema::hasColumn('media', 'mime_type')) {
+            $payload['mime_type'] = $mime;
+        }
+        if (Schema::hasColumn('media', 'manipulations')) {
+            $payload['manipulations'] = '[]';
+        }
+        if (Schema::hasColumn('media', 'custom_properties')) {
+            $payload['custom_properties'] = '[]';
+        }
+        if (Schema::hasColumn('media', 'generated_conversions')) {
+            $payload['generated_conversions'] = '[]';
+        }
+        if (Schema::hasColumn('media', 'responsive_images')) {
+            $payload['responsive_images'] = '[]';
+        }
+        if (Schema::hasColumn('media', 'uuid')) {
+            $payload['uuid'] = (string) Str::uuid();
+        }
+        if (Schema::hasColumn('media', 'order_column')) {
+            $payload['order_column'] = 1;
+        }
+
+        $filteredPayload = array_filter(
+            $payload,
+            fn ($key) => Schema::hasColumn('media', $key),
+            ARRAY_FILTER_USE_KEY
+        );
+
+        DB::table('media')->insert($filteredPayload);
+    }
 }
->>>>>>> 21c8f95254a834db1438a25dc3f919b60eed3dda
+
