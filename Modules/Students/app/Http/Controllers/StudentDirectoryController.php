@@ -367,7 +367,7 @@ class StudentDirectoryController extends Controller
             'result_card'         => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
-        $testRecord = StudentAdmissionTest::updateOrCreate(
+        $StudentAdmissionTest = StudentAdmissionTest::updateOrCreate(
             [
                 'student_id'          => $student->id,
                 'academic_session_id' => $validated['academic_session_id'],
@@ -385,14 +385,14 @@ class StudentDirectoryController extends Controller
         );
 
         if ($request->hasFile('result_card') && Schema::hasTable('media')) {
-            $this->storeResultCardInMedia($request->file('result_card'), $testRecord);
+            $StudentAdmissionTest->addMedia($request->file('result_card'));
         }
 
         return redirect()
             ->route('students.test-marks', [
                 'student'             => $student->id,
-                'academic_session_id' => $testRecord->academic_session_id,
-                'session_program_id'  => $testRecord->session_program_id,
+                'academic_session_id' => $StudentAdmissionTest->academic_session_id,
+                'session_program_id'  => $StudentAdmissionTest->session_program_id,
             ])
             ->with('success', 'Admission test marks and result card saved successfully.');
     }
@@ -425,67 +425,6 @@ class StudentDirectoryController extends Controller
 
         return $query->orderBy('id')->get();
     }
-    protected function storeResultCardInMedia($file, StudentAdmissionTest $testRecord): void
-    {
-        $storedName = Str::random(40) . '.' . $file->getClientOriginalExtension();
-        $file->storeAs('media', $storedName, 'public');
 
-        $url  = asset('storage/media/' . $storedName);
-        $size = $file->getSize() ?: 0;
-        $mime = $file->getMimeType() ?: 'application/octet-stream';
-        $now  = now();
-
-        $payload = [
-            'model_type' => StudentAdmissionTest::class,
-            'model_id'   => $testRecord->id,
-            'file_name'  => $storedName,
-            'url'        => $url,
-            'size'       => $size,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ];
-
-        if (Schema::hasColumn('media', 'name')) {
-            $payload['name'] = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-        }
-        if (Schema::hasColumn('media', 'disk')) {
-            $payload['disk'] = 'public';
-        }
-        if (Schema::hasColumn('media', 'conversions_disk')) {
-            $payload['conversions_disk'] = 'public';
-        }
-        if (Schema::hasColumn('media', 'collection_name')) {
-            $payload['collection_name'] = 'result_cards';
-        }
-        if (Schema::hasColumn('media', 'mime_type')) {
-            $payload['mime_type'] = $mime;
-        }
-        if (Schema::hasColumn('media', 'manipulations')) {
-            $payload['manipulations'] = '[]';
-        }
-        if (Schema::hasColumn('media', 'custom_properties')) {
-            $payload['custom_properties'] = '[]';
-        }
-        if (Schema::hasColumn('media', 'generated_conversions')) {
-            $payload['generated_conversions'] = '[]';
-        }
-        if (Schema::hasColumn('media', 'responsive_images')) {
-            $payload['responsive_images'] = '[]';
-        }
-        if (Schema::hasColumn('media', 'uuid')) {
-            $payload['uuid'] = (string) Str::uuid();
-        }
-        if (Schema::hasColumn('media', 'order_column')) {
-            $payload['order_column'] = 1;
-        }
-
-        $filteredPayload = array_filter(
-            $payload,
-            fn ($key) => Schema::hasColumn('media', $key),
-            ARRAY_FILTER_USE_KEY
-        );
-
-        DB::table('media')->insert($filteredPayload);
-    }
 }
 
