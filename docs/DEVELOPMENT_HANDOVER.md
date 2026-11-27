@@ -45,3 +45,11 @@ Grant newly added menus to the appropriate roles through Administration. On a fr
 To correct an existing sidebar hierarchy, run `php artisan db:seed --class=AcademicsMenuSeeder`. The seeder moves **Academic Sessions** directly under **Academics**, retaining its existing menu ID and role grants.
 
 The automated tests use SQLite. Confirm the target database before deployment. The configured database reported that its migration history table was missing, and no migrations or seeders were applied to it.
+
+## Review Notes — 2026-11-27
+
+The module source and route declarations were inspected for this documentation update. Laravel route-list verification could not start because the generated Composer autoloader does not currently resolve FinanceAccountingServiceProvider. The namespace is declared in composer.json. Regenerate the autoloader after updating dependencies and verify module discovery before using the application.
+
+The Students admission-test migration is under the module migration directory, which the Students provider does not currently load. FinanceAccounting's provider does load its migration directory. Review migration status before applying changes to an existing database.
+
+The session-program admission-test lookup returns program IDs where the stored field is named session_program_id. FinanceAccounting routes currently have no menu-access middleware. See the Students and FinanceAccounting READMEs for additional current behavior and limitations.

@@ -1,7 +1,9 @@
 # Module dependencies
 
-- IdentityAccess protects Academics and Students routes with authentication, active-user checks, and role menu grants.
-- Data Library owns institution, university, fee head, and fee template reference data.
-- Academics owns the catalog, program levels, faculties, academic sessions, and session program assignments. Assignments reference catalog programs.
-- Students owns student identity, qualifications, addresses, and emergency contacts. The city lookup comes from the seeded MIS city directory. Student registration currently has no enrollment link.
-- Future Admissions and AcademicsAssessment workflows can reference Academics offerings. FinanceAccounting owns future fee posting, ledger, and reconciliation contracts.
+- IdentityAccess supplies user accounts and the menu authorization used by Data Library, Academics, Students, and FacultyHR routes.
+- Data Library owns institutions, universities, program levels, faculties, fee heads, and fee templates. Academics catalog programs refer to program levels, faculties, and optional fee templates.
+- Academics owns programs, academic sessions, and session programs. Session programs reference catalog programs and universities, and can store an affiliation or renewal letter through shared media.
+- Students owns student records, qualifications, addresses, emergency contacts, and admission-test records. Academic sessions and session programs are used by admission-test entry.
+- FinanceAccounting enrollments reference students and session programs. A program's fee template supplies initial fee-head values for student fee packages. Installments, challans, and payments depend on those packages and enrollments.
+- FacultyHR owns employees and designations.
+- FinanceAccounting currently implements student fee transactions. A shared general ledger, payroll accounting, and bank reconciliation remain separate future work.

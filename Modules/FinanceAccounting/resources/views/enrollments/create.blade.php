@@ -31,11 +31,12 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="student_id" class="form-label">Select Student <span class="text-danger">*</span></label>
-                            <select id="student_id" name="student_id" class="form-select" required>
+                            <select id="student_id" name="student_id" class="form-select erp-select2" required>
                                 <option value="">-- Choose Student --</option>
                                 @foreach ($students as $student)
-                                    <option value="{{ $student->id }}" @selected(old('student_id') == $student->id)>
-                                        {{ $student->name }} {{ $student->cnic ? '(' . $student->cnic . ')' : '' }}
+                                    @php($studentName = mb_strtoupper(trim($student->first_name . ' ' . $student->last_name)))
+                                    <option value="{{ $student->id }}" data-name="{{ $studentName }}" data-cnic="{{ $student->cnic }}" data-photo="{{ $student->getFirstMediaUrl() }}" @selected(old('student_id') == $student->id)>
+                                        {{ $studentName }} {{ $student->cnic }}
                                     </option>
                                 @endforeach
                             </select>
@@ -43,11 +44,11 @@
 
                         <div class="col-md-6">
                             <label for="session_program_id" class="form-label">Session Program <span class="text-danger">*</span></label>
-                            <select id="session_program_id" name="session_program_id" class="form-select" required onchange="loadProgramFeeTemplate(this.value)">
+                            <select id="session_program_id" name="session_program_id" class="form-select erp-select2" required>
                                 <option value="">-- Choose Offered Program --</option>
                                 @foreach ($sessionPrograms as $sp)
-                                    <option value="{{ $sp->id }}" @selected(old('session_program_id') == $sp->id)>
-                                        {{ $sp->academicSession?->name }} — {{ $sp->program?->title }} ({{ $sp->university?->name }})
+                                    <option value="{{ $sp->id }}" data-program="{{ $sp->program?->title ?? 'Program' }}" data-session="{{ $sp->academicSession?->name }}" data-university="{{ $sp->university?->name }}" @selected(old('session_program_id') == $sp->id)>
+                                        {{ $sp->program?->title }} — {{ $sp->academicSession?->name }} {{ $sp->university?->name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -70,7 +71,7 @@
 
                         <div class="col-md-3">
                             <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
-                            <select id="status" name="status" class="form-select" required>
+                            <select id="status" name="status" class="form-select erp-select2" required>
                                 <option value="active" @selected(old('status', 'active') === 'active')>Active</option>
                                 <option value="frozen" @selected(old('status') === 'frozen')>Frozen</option>
                             </select>
@@ -205,3 +206,58 @@
         });
     </script>
 @endsection
+
+@push('css')
+<link rel="stylesheet" href="{{ asset('assets/plugins/select2/css/select2.min.css') }}">
+@endpush
+
+@push('scripts')
+<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const options = {
+            width: '100%',
+            selectionCssClass: 'form-select erp-select2-selection',
+            dropdownCssClass: 'erp-select2-dropdown',
+        };
+
+        function renderStudent(item) {
+            if (!item.id) return item.text;
+            const option = item.element;
+            const row = $('<span>').addClass('d-flex align-items-center gap-2');
+            const avatar = $('<span>').addClass('erp-select2-avatar');
+            if (option.dataset.photo) {
+                avatar.append($('<img>').attr({ src: option.dataset.photo, alt: '' }));
+            } else {
+                avatar.append($('<i>').addClass('ti ti-user').attr('aria-hidden', 'true'));
+            }
+            const details = $('<span>').addClass('d-flex flex-column');
+            details.append($('<span>').addClass('fw-semibold').text(option.dataset.name));
+            details.append($('<small>').addClass('text-muted').text(option.dataset.cnic || '—'));
+            return row.append(avatar, details);
+        }
+
+        function renderProgram(item) {
+            if (!item.id) return item.text;
+            const data = item.element.dataset;
+            return $('<span>').addClass('d-flex flex-column')
+                .append($('<span>').addClass('fw-semibold').text(data.program))
+                .append($('<small>').addClass('text-muted').text([data.session, data.university].filter(Boolean).join(' • ')));
+        }
+
+        $('#student_id').select2({ ...options, templateResult: renderStudent,
+            templateSelection: item => item.id ? item.element.dataset.name : item.text });
+        $('#session_program_id').select2({ ...options, templateResult: renderProgram,
+            templateSelection: item => item.id ? item.element.dataset.program : item.text })
+            .on('change', function () { loadProgramFeeTemplate(this.value); });
+        $('#status').select2(options);
+
+        document.addEventListener('invalid', event => {
+            if (event.target.matches('select.erp-select2')) {
+                event.preventDefault();
+                $(event.target).select2('open');
+            }
+        }, true);
+    });
+</script>
+@endpush

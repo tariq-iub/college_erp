@@ -1,15 +1,14 @@
 # Module roadmap
 
-IdentityAccess, Institution, Academics, and Students are enabled.
+The enabled modules are IdentityAccess, DataLibrary, Academics, Students, FacultyHR, and FinanceAccounting. Admissions, AcademicsAssessment, Payroll, Expenses, BankReconciliation, ReportsAnalytics, and WorkflowVisualization are disabled.
 
-1. **Institution** — institution identity and contact directory.
-2. **Academics** — universities, program catalog, fees, sessions, session program assignments.
-3. **Students** — student registration. Enrollment and lifecycle management remain future work.
-4. **FinanceAccounting** — shared chart of accounts and centralized double-entry posting.
-5. **Admissions** — application and admission workflows.
-6. **FacultyHR** — employee and faculty records.
-7. **AcademicsAssessment** — teaching, assessment, marks, and results.
-8. **Payroll**, **Expenses**, and **BankReconciliation** — accounting consumers.
-9. **ReportsAnalytics** and **WorkflowVisualization** — authorized reporting and workflow views.
+- **Data Library** provides institutions, universities, program levels, faculties, fee heads, and fee templates.
+- **Academics** provides programs, academic sessions, and session programs.
+- **Students** provides a directory, registration, student details, and admission-test marks entry.
+- **FacultyHR** provides employee and designation administration.
+- **FinanceAccounting** provides program enrollments, student fee packages, installments, challans, and payments.
+- **Admissions, AcademicsAssessment, and FacultyHR integrations** need defined enrollment, teaching, assessment, and result workflows.
+- **FinanceAccounting, Payroll, Expenses, and BankReconciliation** need general ledger and cross-module accounting contracts.
+- **ReportsAnalytics and WorkflowVisualization** remain planned.
 
-Future enrollment, teaching, and assessment workflows need explicit links to academic offerings. Later admissions and finance phases must establish fee assessment, historical fee snapshots, and accounting integration.
+See the module READMEs for implemented behavior and current constraints.

@@ -1,5 +1,21 @@
-# FinanceAccounting
+# Student Finance
 
-Status: PLANNED / NOT IMPLEMENTED.
+FinanceAccounting is enabled. Its service provider registers module migrations, views, and web routes. The implemented workflow covers program enrollments, fee packages, installment schedules, challans, and payments.
 
-No migrations, routes or business logic are included. Implement only after architecture review and approval.
+## Workflow
+
+1. Open /enrollments and choose a student and active session program. The fee-template endpoint at /enrollments/session-program-fee/{sessionProgram} supplies the program's fee heads when a template is assigned.
+2. Create an enrollment with a registration number, roll number, date, status, and at least one fee item. The controller creates the enrollment, fee package, and fee items in one transaction. Item discounts are capped at the item amount.
+3. Open the enrollment and create its installment schedule. Installment amounts must total the package net amount within 0.01. Schedules cannot be replaced after an installment has a recorded payment.
+4. Create a challan for pending or partially paid installments, with issue and due dates and an optional fine. A printable challan is available. Cancelling an unpaid challan restores eligible installments.
+5. Record a payment against a challan. The controller updates the challan, allocates the amount across linked installments, recalculates the package paid amount, and provides a printable receipt. Deleting a payment attempts to reverse these balances.
+
+Enrollment statuses are active, completed, dropped, and frozen. Package and challan records track unpaid, partial, and paid states, and installments also use pending and challan-generated states.
+
+## Routes and current boundaries
+
+The enrollment, installment, challan, and payment routes use web, auth, and active-user middleware. Their route group does not include the menu-access middleware. The default menu seeder does not create entries for these routes.
+
+The implementation provides student fee records and balance updates. A general ledger, accounting postings, and bank reconciliation are not implemented by these controllers. The implementation does not establish concurrency safety for simultaneous fee operations. Challan creation filters selected installments by status but does not verify that every submitted installment belongs to the selected enrollment. The challan search refers to a student name column that the current Students schema does not define. Payment allocation and reversal should be verified for fines and multiple payments before operational use.
+
+Module migrations create program_enrollments, student_fee_packages, student_fee_package_items, fee_installments, fee_challans, fee_challan_items, and fee_payments. Several records use soft deletion. Registration number and enrollment/session-program combinations have database uniqueness constraints that remain in effect for soft-deleted records.

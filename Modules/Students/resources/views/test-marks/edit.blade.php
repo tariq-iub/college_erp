@@ -69,7 +69,7 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label for="academic_session_id" class="form-label">Active Academic Session <span class="text-danger">*</span></label>
-                        <select name="academic_session_id" id="academic_session_id" class="form-select @error('academic_session_id') is-invalid @enderror" required>
+                        <select name="academic_session_id" id="academic_session_id" class="form-select erp-select2 @error('academic_session_id') is-invalid @enderror" required>
                             <option value="">-- Select Active Session --</option>
                             @foreach($sessions as $session)
                                 <option value="{{ $session->id }}" @selected((string) $selectedSessionId === (string) $session->id)>
@@ -84,7 +84,7 @@
 
                     <div class="col-md-6">
                         <label for="session_program_id" class="form-label">Session Program</label>
-                        <select name="session_program_id" id="session_program_id" class="form-select @error('session_program_id') is-invalid @enderror" data-selected="{{ $selectedProgramId }}">
+                        <select name="session_program_id" id="session_program_id" class="form-select erp-select2 @error('session_program_id') is-invalid @enderror" data-selected="{{ $selectedProgramId }}">
                             <option value="">-- Select Session Program --</option>
                             @foreach($sessionPrograms as $program)
                                 @php
@@ -153,7 +153,7 @@
                     <div class="col-md-6">
                         @php $currentStatus = old('status', $testRecord->status ?? 'pending'); @endphp
                         <label for="status" class="form-label">Status</label>
-                        <select name="status" id="status" class="form-select @error('status') is-invalid @enderror">
+                        <select name="status" id="status" class="form-select erp-select2 @error('status') is-invalid @enderror">
                             <option value="pending" @selected($currentStatus === 'pending')>Pending (Auto on save)</option>
                             <option value="passed" @selected($currentStatus === 'passed')>Passed</option>
                             <option value="failed" @selected($currentStatus === 'failed')>Failed</option>
@@ -209,21 +209,41 @@
 </div>
 @endsection
 
+@push('css')
+<link rel="stylesheet" href="{{ asset('assets/plugins/select2/css/select2.min.css') }}">
+@endpush
+
 @push('scripts')
+<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const sessionSelect = document.getElementById('academic_session_id');
     const programSelect = document.getElementById('session_program_id');
     const endpoint = @json(route('students.test-marks.session-programs'));
 
+    $('select.erp-select2').select2({
+        width: '100%',
+        selectionCssClass: 'form-select erp-select2-selection',
+        dropdownCssClass: 'erp-select2-dropdown',
+    });
+
+    document.addEventListener('invalid', event => {
+        if (event.target.matches('select.erp-select2')) {
+            event.preventDefault();
+            $(event.target).select2('open');
+        }
+    }, true);
+
     function loadSessionPrograms(sessionId, preselectedId = '') {
         programSelect.innerHTML = '<option value="">-- Select Session Program --</option>';
+        $(programSelect).trigger('change.select2');
 
         if (!sessionId) {
             return;
         }
 
         programSelect.innerHTML = '<option value="">Loading programs...</option>';
+        $(programSelect).trigger('change.select2');
 
         fetch(`${endpoint}?academic_session_id=${encodeURIComponent(sessionId)}`, {
             headers: {
@@ -243,13 +263,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 programSelect.appendChild(option);
             });
+            $(programSelect).trigger('change.select2');
         })
         .catch(() => {
             programSelect.innerHTML = '<option value="">-- Failed to load programs --</option>';
+            $(programSelect).trigger('change.select2');
         });
     }
 
-    sessionSelect.addEventListener('change', function () {
+    $(sessionSelect).on('change', function () {
         loadSessionPrograms(this.value, '');
     });
 

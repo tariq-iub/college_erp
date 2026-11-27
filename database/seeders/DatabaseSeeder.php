@@ -13,7 +13,8 @@ class DatabaseSeeder extends Seeder {
         RoleMenuSeeder::class,
         ProgramLevelSeeder::class,
         MisCitiesSeeder::class,
-        AdminUserSeeder::class
+        AdminUserSeeder::class,
+        ReligionSeeder::class,
     ]);
 }
 }

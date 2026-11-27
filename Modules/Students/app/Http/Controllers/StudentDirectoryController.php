@@ -35,7 +35,7 @@ class StudentDirectoryController extends Controller
 
     public function edit($id)
     {
-        $student = Student::with(['academics', 'addresses'])->findOrFail($id);
+        $student = Student::with(['media', 'academics.media', 'addresses'])->findOrFail($id);
         request()->session()->put("student_registration.{$student->id}", request()->user()->getAuthIdentifier());
 
         return view('students::students.create', [
@@ -47,7 +47,7 @@ class StudentDirectoryController extends Controller
 
     public function show($id)
     {
-        $student = Student::with(['academics', 'addresses'])->findOrFail($id);
+        $student = Student::with(['media', 'academics.media', 'addresses'])->findOrFail($id);
         $cities = DB::table('mis_cities')->pluck('title', 'id');
         return view('students::students.show', compact('student', 'cities'));
     }
@@ -107,17 +107,24 @@ class StudentDirectoryController extends Controller
         }
 
         if ($profilePicture) {
-            foreach ($student->media as $existingMedia) {
-                $student->deleteMedia($existingMedia->id);
-            }
-            
-            $media = $student->addMedia($profilePicture);
+            $newFile = null;
+            try {
+                $oldFiles = DB::transaction(function () use ($student, $profilePicture, &$newFile) {
+                    $student = Student::whereKey($student->id)->lockForUpdate()->firstOrFail();
+                    $oldMedia = $student->media()->get();
+                    $media = $student->addMedia($profilePicture);
+                    $newFile = $media->file_name;
+                    $student->update(['photo_path' => $media->file_name]);
+                    $student->media()->whereIn('id', $oldMedia->modelKeys())->delete();
 
-            if (\Illuminate\Support\Facades\Schema::hasColumn('students', 'photo_path')) {
-            
-                $student->update([
-                    'photo_path' => $media->file_name
-                ]);
+                    return $oldMedia->pluck('file_name')->all();
+                });
+            } catch (\Throwable $exception) {
+                if ($newFile) Storage::disk('media')->delete($newFile);
+                throw $exception;
+            }
+            foreach ($oldFiles as $oldFile) {
+                Storage::disk('media')->delete($oldFile);
             }
         }
 

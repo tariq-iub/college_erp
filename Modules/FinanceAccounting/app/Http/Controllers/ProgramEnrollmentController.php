@@ -56,7 +56,7 @@ class ProgramEnrollmentController extends Controller
 
     public function create()
     {
-        $students = Student::orderBy('first_name')->orderBy('last_name')->get();
+        $students = Student::with('media')->orderBy('first_name')->orderBy('last_name')->get();
         $sessionPrograms = SessionProgram::with(['academicSession', 'program', 'university'])
             ->where('is_active', true)
             ->get();

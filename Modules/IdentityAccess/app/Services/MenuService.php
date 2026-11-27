@@ -68,9 +68,26 @@ class MenuService
             })->filter()->values();
     }
 
-    public function fullTree(): Collection
+    public function fullTree(string $search = ''): Collection
     {
-        return $this->buildTree(Menu::query()->orderBy('sort_order')->orderBy('name')->get());
+        $tree = $this->buildTree(Menu::query()->orderBy('sort_order')->orderBy('name')->get());
+        $search = trim($search);
+
+        if ($search === '') {
+            return $tree;
+        }
+
+        $filter = function (Collection $nodes) use (&$filter, $search): Collection {
+            return $nodes->map(function (array $node) use (&$filter, $search) {
+                $node['children'] = $filter(collect($node['children']))->all();
+                $matches = collect(['name', 'slug', 'route_name', 'route_pattern'])
+                    ->contains(fn ($field) => mb_stripos((string) ($node[$field] ?? ''), $search) !== false);
+
+                return $matches || $node['children'] ? $node : null;
+            })->filter()->values();
+        };
+
+        return $filter($tree);
     }
 
     public function searchableForUser(User $user): array

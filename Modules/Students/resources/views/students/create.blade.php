@@ -89,7 +89,7 @@
 
                                     <div class="col-md-6">
                                         <label class="form-label" for="gender">Gender *</label>
-                                        <select id="gender" class="form-select" name="gender" required>
+                                        <select id="gender" class="form-select erp-select2" name="gender" required>
                                             <option value="">Select Gender</option>
                                             @foreach(['Male', 'Female', 'Other'] as $g)
                                                 <option value="{{ $g }}" {{ ($student->gender ?? '') === $g ? 'selected' : '' }}>{{ $g }}</option>
@@ -105,7 +105,7 @@
 
                                     <div class="col-md-6">
                                         <label class="form-label" for="religion_id">Religion</label>
-                                        <select id="religion_id" class="form-select" name="religion_id">
+                                        <select id="religion_id" class="form-select erp-select2" name="religion_id">
                                             <option value="">Select Religion</option>
                                             @foreach($religions as $religion)
                                                 <option value="{{ $religion->id }}" {{ ($student->religion_id ?? '') == $religion->id ? 'selected' : '' }}>
@@ -117,7 +117,7 @@
 
                                     <div class="col-md-6">
                                         <label class="form-label" for="blood_group">Blood Group</label>
-                                        <select id="blood_group" class="form-select" name="blood_group">
+                                        <select id="blood_group" class="form-select erp-select2" name="blood_group">
                                             <option value="">Select</option>
                                             @foreach(['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as $bg)
                                                 <option value="{{ $bg }}" {{ ($student->blood_group ?? '') === $bg ? 'selected' : '' }}>{{ $bg }}</option>
@@ -191,7 +191,7 @@
                                     <div class="row g-3">
                                         <div class="col-md-3">
                                             <label class="form-label" for="academics-{{ $index }}-degree_level">Degree Level *</label>
-                                            <select id="academics-{{ $index }}-degree_level" class="form-select"
+                                            <select id="academics-{{ $index }}-degree_level" class="form-select erp-select2"
                                                 name="academics[{{ $index }}][degree_level]" required>
                                                 <option value="Matric" {{ $academic->degree_level === 'Matric' ? 'selected' : '' }}>Matric / O-Level</option>
                                                 <option value="Intermediate" {{ $academic->degree_level === 'Intermediate' ? 'selected' : '' }}>FSc / HSSC / Equivalent</option>
@@ -291,7 +291,7 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="present_mis_city_id">City</label>
-                                <select id="present_mis_city_id" class="form-select" name="present_mis_city_id">
+                                <select id="present_mis_city_id" class="form-select erp-select2" name="present_mis_city_id">
                                     <option value="">Select City</option>
                                     @foreach ($cities as $city)
                                         <option value="{{ $city->id }}" {{ optional($presentAddress)->mis_city_id == $city->id ? 'selected' : '' }}>
@@ -311,7 +311,7 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="permanent_mis_city_id">City</label>
-                                <select id="permanent_mis_city_id" class="form-select" name="permanent_mis_city_id">
+                                <select id="permanent_mis_city_id" class="form-select erp-select2" name="permanent_mis_city_id">
                                     <option value="">Select City</option>
                                     @foreach ($cities as $city)
                                         <option value="{{ $city->id }}" {{ optional($permanentAddress)->mis_city_id == $city->id ? 'selected' : '' }}>
@@ -353,13 +353,34 @@
 </div>
 @endsection
 
+@push('css')
+<link rel="stylesheet" href="{{ asset('assets/plugins/select2/css/select2.min.css') }}">
+@endpush
+
 @push('scripts')
+<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
 <script>
 (() => {
     const error = document.getElementById('wizard-error');
     const rows = document.getElementById('academicRowsContainer');
     let studentId = @json($student->id ?? null);
     let academicIndex = {{ $academics->count() }};
+
+    function initializeSelects(container) {
+        $(container).find('select.erp-select2').not('.select2-hidden-accessible').select2({
+            width: '100%',
+            selectionCssClass: 'form-select erp-select2-selection',
+            dropdownCssClass: 'erp-select2-dropdown',
+        });
+    }
+    initializeSelects(document);
+
+    document.addEventListener('invalid', event => {
+        if (event.target.matches('select.erp-select2')) {
+            event.preventDefault();
+            $(event.target).select2('open');
+        }
+    }, true);
 
     function showStep(step) {
         const tab = document.getElementById('step' + step + '-tab');
@@ -375,6 +396,14 @@
     document.getElementById('btnAddMoreAcademic').addEventListener('click', () => {
         const template = rows.querySelector('.academic-row');
         const row = template.cloneNode(true);
+        row.querySelectorAll('.select2-container').forEach(container => container.remove());
+        row.querySelectorAll('select.erp-select2').forEach(select => {
+            select.classList.remove('select2-hidden-accessible');
+            select.removeAttribute('data-select2-id');
+            select.removeAttribute('aria-hidden');
+            select.removeAttribute('tabindex');
+            select.querySelectorAll('option').forEach(option => option.removeAttribute('data-select2-id'));
+        });
 
         // Remove hidden ID & existing doc badge from cloned row
         const hiddenId = row.querySelector('.academic-id');
@@ -398,6 +427,7 @@
         });
 
         rows.append(row);
+        initializeSelects(row);
         academicIndex++;
     });
 
@@ -409,7 +439,9 @@
                 alert('At least one academic qualification is required.');
                 return;
             }
-            event.target.closest('.academic-row').remove();
+            const row = event.target.closest('.academic-row');
+            $(row).find('select.select2-hidden-accessible').select2('destroy');
+            row.remove();
         }
     });
 

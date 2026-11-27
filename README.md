@@ -28,20 +28,20 @@ Module enablement is controlled by [`modules_statuses.json`](modules_statuses.js
 | Module | Status | Scope in this repository |
 |---|---|---|
 | `IdentityAccess` | Enabled | RBAC models, services, admin controllers, and admin routes |
-| DataLibrary | Enabled | Institutions, universities, fee heads and fee templates |
-| Academics | Enabled | Universities, catalog programs, fees, sessions |
+| DataLibrary | Enabled | Institutions, universities, program levels, faculties, fee heads and fee templates |
+| Academics | Enabled | Catalog programs, academic sessions and session programs |
 | `Admissions` | Disabled / planned | Manifest and placeholder README only |
-| Students | Enabled | Three-step student registration |
-| `FacultyHR` | Disabled / planned | Manifest and placeholder README only |
+| Students | Enabled | Student directory, registration and admission-test marks |
+| FacultyHR | Enabled | Employees and designations |
 | `AcademicsAssessment` | Disabled / planned | Manifest and placeholder README only |
 | `Payroll` | Disabled / planned | Manifest and placeholder README only |
-| `FinanceAccounting` | Disabled / planned | Manifest and placeholder README only |
+| FinanceAccounting | Enabled | Enrollments, fee packages, installments, challans and payments |
 | `Expenses` | Disabled / planned | Manifest and placeholder README only |
 | `BankReconciliation` | Disabled / planned | Manifest and placeholder README only |
 | `ReportsAnalytics` | Disabled / planned | Manifest and placeholder README only |
 | `WorkflowVisualization` | Disabled / planned | Manifest and placeholder README only |
 
-The `/finance`, `/finance/payment-vouchers`, and `/reports` routes are authorization demonstrations in the core application. They are not implementations of the planned Finance or Reports modules.
+The `/finance`, `/finance/payment-vouchers`, and `/reports` routes are authorization demonstrations in the core application. The student finance workflows use separate enrollment, challan, and payment routes.
 
 See [Module roadmap](docs/MODULE_ROADMAP.md) and [Module dependencies](docs/MODULE_DEPENDENCIES.md) before implementing another domain module.
 
@@ -243,8 +243,8 @@ Current local verification found the following state:
 - PHP source files pass syntax linting.
 - Package discovery registers `newdebugbar/newdebugbar`; the legacy `fruitcake/laravel-debugbar` package and its configuration file are absent.
 - New Debug Bar renders on local HTTP requests when `NEWDEBUGBAR_ENABLED=true`.
-- IdentityAccess, DataLibrary, Academics, and Students are enabled.
-- The application registers routes for all enabled modules.
+- IdentityAccess, DataLibrary, Academics, Students, FacultyHR, and FinanceAccounting are enabled.
+- The enabled module route definitions are present. Route discovery requires the generated Composer autoloader to be up to date.
 - The PHPUnit suite covers all three Students registration steps and academic session program assignments.
 
 The Students wizard is available at /students/create. See the [development handover](docs/DEVELOPMENT_HANDOVER.md) for upgrade steps.

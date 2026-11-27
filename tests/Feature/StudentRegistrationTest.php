@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\StudentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
 use Modules\Students\Models\Student;
@@ -14,6 +16,35 @@ use Tests\TestCase;
 class StudentRegistrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_student_photo_appears_in_directory_and_edit_and_can_be_replaced(): void
+    {
+        Storage::fake('media');
+        $this->seed(StudentSeeder::class);
+        $role = Role::create(['name' => 'Registrar', 'slug' => 'registrar', 'is_active' => true]);
+        $role->menus()->attach(Menu::where('slug', 'students')->firstOrFail());
+        $user = User::factory()->create();
+        $user->roles()->attach($role);
+        $this->actingAs($user);
+        $student = Student::create([
+            'first_name' => 'Student', 'father_name' => 'Parent', 'cnic' => 'test-photo',
+            'dob' => '2000-01-01', 'gender' => 'Other', 'contact_no' => '123',
+        ]);
+        $old = $student->addMedia(UploadedFile::fake()->image('old.jpg'));
+        $this->get('/students')->assertOk()->assertSee($old->url);
+        $this->get(route('students.edit', $student))->assertOk()->assertSee($old->url);
+        $this->post(route('students.wizard.step1'), [
+            'student_id' => $student->id, 'first_name' => 'Student', 'father_name' => 'Parent',
+            'cnic' => 'test-photo', 'dob' => '2000-01-01', 'gender' => 'Other', 'phone' => '123',
+            'document' => UploadedFile::fake()->image('new.jpg'),
+        ])->assertOk();
+        $new = $student->media()->firstOrFail();
+        $this->assertNotSame($old->id, $new->id);
+        Storage::disk('media')->assertMissing($old->file_name);
+        Storage::disk('media')->assertExists($new->file_name);
+        $this->get('/students')->assertOk()->assertSee($new->url)->assertDontSee($old->url);
+        $this->get(route('students.edit', $student))->assertOk()->assertSee($new->url);
+    }
 
     public function test_directory_paginates_and_preserves_the_students_menu_grant(): void
     {

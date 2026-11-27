@@ -27,3 +27,11 @@ Restore access to the intended MySQL instance and inspect `php artisan migrate:s
 - Automated coverage verifies registration access, validation, qualification replacement, calculated percentages, finalization, retry behavior, and academic session program assignment and deletion.
 - The full suite passed 34 tests with 249 assertions. A browser run completed all three registration steps and persisted an active student with two qualifications and both addresses in an isolated database.
 - The configured database reported no migration history table. Application changes were verified against isolated SQLite.
+
+## Current Code Review — 2026-11-27
+
+The earlier entries are historical. IdentityAccess, DataLibrary, Academics, Students, FacultyHR, and FinanceAccounting are enabled in modules_statuses.json.
+
+FinanceAccounting now includes enrollment and student fee-package creation, installment planning, challans, payments, and print views. Students includes admission-test marks entry and result-card uploads. FacultyHR provides employee and designation routes. See the module READMEs for route details and known implementation boundaries.
+
+FinanceAccounting routes currently use auth and active-user middleware without menu-access middleware. The Students provider does not load the module migration directory, which includes the admission-test table migration. Earlier test counts above describe older revisions.
