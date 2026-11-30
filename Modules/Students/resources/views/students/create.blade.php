@@ -99,8 +99,18 @@
 
                                     <div class="col-md-6">
                                         <label class="form-label" for="domicile">Domicile</label>
-                                        <input id="domicile" type="text" class="form-control" name="domicile"
-                                            value="{{ $student->domicile ?? '' }}" placeholder="e.g. Bahawalpur">
+                                        <!-- <input id="domicile" type="text" class="form-control" name="domicile"
+                                            value="{{ $student->domicile ?? '' }}" placeholder="e.g. Bahawalpur"> -->
+                                              <select id="domicile" name="domicile" class="form-select erp-select2">
+                                                <option value="">Select Domicile</option>
+
+                                                @foreach($cities as $city)
+                                                    <option value="{{ $city->id }}"
+                                                        {{ old('domicile', $student->domicile ?? '') == $city->id ? 'selected' : '' }}>
+                                                        {{ $city->title }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
                                     </div>
 
                                     <div class="col-md-6">

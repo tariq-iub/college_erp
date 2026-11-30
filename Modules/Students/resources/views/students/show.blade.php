@@ -54,7 +54,7 @@
                     </li>
                     <li class="list-group-item d-flex justify-content-between">
                         <span class="text-muted">Domicile</span>
-                        <span class="fw-medium">{{ $student->domicile ?: '—' }}</span>
+                        <span class="fw-medium">{{ $student->domicile_title ?: '—' }}</span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between">
                         <span class="text-muted">Religion</span>

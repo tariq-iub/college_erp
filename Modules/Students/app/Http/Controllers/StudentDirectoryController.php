@@ -50,6 +50,7 @@ class StudentDirectoryController extends Controller
         $student = Student::with(['media', 'academics.media', 'addresses'])->findOrFail($id);
         $cities = DB::table('mis_cities')->pluck('title', 'id');
         $student->religion_title = DB::table('religions')->where('id', $student->religion_id)->value('title');
+        $student->domicile_title = DB::table('mis_cities')->where('id', $student->domicile)->value('title');
         return view('students::students.show', compact('student', 'cities'));
     }
 
