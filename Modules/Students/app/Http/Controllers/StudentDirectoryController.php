@@ -51,11 +51,31 @@ class StudentDirectoryController extends Controller
         $cities = DB::table('mis_cities')->pluck('title', 'id');
         $student->religion_title = DB::table('religions')->where('id', $student->religion_id)->value('title');
         $student->domicile_title = DB::table('mis_cities')->where('id', $student->domicile)->value('title');
-        return view('students::students.show', compact('student', 'cities'));
+        // get admission test records for the student
+        $tests_history = DB::table('student_admission_tests as t')
+            ->join('academic_sessions as sess', 'sess.id', '=', 't.academic_session_id')
+            ->join('session_programs as sp', 'sp.id', '=', 't.session_program_id')
+            ->join('programs as p', 'p.id', '=', 'sp.program_id')
+            ->where('t.student_id', $id)
+            ->select([
+                't.id',
+                'sess.name as session_title',
+                'p.code as session_programs',
+                't.test_title',
+                't.roll_no',
+                't.obtained_marks',
+                't.total_marks',
+                't.status',
+                't.test_date',
+            ])
+            ->orderBy('t.id', 'desc')
+            ->get();
+        $testCount = $tests_history->count();
+        return view('students::students.show', compact('student', 'cities', 'tests_history', 'testCount'));
     }
 
 
-   public function destroy($id)
+    public function destroy($id)
     {
         $student = Student::findOrFail($id);
         $student->delete();
@@ -72,18 +92,18 @@ class StudentDirectoryController extends Controller
         }
 
         $data = $request->validate([
-            'first_name'   => 'required|string|max:255',
-            'last_name'    => 'nullable|string|max:255',
-            'father_name'  => 'required|string|max:255',
-            'cnic'         => ['required', 'string', 'max:255', $cnicRule],
-            'dob'          => 'required|date_format:Y-m-d|before_or_equal:today',
-            'gender'       => 'required|in:Male,Female,Other',
-            'domicile'     => 'nullable|string|max:100',
-            'religion_id'  => 'nullable|integer',
-            'blood_group'  => 'nullable|in:A+,A-,B+,B-,O+,O-,AB+,AB-',
-            'phone'        => 'required|string|max:20',
-            'email'        => 'nullable|email|max:255',
-            'document'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'nullable|string|max:255',
+            'father_name' => 'required|string|max:255',
+            'cnic' => ['required', 'string', 'max:255', $cnicRule],
+            'dob' => 'required|date_format:Y-m-d|before_or_equal:today',
+            'gender' => 'required|in:Male,Female,Other',
+            'domicile' => 'nullable|string|max:100',
+            'religion_id' => 'nullable|integer',
+            'blood_group' => 'nullable|in:A+,A-,B+,B-,O+,O-,AB+,AB-',
+            'phone' => 'required|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'document' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $data['contact_no'] = $data['phone'];
@@ -122,7 +142,8 @@ class StudentDirectoryController extends Controller
                     return $oldMedia->pluck('file_name')->all();
                 });
             } catch (\Throwable $exception) {
-                if ($newFile) Storage::disk('media')->delete($newFile);
+                if ($newFile)
+                    Storage::disk('media')->delete($newFile);
                 throw $exception;
             }
             foreach ($oldFiles as $oldFile) {
@@ -131,8 +152,8 @@ class StudentDirectoryController extends Controller
         }
 
         return response()->json([
-            'status'     => 'success',
-            'message'    => 'Personal information saved.',
+            'status' => 'success',
+            'message' => 'Personal information saved.',
             'student_id' => $student->id,
         ]);
     }
@@ -142,15 +163,15 @@ class StudentDirectoryController extends Controller
         $student = $this->wizardStudent($request);
 
         $data = $request->validate([
-            'academics'                    => 'required|array|min:1|max:25',
-            'academics.*.id'               => 'nullable|integer',
-            'academics.*.degree_level'     => 'required|in:Matric,Intermediate,Bachelor,Master',
+            'academics' => 'required|array|min:1|max:25',
+            'academics.*.id' => 'nullable|integer',
+            'academics.*.degree_level' => 'required|in:Matric,Intermediate,Bachelor,Master',
             'academics.*.board_university' => 'required|string|max:255',
-            'academics.*.passing_year'     => 'required|digits:4|integer|between:1901,' . now()->year,
-            'academics.*.roll_no'          => 'required|string|max:255',
-            'academics.*.total_marks'      => 'required|numeric|between:0.01,999999.99',
-            'academics.*.obtained_marks'   => 'required|numeric|min:0|lte:academics.*.total_marks',
-            'academics.*.document'         => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'academics.*.passing_year' => 'required|digits:4|integer|between:1901,' . now()->year,
+            'academics.*.roll_no' => 'required|string|max:255',
+            'academics.*.total_marks' => 'required|numeric|between:0.01,999999.99',
+            'academics.*.obtained_marks' => 'required|numeric|min:0|lte:academics.*.total_marks',
+            'academics.*.document' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
 
         DB::transaction(function () use ($student, $data, $request) {
@@ -159,13 +180,13 @@ class StudentDirectoryController extends Controller
 
             foreach ($data['academics'] as $index => $row) {
                 $payload = [
-                    'degree_level'     => $row['degree_level'],
+                    'degree_level' => $row['degree_level'],
                     'board_university' => $row['board_university'],
-                    'passing_year'     => $row['passing_year'],
-                    'roll_no'          => $row['roll_no'],
-                    'total_marks'      => $row['total_marks'],
-                    'obtained_marks'   => $row['obtained_marks'],
-                    'percentage'       => round(100 * $row['obtained_marks'] / $row['total_marks'], 2),
+                    'passing_year' => $row['passing_year'],
+                    'roll_no' => $row['roll_no'],
+                    'total_marks' => $row['total_marks'],
+                    'obtained_marks' => $row['obtained_marks'],
+                    'percentage' => round(100 * $row['obtained_marks'] / $row['total_marks'], 2),
                 ];
 
                 if (!empty($row['id'])) {
@@ -198,7 +219,7 @@ class StudentDirectoryController extends Controller
         });
 
         return response()->json([
-            'status'  => 'success',
+            'status' => 'success',
             'message' => 'Academic records and documents saved.',
         ]);
     }
@@ -208,11 +229,11 @@ class StudentDirectoryController extends Controller
         $student = $this->wizardStudent($request);
 
         $data = $request->validate([
-            'present_address_line'    => 'required|string|max:2000',
-            'present_mis_city_id'     => 'nullable|integer|exists:mis_cities,id',
-            'permanent_address_line'  => 'required|string|max:2000',
-            'permanent_mis_city_id'   => 'nullable|integer|exists:mis_cities,id',
-            'emergency_contact_name'  => 'required|string|max:255',
+            'present_address_line' => 'required|string|max:2000',
+            'present_mis_city_id' => 'nullable|integer|exists:mis_cities,id',
+            'permanent_address_line' => 'required|string|max:2000',
+            'permanent_mis_city_id' => 'nullable|integer|exists:mis_cities,id',
+            'emergency_contact_name' => 'required|string|max:255',
             'emergency_contact_phone' => 'required|string|max:20',
         ]);
 
@@ -230,22 +251,22 @@ class StudentDirectoryController extends Controller
                     ['address_type' => $type],
                     [
                         'address_line' => $data[$type . '_address_line'],
-                        'mis_city_id'  => $data[$type . '_mis_city_id'] ?? null,
+                        'mis_city_id' => $data[$type . '_mis_city_id'] ?? null,
                     ]
                 );
             }
 
             $draft->update([
-                'emergency_contact_name'  => $data['emergency_contact_name'],
+                'emergency_contact_name' => $data['emergency_contact_name'],
                 'emergency_contact_phone' => $data['emergency_contact_phone'],
-                'registration_step'       => 3,
-                'status'                  => 'active',
+                'registration_step' => 3,
+                'status' => 'active',
             ]);
         });
 
         return response()->json([
-            'status'   => 'success',
-            'message'  => 'Student registration completed.',
+            'status' => 'success',
+            'message' => 'Student registration completed.',
             'redirect' => route('students.index'),
         ]);
     }
@@ -281,22 +302,22 @@ class StudentDirectoryController extends Controller
         }
 
         return collect([
-            (object)['id' => 1, 'title' => 'Islam'],
-            (object)['id' => 2, 'title' => 'Christianity'],
-            (object)['id' => 3, 'title' => 'Hinduism'],
-            (object)['id' => 4, 'title' => 'Sikhism'],
-            (object)['id' => 5, 'title' => 'Other'],
+            (object) ['id' => 1, 'title' => 'Islam'],
+            (object) ['id' => 2, 'title' => 'Christianity'],
+            (object) ['id' => 3, 'title' => 'Hinduism'],
+            (object) ['id' => 4, 'title' => 'Sikhism'],
+            (object) ['id' => 5, 'title' => 'Other'],
         ]);
     }
-     public function editTestMarks(Request $request, Student $student)
+    public function editTestMarks(Request $request, Student $student)
     {
         $academicSessionId = $request->query('academic_session_id');
-        $sessionProgramId  = $request->query('session_program_id');
+        $sessionProgramId = $request->query('session_program_id');
 
         $testRecord = StudentAdmissionTest::query()
             ->where('student_id', $student->id)
-            ->when($academicSessionId, fn ($q) => $q->where('academic_session_id', $academicSessionId))
-            ->when($sessionProgramId, fn ($q) => $q->where('session_program_id', $sessionProgramId))
+            ->when($academicSessionId, fn($q) => $q->where('academic_session_id', $academicSessionId))
+            ->when($sessionProgramId, fn($q) => $q->where('session_program_id', $sessionProgramId))
             ->latest('id')
             ->first();
 
@@ -313,12 +334,12 @@ class StudentDirectoryController extends Controller
         }
 
         $sessions = $sessionsQuery->orderByDesc('id')->get();
-       
+
         $sessionPrograms = collect();
         if ($selectedSessionId) {
             $sessionPrograms = $this->querySessionPrograms((int) $selectedSessionId);
         }
- 
+
         $attachments = collect();
         if ($testRecord && Schema::hasTable('media')) {
             $attachments = DB::table('media')
@@ -354,7 +375,7 @@ class StudentDirectoryController extends Controller
                 ?? ('Session Program #' . $program->id);
 
             return [
-                'id'   => $program->id,
+                'id' => $program->id,
                 'name' => $title,
             ];
         })->values();
@@ -365,31 +386,32 @@ class StudentDirectoryController extends Controller
     {
         $validated = $request->validate([
             'academic_session_id' => ['required', 'integer'],
-            'session_program_id'  => ['nullable', 'integer'],
-            'test_title'          => ['required', 'string', 'max:150'],
-            'roll_no'             => ['nullable', 'string', 'max:100'],
-            'test_date'           => ['nullable', 'date'],
-            'obtained_marks'      => ['required', 'numeric', 'min:0'],
-            'total_marks'         => ['required', 'numeric', 'gt:0', 'gte:obtained_marks'],
-            'status'              => ['nullable', 'in:pending,passed,failed'],
-            'remarks'             => ['nullable', 'string', 'max:1000'],
-            'result_card'         => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
+            'session_program_id' => ['nullable', 'integer'],
+            'test_title' => ['required', 'string', 'max:150'],
+            'roll_no' => ['nullable', 'string', 'max:100'],
+            'test_date' => ['nullable', 'date'],
+            'obtained_marks' => ['required', 'numeric', 'min:0'],
+            'total_marks' => ['required', 'numeric', 'gt:0', 'gte:obtained_marks'],
+            'status' => ['nullable', 'in:pending,passed,failed'],
+            'remarks' => ['nullable', 'string', 'max:1000'],
+            'result_card' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
         $StudentAdmissionTest = StudentAdmissionTest::updateOrCreate(
             [
-                'student_id'          => $student->id,
+                'student_id' => $student->id,
                 'academic_session_id' => $validated['academic_session_id'],
-                'session_program_id'  => $validated['session_program_id'] ?? null,
+                'session_program_id' => $validated['session_program_id'] ?? null,
             ],
-            ['test_title'     => $validated['test_title'],
-                'roll_no'        => $validated['roll_no'] ?? null,
-                'test_date'      => $validated['test_date'] ?? null,
+            [
+                'test_title' => $validated['test_title'],
+                'roll_no' => $validated['roll_no'] ?? null,
+                'test_date' => $validated['test_date'] ?? null,
                 'obtained_marks' => $validated['obtained_marks'],
-                'total_marks'    => $validated['total_marks'],
-                'status'         => $validated['status'] ?? 'pending',
-                'remarks'        => $validated['remarks'] ?? null,
-                'recorded_by'    => auth()->id(),
+                'total_marks' => $validated['total_marks'],
+                'status' => $validated['status'] ?? 'pending',
+                'remarks' => $validated['remarks'] ?? null,
+                'recorded_by' => auth()->id(),
             ]
         );
 
@@ -399,30 +421,30 @@ class StudentDirectoryController extends Controller
 
         return redirect()
             ->route('students.test-marks', [
-                'student'             => $student->id,
+                'student' => $student->id,
                 'academic_session_id' => $StudentAdmissionTest->academic_session_id,
-                'session_program_id'  => $StudentAdmissionTest->session_program_id,
+                'session_program_id' => $StudentAdmissionTest->session_program_id,
             ])
             ->with('success', 'Admission test marks and result card saved successfully.');
     }
 
     protected function querySessionPrograms(int $sessionId)
-{
-    return DB::table('academic_sessions as s')
-        ->join('session_programs as sp', 's.id', '=', 'sp.academic_session_id')
-        ->join('programs as p', 'p.id', '=', 'sp.program_id')
-        ->where('s.id', $sessionId)
-        ->where('s.is_active', 1)
-        ->where('p.is_active', 1)
-        ->select(
-            'p.id',
-            'p.code',
-            'p.title'
-        )->orderBy('p.id')->get();
-}
+    {
+        return DB::table('academic_sessions as s')
+            ->join('session_programs as sp', 's.id', '=', 'sp.academic_session_id')
+            ->join('programs as p', 'p.id', '=', 'sp.program_id')
+            ->where('s.id', $sessionId)
+            ->where('s.is_active', 1)
+            ->where('p.is_active', 1)
+            ->select(
+                'p.id',
+                'p.code',
+                'p.title'
+            )->orderBy('p.id')->get();
+    }
     protected function querySessionPrograms_old(int $sessionId)
     {
-    
+
         $query = SessionProgram::query();
         $table = (new SessionProgram())->getTable();
 
