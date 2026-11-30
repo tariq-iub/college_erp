@@ -41,7 +41,7 @@ class StudentDirectoryController extends Controller
         return view('students::students.create', [
             'student' => $student,
             'cities' => DB::table('mis_cities')->orderBy('title')->get(['id', 'title']),
-            'religions' => $this->getReligions(),
+            'religions' => DB::table('religions')->orderBy('title')->orderBy('id')->get(['id', 'title']),
         ]);
     }
 
@@ -49,6 +49,7 @@ class StudentDirectoryController extends Controller
     {
         $student = Student::with(['media', 'academics.media', 'addresses'])->findOrFail($id);
         $cities = DB::table('mis_cities')->pluck('title', 'id');
+        $student->religion_title = DB::table('religions')->where('id', $student->religion_id)->value('title');
         return view('students::students.show', compact('student', 'cities'));
     }
 
