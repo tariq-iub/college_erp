@@ -26,8 +26,9 @@ class AcademicSessionController extends Controller
             ->withQueryString();
 
         $trashedSessions = AcademicSession::onlyTrashed()
+            ->when($request->search, fn ($query, $search) => $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%")))
             ->latest('deleted_at')
-            ->paginate(10, ['*'], 'trashed_page');
+            ->paginate(10, ['*'], 'trashed_page')->withQueryString();
 
         return view('academics::academic-sessions.index', compact(
             'sessions',

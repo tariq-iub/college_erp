@@ -7,7 +7,7 @@ class ExampleFeeTemplateSeeder extends Seeder
 {
     public function run(): void
     {
-        $template = FeeTemplate::firstOrCreate(['title' => 'Example fee template'], ['is_active' => false]);
+        $template = FeeTemplate::withTrashed()->firstOrCreate(['title' => 'Example fee template'], ['is_active' => false]);
         $data = [
             'Admission Fee' => '5000.00',
             'Registration Fee' => '2500.00',
@@ -17,7 +17,7 @@ class ExampleFeeTemplateSeeder extends Seeder
             'Sports Fund' => '500.00'
         ];
         foreach ($data as $name => $amount) {
-            $head = FeeHead::firstOrCreate(['title' => $name], ['is_active' => true]);
+            $head = FeeHead::withTrashed()->firstOrCreate(['title' => $name], ['is_active' => true]);
             $template->heads()->firstOrCreate(['fee_head_id' => $head->id], ['amount' => $amount, 'sort_order' => 0, 'is_refundable' => false, 'is_optional' => false]);
         }
     }

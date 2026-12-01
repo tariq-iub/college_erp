@@ -28,12 +28,12 @@ class ProgramEnrollment extends Model
 
     public function student()
     {
-        return $this->belongsTo(Student::class);
+        return $this->belongsTo(Student::class)->withTrashed();
     }
 
     public function sessionProgram()
     {
-        return $this->belongsTo(SessionProgram::class);
+        return $this->belongsTo(SessionProgram::class)->withTrashed();
     }
 
     public function feePackage()

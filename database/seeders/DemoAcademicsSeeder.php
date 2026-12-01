@@ -15,17 +15,17 @@ class DemoAcademicsSeeder extends Seeder
 {
     public function run(): void
     {
-        $level = ProgramLevel::where('name', "Undergraduate / Bachelor's")->firstOrFail();
+        $level = ProgramLevel::withTrashed()->where('name', "Undergraduate / Bachelor's")->firstOrFail();
         $programs = [];
         foreach ([
             ['DEMO-BSCS', 'BS Computer Science', 'Computing', 'Demo Computing Fee Template'],
             ['DEMO-BBA', 'Bachelor of Business Administration', 'Business Administration', 'Demo Business Fee Template'],
             ['DEMO-BSBIO', 'BS Biology', 'Natural Sciences', 'Demo Science Fee Template'],
         ] as [$code, $title, $faculty, $template]) {
-            $programs[] = CatalogProgram::firstOrCreate(['code' => $code], [
+            $programs[] = CatalogProgram::withTrashed()->firstOrCreate(['code' => $code], [
                 'title' => $title, 'program_level_id' => $level->id,
-                'faculty_id' => Faculty::where('name', $faculty)->firstOrFail()->id,
-                'fee_template_id' => FeeTemplate::where('title', $template)->firstOrFail()->id,
+                'faculty_id' => Faculty::withTrashed()->where('name', $faculty)->firstOrFail()->id,
+                'fee_template_id' => FeeTemplate::withTrashed()->where('title', $template)->firstOrFail()->id,
                 'duration' => 4, 'duration_unit' => 'year', 'is_active' => true,
             ]);
         }
@@ -41,11 +41,11 @@ class DemoAcademicsSeeder extends Seeder
             ]);
             if ($session->trashed()) continue;
 
-            SessionProgram::firstOrCreate([
+            SessionProgram::withTrashed()->firstOrCreate([
                 'academic_session_id' => $session->id,
                 'program_id' => $programs[$index]->id,
             ], [
-                'university_id' => University::where('name', $university)->firstOrFail()->id,
+                'university_id' => University::withTrashed()->where('name', $university)->firstOrFail()->id,
                 'allowed_seats' => 60, 'is_active' => true, 'remarks' => 'Demo offering.',
             ]);
         }

@@ -18,10 +18,12 @@ use Illuminate\Validation\ValidationException;
 
 class StudentDirectoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $search = $request->query('search');
+        $search = is_string($search) ? trim($search) : '';
         return view('students::students.index', [
-            'students' => Student::with('media')->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(20),
+            'students' => Student::with('media')->when($request->boolean('show_deleted'), fn ($query) => $query->withTrashed())->when($search !== '', fn ($query) => $query->where(fn ($q) => $q->where(fn ($name) => $name->whereNameMatches($search))->orWhere('father_name', 'like', "%{$search}%")->orWhere('cnic', 'like', "%{$search}%")->orWhere('contact_no', 'like', "%{$search}%")))->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(20)->withQueryString(),
         ]);
     }
 
@@ -81,6 +83,13 @@ class StudentDirectoryController extends Controller
         $student->delete();
 
         return redirect()->route('students.index')->with('success', 'Student deleted successfully.');
+    }
+
+    public function restore($id)
+    {
+        Student::onlyTrashed()->findOrFail($id)->restore();
+
+        return back()->with('success', 'Student restored successfully.');
     }
 
     public function storeStep1(Request $request)

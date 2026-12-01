@@ -11,16 +11,28 @@ use Modules\IdentityAccess\Services\AuditService;
 
 class UniversityController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $search = $request->query('search');
+        $search = is_string($search) ? trim($search) : '';
         return view('data-library::universities.index', [
-            'universities' => University::orderBy('name')->paginate(20),
+            'universities' => University::query()->when($request->boolean('show_deleted'), fn ($q) => $q->withTrashed())->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%")->orWhere('city', 'like', "%{$search}%")->orWhere('country', 'like', "%{$search}%")))->orderBy('name')->orderBy('id')->paginate(20)->withQueryString(),
         ]);
     }
 
     public function create()
     {
         return $this->form(new University());
+    }
+
+    public function restore(int $id, AuditService $audit)
+    {
+        DB::transaction(function () use ($id, $audit) {
+            $university = University::onlyTrashed()->whereKey($id)->lockForUpdate()->firstOrFail();
+            $university->restore();
+            $audit->log('university_restored', 'University restored.', $university);
+        });
+        return back()->with('success', 'University restored.');
     }
 
     public function store(Request $request, AuditService $audit)

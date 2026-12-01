@@ -14,7 +14,7 @@ class DemoStudentsSeeder extends Seeder
             ['DEMO-STUDENT-002', 'Ali', 'Raza', 'Hassan Raza', '2003-08-20', 'Male'],
             ['DEMO-STUDENT-003', 'Zainab', 'Malik', 'Imran Malik', '2004-01-15', 'Female'],
         ] as [$cnic, $first, $last, $father, $dob, $gender]) {
-            $student = Student::firstOrCreate(['cnic' => $cnic], [
+            $student = Student::withTrashed()->firstOrCreate(['cnic' => $cnic], [
                 'first_name' => $first, 'last_name' => $last, 'father_name' => $father,
                 'dob' => $dob, 'gender' => $gender, 'contact_no' => '03000000000',
                 'status' => 'active', 'registration_step' => 3,

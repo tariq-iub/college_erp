@@ -18,6 +18,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
 
 // Restore soft deleted session
 Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
+    Route::post('/session-programs/{id}/restore', [SessionProgramController::class, 'restore'])->name('session-programs.restore');
     Route::post('/sessions/{id}/restore', [AcademicSessionController::class, 'restore'])->name('sessions.restore');
     Route::delete('/sessions/{id}/force-delete', [AcademicSessionController::class, 'forceDelete'])->name('sessions.force-delete');
 });
@@ -33,5 +34,6 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
             Route::get("$kind/{id}/edit", [AcademicMasterController::class, 'edit'])->defaults('kind', $kind)->name("$kind.edit");
             Route::put("$kind/{id}", [AcademicMasterController::class, 'update'])->defaults('kind', $kind)->name("$kind.update");
             Route::delete("$kind/{id}", [AcademicMasterController::class, 'destroy'])->defaults('kind', $kind)->name("$kind.destroy");
+            Route::post("$kind/{id}/restore", [AcademicMasterController::class, 'restore'])->defaults('kind', $kind)->name("$kind.restore");
         }
     });

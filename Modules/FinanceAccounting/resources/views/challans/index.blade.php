@@ -4,16 +4,12 @@
 
 @section('content')
     <div class="container-fluid py-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h4 class="mb-0">Fee Challans</h4>
-                <small class="text-muted">View, print, and collect student fee vouchers</small>
-            </div>
-            <div class="d-flex gap-2">
+        <x-page-header title="Fee Challans" subtitle="View, print, and collect student fee vouchers." :show-deleted="true">
+            <x-slot:actions><div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('enrollments.index') }}" class="btn btn-outline-secondary">Enrollments</a>
                 <a href="{{ route('challans.create') }}" class="btn btn-primary">+ Generate Challan</a>
-            </div>
-        </div>
+            </div></x-slot:actions>
+        </x-page-header>
 
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
@@ -22,9 +18,10 @@
             <div class="alert alert-danger">{{ session('error') }}</div>
         @endif
 
-        <div class="card shadow-sm">
-            <div class="card-header bg-white py-3">
+        <x-directory-table title="Challan Directory" :records="$challans" record-label="challan">
+            <x-slot:tools>
                 <form method="GET" action="{{ route('challans.index') }}" class="row g-2">
+                    @if(request()->boolean('show_deleted'))<input type="hidden" name="show_deleted" value="1">@endif
                     <div class="col-md-4">
                         <input type="text" name="search" value="{{ request('search') }}" class="form-control form-control-sm" placeholder="Search Challan No, Roll No, or Student...">
                     </div>
@@ -37,30 +34,22 @@
                         </select>
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="ti ti-search me-1" aria-hidden="true"></i>Search</button>
+                        @if (request()->filled('search') || request()->filled('status'))<a href="{{ route('challans.index', request()->boolean('show_deleted') ? ['show_deleted' => 1] : []) }}" class="btn btn-sm btn-link">Clear Filters</a>@endif
                     </div>
                 </form>
-            </div>
-            <div class="card-body p-0">
-                <table class="table table-hover align-middle mb-0">
+            </x-slot:tools>
                     <thead class="table-light">
                     <tr>
-                        <th>Challan No</th>
-                        <th>Student / Roll No</th>
-                        <th>Program</th>
-                        <th>Due Date</th>
-                        <th class="text-end">Total</th>
-                        <th class="text-end">Balance</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
+                        <th scope="col">Challan No</th><th scope="col">Student / Roll No</th><th scope="col">Program</th><th scope="col">Due Date</th><th scope="col" class="text-end">Total</th><th scope="col" class="text-end">Balance</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th>
                     </tr>
                     </thead>
                     <tbody>
                     @forelse ($challans as $challan)
-                        <tr>
+                        <tr @class(['table-light' => $challan->trashed()])>
                             <td class="fw-semibold">{{ $challan->challan_no }}</td>
                             <td>
-                                <div>{{ $challan->enrollment?->student?->name }}</div>
+                                <div>{{ trim(($challan->enrollment?->student?->first_name ?? '') . ' ' . ($challan->enrollment?->student?->last_name ?? '')) ?: '—' }}</div>
                                 <small class="text-muted">{{ $challan->enrollment?->roll_no }}</small>
                             </td>
                             <td>{{ $challan->enrollment?->sessionProgram?->program?->title }}</td>
@@ -68,27 +57,21 @@
                             <td class="text-end">{{ number_format($challan->total_amount, 2) }}</td>
                             <td class="text-end fw-semibold text-danger">{{ number_format($challan->balance, 2) }}</td>
                             <td>
-                                <span class="badge bg-{{ $challan->status === 'paid' ? 'success' : ($challan->status === 'partial' ? 'warning' : 'danger') }}">
-                                    {{ ucfirst($challan->status) }}
-                                </span>
+                                @if($challan->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$challan->status === 'paid' ? true : null" :label="ucfirst($challan->status)" /> @endif
                             </td>
                             <td class="text-end">
-                                <a href="{{ route('challans.show', $challan) }}" class="btn btn-sm btn-outline-info">View</a>
-                                <a href="{{ route('challans.print', $challan) }}" target="_blank" class="btn btn-sm btn-outline-secondary">Print</a>
+                                @unless($challan->trashed())<div class="action-group"><a href="{{ route('challans.show', $challan) }}" class="action-btn" title="View Challan" aria-label="View Challan"><i class="ti ti-eye" aria-hidden="true"></i></a>
+                                <a href="{{ route('challans.print', $challan) }}" target="_blank" rel="noopener" class="action-btn" title="Print Challan" aria-label="Print Challan"><i class="ti ti-printer" aria-hidden="true"></i></a>
                                 @if ($challan->status !== 'paid')
-                                    <a href="{{ route('payments.create', ['challan_id' => $challan->id]) }}" class="btn btn-sm btn-success">Pay</a>
+                                    <a href="{{ route('payments.create', ['challan_id' => $challan->id]) }}" class="action-btn action-success" title="Collect Payment" aria-label="Collect Payment"><i class="ti ti-cash" aria-hidden="true"></i></a>
                                 @endif
+                                </div>@endunless
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="text-center py-4 text-muted">No challans found.</td></tr>
+                        <x-directory-empty columns="8" title="No Challans Found" icon="ti-file-off">Adjust the filters to broaden your search.</x-directory-empty>
                     @endforelse
                     </tbody>
-                </table>
-            </div>
-            @if ($challans->hasPages())
-                <div class="card-footer bg-white">{{ $challans->withQueryString()->links() }}</div>
-            @endif
-        </div>
+        </x-directory-table>
     </div>
 @endsection

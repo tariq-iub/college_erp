@@ -21,7 +21,7 @@
         <div class="row g-4">
             <!-- Personal Info & Profile Picture -->
             <div class="col-lg-4">
-                <div class="card h-100">
+                <div class="card">
                     <div class="card-body text-center">
                         <div class="mb-3">
                             @if($student->getFirstMediaUrl())

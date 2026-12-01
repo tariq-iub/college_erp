@@ -168,6 +168,7 @@
                         <input type="file" name="result_card" id="result_card"
                                class="form-control @error('result_card') is-invalid @enderror"
                                accept=".pdf">
+                        <div class="form-text">PDF, up to 5 MB.</div>
                         @error('result_card')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

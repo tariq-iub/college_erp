@@ -33,8 +33,27 @@ class AcademicMasterController extends Controller
     {
         [$kind, $model, $title] = $this->type($request);
         $query = $model::query();
+        if ($request->boolean('show_deleted')) $query->withTrashed();
+        $search = $request->query('search');
+        $search = is_string($search) ? trim($search) : '';
+        $column = in_array($kind, ['levels', 'faculties'], true) ? 'name' : 'title';
+        if ($search !== '') $query->where(function ($query) use ($search, $column, $kind) {
+            $query->where($column, 'like', "%{$search}%");
+            if ($kind === 'programs') $query->orWhere('code', 'like', "%{$search}%");
+        });
         if ($kind === 'programs') $query->with(['level', 'faculty', 'feeTemplate']);
-        return view('data-library::masters.index', compact('kind', 'title') + ['items' => $query->orderBy($kind === 'levels' || $kind === 'faculties' ? 'name' : 'title')->paginate(20)]);
+        return view('data-library::masters.index', compact('kind', 'title') + ['items' => $query->orderBy($column)->orderBy('id')->paginate(20)->withQueryString()]);
+    }
+
+    public function restore(Request $request, int $id, AuditService $audit)
+    {
+        [$kind, $model] = $this->type($request);
+        DB::transaction(function () use ($model, $id, $kind, $audit) {
+            $item = $model::onlyTrashed()->whereKey($id)->lockForUpdate()->firstOrFail();
+            $item->restore();
+            $audit->log('academic_master_restored', 'Academic master record restored.', $item, ['kind' => $kind]);
+        });
+        return back()->with('success', 'Record restored.');
     }
 
     public function create(Request $request)

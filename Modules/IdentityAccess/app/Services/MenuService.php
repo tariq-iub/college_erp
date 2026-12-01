@@ -68,9 +68,9 @@ class MenuService
             })->filter()->values();
     }
 
-    public function fullTree(string $search = ''): Collection
+    public function fullTree(string $search = '', bool $withTrashed = false): Collection
     {
-        $tree = $this->buildTree(Menu::query()->orderBy('sort_order')->orderBy('name')->get());
+        $tree = $this->buildTree(Menu::query()->when($withTrashed, fn ($query) => $query->withTrashed())->orderBy('sort_order')->orderBy('name')->get());
         $search = trim($search);
 
         if ($search === '') {

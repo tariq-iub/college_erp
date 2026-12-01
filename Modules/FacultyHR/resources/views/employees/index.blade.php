@@ -4,20 +4,16 @@
 
 @section('content')
     <div class="container-fluid py-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h4 class="mb-0">Employees Directory</h4>
-                <small class="text-muted">Manage faculty and staff records, pictures, designations, and statuses</small>
-            </div>
-            <div class="d-flex gap-2">
+        <x-page-header title="Employees" subtitle="Manage faculty and staff records, pictures, designations, and statuses." :show-deleted="true">
+            <x-slot:actions><div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('designations.index') }}" class="btn btn-outline-secondary">
                     <i class="fas fa-id-badge me-1"></i> Designations
                 </a>
                 <a href="{{ route('facultyhr.create') }}" class="btn btn-primary">
                     <i class="fas fa-plus me-1"></i> Add Employee
                 </a>
-            </div>
-        </div>
+            </div></x-slot:actions>
+        </x-page-header>
 
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -26,9 +22,10 @@
             </div>
         @endif
 
-        <div class="card shadow-sm">
-            <div class="card-header bg-white py-3">
+        <x-directory-table title="Employee Directory" :records="$employees" record-label="employee">
+            <x-slot:tools>
                 <form method="GET" action="{{ route('facultyhr.index') }}" class="row g-2 align-items-center">
+                    @if(request()->boolean('show_deleted'))<input type="hidden" name="show_deleted" value="1">@endif
                     <div class="col-md-4">
                         <input type="text"
                                name="search"
@@ -55,31 +52,21 @@
                         </select>
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="ti ti-search me-1" aria-hidden="true"></i>Search</button>
                         @if(request()->hasAny(['search', 'designation_id', 'status']))
-                            <a href="{{ route('facultyhr.index') }}" class="btn btn-sm btn-link text-decoration-none">Reset</a>
+                            <a href="{{ route('facultyhr.index', request()->boolean('show_deleted') ? ['show_deleted' => 1] : []) }}" class="btn btn-sm btn-link text-decoration-none">Reset</a>
                         @endif
                     </div>
                 </form>
-            </div>
-
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+            </x-slot:tools>
                         <thead class="table-light">
                         <tr>
-                            <th>Employee</th>
-                            <th>Employee ID</th>
-                            <th>Department</th>
-                            <th>Designation</th>
-                            <th>Contact</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
+                            <th scope="col">Employee</th><th scope="col">Employee ID</th><th scope="col">Department</th><th scope="col">Designation</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th>
                         </tr>
                         </thead>
                         <tbody>
                         @forelse ($employees as $employee)
-                            <tr>
+                            <tr @class(['table-light' => $employee->trashed()])>
                                 <td>
                                     <div class="d-flex align-items-center gap-3">
                                         @if ($employee->photo_url)
@@ -94,9 +81,9 @@
                                             </div>
                                         @endif
                                         <div>
-                                            <a href="{{ route('facultyhr.show', $employee) }}" class="fw-semibold text-decoration-none text-dark">
+                                            @if($employee->trashed())<span class="fw-semibold">{{ $employee->name }}</span>@else<a href="{{ route('facultyhr.show', $employee) }}" class="fw-semibold text-decoration-none text-dark">
                                                 {{ $employee->name }}
-                                            </a>
+                                            </a>@endif
                                             <div class="small text-muted">{{ $employee->qualification ?? '' }}</div>
                                         </div>
                                     </div>
@@ -114,47 +101,26 @@
                                     <small class="text-muted">{{ $employee->phone ?? '—' }}</small>
                                 </td>
                                 <td>
-                                    @php
-                                        $badgeColor = match($employee->status) {
-                                            'active' => 'success',
-                                            'on_leave' => 'warning',
-                                            default => 'secondary',
-                                        };
-                                    @endphp
-                                    <span class="badge bg-{{ $badgeColor }}">
-                                        {{ ucfirst(str_replace('_', ' ', $employee->status)) }}
-                                    </span>
+                                    @if($employee->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$employee->status === 'active' ? true : ($employee->status === 'inactive' ? false : null)" :label="\Illuminate\Support\Str::headline($employee->status)" /> @endif
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('facultyhr.show', $employee) }}" class="btn btn-sm btn-outline-info">View</a>
-                                    <a href="{{ route('facultyhr.edit', $employee) }}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                    <div class="action-group">@if($employee->trashed())<form method="POST" action="{{ route('facultyhr.restore', $employee->id) }}" onsubmit="return confirm('Restore this employee?')">@csrf<button type="submit" class="action-btn action-success" title="Restore Employee" aria-label="Restore Employee"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else<a href="{{ route('facultyhr.show', $employee) }}" class="action-btn" title="View Employee" aria-label="View Employee"><i class="ti ti-eye" aria-hidden="true"></i></a>
+                                    <a href="{{ route('facultyhr.edit', $employee) }}" class="action-btn" title="Edit Employee" aria-label="Edit Employee"><i class="ti ti-edit" aria-hidden="true"></i></a>
                                     <form action="{{ route('facultyhr.destroy', $employee) }}"
                                           method="POST"
                                           class="d-inline"
                                           onsubmit="return confirm('Delete this employee record?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        <button type="submit" class="action-btn action-danger" title="Delete Employee" aria-label="Delete Employee"><i class="ti ti-trash" aria-hidden="true"></i></button>
                                     </form>
+                                    @endif</div>
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="7" class="text-center py-4 text-muted">
-                                    No employee records found.
-                                </td>
-                            </tr>
+                            <x-directory-empty columns="7" title="No Employees Found" icon="ti-users-off">Adjust the filters to broaden your search.</x-directory-empty>
                         @endforelse
                         </tbody>
-                    </table>
-                </div>
-            </div>
-
-            @if ($employees->hasPages())
-                <div class="card-footer bg-white">
-                    {{ $employees->withQueryString()->links() }}
-                </div>
-            @endif
-        </div>
+        </x-directory-table>
     </div>
 @endsection

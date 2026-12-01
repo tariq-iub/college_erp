@@ -3,14 +3,23 @@ namespace Modules\Students\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use App\Traits\HasMedia;
 
 class Student extends Model
 {
-    use HasFactory,  HasMedia;
+    use HasFactory, HasMedia, SoftDeletes;
 
     protected $table = 'students';
+
+    public function scopeWhereNameMatches($query, string $search)
+    {
+        foreach (preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY) as $part) {
+            $query->where(fn ($q) => $q->where('first_name', 'like', "%{$part}%")->orWhere('last_name', 'like', "%{$part}%"));
+        }
+        return $query;
+    }
 
     protected $fillable = [
         'first_name',

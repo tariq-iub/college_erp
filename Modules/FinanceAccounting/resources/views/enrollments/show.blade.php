@@ -12,7 +12,7 @@
 
 @section('content')
 <div class="content">
-    <x-page-header title="Student Fee Ledger" :subtitle="$studentName">
+    <x-page-header title="Student Fee Ledger">
         <x-slot:actions>
             <div class="d-flex flex-wrap gap-2">
                 @if ($pkg)

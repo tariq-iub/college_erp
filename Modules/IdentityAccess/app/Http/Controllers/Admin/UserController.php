@@ -15,9 +15,10 @@ use Illuminate\Support\Facades\DB;
 class UserController extends Controller
 {
  public function index(Request $r){
-  $users=User::with('roles')->when($r->q,fn($q,$v)=>$q->where(fn($x)=>$x->where('name','like',"%$v%")->orWhere('email','like',"%$v%")))->latest()->paginate(15)->withQueryString();
+  $users=User::with('roles')->when($r->boolean('show_deleted'), fn($q)=>$q->withTrashed())->when($r->q,fn($q,$v)=>$q->where(fn($x)=>$x->where('name','like',"%$v%")->orWhere('email','like',"%$v%")))->latest()->paginate(15)->withQueryString();
   return view('admin.users.index',compact('users'));
  }
+ public function restore(int $id, AuditService $audit){$user=User::onlyTrashed()->findOrFail($id); $user->restore(); $audit->log('user_restored','User restored.',$user); return back()->with('success','User restored.');}
  public function create(){ return view('admin.users.form',['user'=>new User,'roles'=>Role::where('is_active',true)->orderBy('name')->get()]);}
  public function store(StoreUserRequest $r, AuditService $audit){
   $user=DB::transaction(function()use($r,$audit){

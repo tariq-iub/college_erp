@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="content">
-        <x-page-header title="Students">
+        <x-page-header title="Students" :show-deleted="true">
             <x-slot:actions>
                 <a href="{{ route('students.wizard.create') }}" class="btn btn-primary">
                     <i class="ti ti-user-plus me-2" aria-hidden="true"></i>Create Student
@@ -16,6 +16,9 @@
         @include('partials.alerts')
 
         <x-directory-table title="Student Directory" :records="$students" record-label="student">
+            <x-slot:tools>
+                <x-directory-search :action="route('students.index')" placeholder="Search name, CNIC, or contact" />
+            </x-slot:tools>
             <thead>
                 <tr>
                     <th scope="col">Student</th>
@@ -29,7 +32,7 @@
             </thead>
             <tbody>
                 @forelse ($students as $student)
-                    <tr>
+                    <tr @class(['table-light' => $student->trashed()])>
                         <td class="fw-semibold text-gray-9">
                             <div class="d-flex align-items-center gap-2">
                                 @if($student->getFirstMediaUrl())
@@ -49,11 +52,14 @@
                         <td>{{ $student->cnic }}</td>
                         <td>{{ $student->contact_no ?: '—' }}</td>
                         <td>
-                            <x-status-badge :active="$student->status === 'active' ? true : ($student->status === 'draft' ? null : false)" :label="ucfirst($student->status)" />
+                            @if ($student->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$student->status === 'active' ? true : ($student->status === 'draft' ? null : false)" :label="ucfirst($student->status)" /> @endif
                         </td>
                         <td>{{ $student->created_at?->format('d M Y') ?? '—' }}</td>
                         <td class="text-end">
-                            <div class="d-inline-flex gap-1">
+                            <div class="action-group">
+                                @if ($student->trashed())
+                                    <form method="POST" action="{{ route('students.restore', $student->id) }}" onsubmit="return confirm('Restore this student?');">@csrf<button type="submit" class="action-btn action-success" title="Restore Student" aria-label="Restore Student"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
+                                @else
                                 <a href="{{ route('students.test-marks', $student->id) }}" class="btn btn-sm btn-outline-success"
                                     title="Add / Edit Admission Test Marks">
                                    <i class="ti ti-file-text"></i>
@@ -75,6 +81,7 @@
                                         <i class="ti ti-trash"></i>
                                     </button>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

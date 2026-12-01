@@ -9,9 +9,15 @@ use Modules\FacultyHR\Models\Designation;
 
 class DesignationController extends Controller
 {
+    public function restore(int $id)
+    {
+        Designation::onlyTrashed()->findOrFail($id)->restore();
+        return back()->with('success', 'Designation restored successfully.');
+    }
     public function index(Request $request)
     {
         $query = Designation::query();
+        if ($request->boolean('show_deleted')) $query->withTrashed();
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -26,7 +32,7 @@ class DesignationController extends Controller
             $query->where('is_active', $request->status === 'active');
         }
 
-        $designations = $query->orderBy('title')->paginate(15);
+        $designations = $query->orderBy('title')->paginate(15)->withQueryString();
 
         return view('facultyhr::designations.index', compact('designations'));
     }

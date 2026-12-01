@@ -15,9 +15,15 @@ use Throwable;
 
 class EmployeeController extends Controller
 {
+    public function restore(int $id): RedirectResponse
+    {
+        Employee::onlyTrashed()->findOrFail($id)->restore();
+        return back()->with('success', 'Employee restored successfully.');
+    }
     public function index(Request $request)
     {
         $query = Employee::with(['designation', 'media']);
+        if ($request->boolean('show_deleted')) $query->withTrashed();
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -38,7 +44,7 @@ class EmployeeController extends Controller
             $query->where('status', $request->status);
         }
 
-        $employees = $query->orderBy('name')->paginate(15);
+        $employees = $query->orderBy('name')->paginate(15)->withQueryString();
         $designations = Designation::where('is_active', true)->orderBy('title')->get();
 
         return view('facultyhr::employees.index', compact('employees', 'designations'));

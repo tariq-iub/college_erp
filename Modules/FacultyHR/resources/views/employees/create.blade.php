@@ -30,11 +30,12 @@
                                      class="rounded-circle border"
                                      style="width: 140px; height: 140px; object-fit: cover;">
                             </div>
+                            <label for="photo" class="visually-hidden">Employee Picture</label>
                             <input type="file"
                                    id="photo"
                                    name="photo"
                                    accept="image/png,image/jpeg,image/jpg,image/webp"
-                                   class="form-control form-control-sm @error('photo') is-invalid @enderror"
+                                   class="form-control @error('photo') is-invalid @enderror"
                                    onchange="previewEmployeePhoto(event)">
                             @error('photo')
                             <div class="invalid-feedback d-block">{{ $message }}</div>

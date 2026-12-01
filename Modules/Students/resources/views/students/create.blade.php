@@ -258,6 +258,7 @@
                                             <input id="academics-{{ $index }}-document" type="file"
                                                 class="form-control" name="academics[{{ $index }}][document]"
                                                 accept=".pdf,image/jpeg,image/png">
+                                            <div class="form-text">PDF, JPG or PNG, up to 5 MB.</div>
                                         </div>
 
                                         <div class="col-md-2 d-flex align-items-end">

@@ -25,6 +25,7 @@ class ProgramEnrollmentController extends Controller
             'sessionProgram.university',
             'feePackage',
         ]);
+        if ($request->boolean('show_deleted')) $query->withTrashed();
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -32,8 +33,7 @@ class ProgramEnrollmentController extends Controller
                 $q->where('registration_no', 'like', "%{$search}%")
                     ->orWhere('roll_no', 'like', "%{$search}%")
                     ->orWhereHas('student', function ($sq) use ($search) {
-                        $sq->where('first_name', 'like', "%{$search}%")
-                            ->orWhere('last_name', 'like', "%{$search}%");
+                        $sq->whereNameMatches($search);
                     });
             });
         }
@@ -46,7 +46,7 @@ class ProgramEnrollmentController extends Controller
             $query->where('status', $request->status);
         }
 
-        $enrollments = $query->latest()->paginate(15);
+        $enrollments = $query->latest()->paginate(15)->withQueryString();
         $sessionPrograms = SessionProgram::with(['academicSession', 'program', 'university'])
             ->where('is_active', true)
             ->get();

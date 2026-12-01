@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="content">
-    <x-page-header title="Users" subtitle="Manage user accounts, access status, and assigned roles.">
+    <x-page-header title="Users" subtitle="Manage user accounts, access status, and assigned roles." :show-deleted="true">
         <x-slot:actions>
             <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
                 <i class="ti ti-user-plus me-2" aria-hidden="true"></i>Create User
@@ -18,6 +18,10 @@
     <x-directory-table title="User Directory" :records="$users" record-label="user">
         <x-slot:tools>
             <form method="GET" action="{{ route('admin.users.index') }}" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1" role="search">
+                @if(request()->boolean('show_deleted'))<input type="hidden" name="show_deleted" value="1">@endif
+                @if (request()->filled('q'))
+                    <a href="{{ route('admin.users.index', request()->boolean('show_deleted') ? ['show_deleted' => 1] : []) }}" class="btn btn-outline-secondary">Clear</a>
+                @endif
                 <div class="position-relative flex-grow-1" style="max-width: 420px;">
                     <label for="user-search" class="visually-hidden">Search users</label>
                     <i class="ti ti-search position-absolute top-50 translate-middle-y ms-3 text-secondary" aria-hidden="true"></i>
@@ -31,9 +35,6 @@
                 <button type="submit" class="btn btn-secondary">
                     <i class="ti ti-search me-2" aria-hidden="true"></i>Search
                 </button>
-                @if (request()->filled('q'))
-                    <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">Clear</a>
-                @endif
             </form>
         </x-slot:tools>
         <thead>
@@ -47,20 +48,20 @@
                     </thead>
                     <tbody>
                     @forelse ($users as $user)
-                        <tr>
+                        <tr @class(['table-light' => $user->trashed()])>
                             <td>
                                 <div class="table-user">
                                     <img src="{{ asset('assets/img/user.jpg') }}" class="table-avatar" alt="">
                                     <div class="min-w-0">
-                                        <a href="{{ route('admin.users.show', $user) }}" class="fw-semibold text-gray-9 d-block text-truncate">
+                                        @if($user->trashed())<span class="fw-semibold text-gray-9 d-block">{{ $user->name }}</span>@else<a href="{{ route('admin.users.show', $user) }}" class="fw-semibold text-gray-9 d-block text-truncate">
                                             {{ $user->name }}
-                                        </a>
+                                        </a>@endif
                                         <span class="text-secondary small d-block text-truncate">{{ $user->email }}</span>
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <x-status-badge :active="$user->is_active" />
+                                @if($user->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$user->is_active" /> @endif
                             </td>
                             <td>
                                 <div class="d-flex flex-wrap gap-1">
@@ -77,6 +78,7 @@
                             </td>
                             <td>
                                 <div class="action-group">
+                                    @if($user->trashed())<form method="POST" action="{{ route('admin.users.restore', $user->id) }}" onsubmit="return confirm('Restore this user?')">@csrf<button type="submit" class="action-btn action-success" title="Restore User" aria-label="Restore {{ $user->name }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else
                                     <a href="{{ route('admin.users.show', $user) }}" class="action-btn" title="View User" aria-label="View {{ $user->name }}">
                                         <i class="ti ti-eye" aria-hidden="true"></i>
                                     </a>
@@ -94,6 +96,7 @@
                                                 <i class="ti ti-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
+                                    @endif
                                     @endif
                                 </div>
                             </td>

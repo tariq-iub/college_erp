@@ -9,6 +9,7 @@
         <x-page-header
                 title="Session Programs"
                 subtitle="Manage academic programs offered under each academic session."
+                :show-deleted="true"
         >
             <x-slot:actions>
                 <a href="{{ route('session-programs.create') }}" class="btn btn-primary">
@@ -19,7 +20,7 @@
 
         @include('partials.alerts')
 
-        <x-directory-table title="All Session Programs" :records="$sessionPrograms" record-label="assignment" :show-total="false">
+        <x-directory-table title="All Session Programs" :records="$sessionPrograms" record-label="assignment">
             <x-slot:tools>
                 <form method="GET" action="{{ route('session-programs.index') }}" class="d-flex flex-wrap justify-content-end gap-2 ms-auto">
                     <div>
@@ -32,8 +33,9 @@
                         >
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-primary">Search</button>
-                        <a href="{{ route('session-programs.index') }}" class="btn btn-outline-secondary">Reset</a>
+                        @if(request()->boolean('show_deleted'))<input type="hidden" name="show_deleted" value="1">@endif
+                        <button type="submit" class="btn btn-primary"><i class="ti ti-search me-2" aria-hidden="true"></i>Search</button>
+                        <a href="{{ route('session-programs.index', request()->boolean('show_deleted') ? ['show_deleted' => 1] : []) }}" class="btn btn-outline-secondary">Reset</a>
                     </div>
                 </form>
             </x-slot:tools>
@@ -52,7 +54,7 @@
             </thead>
             <tbody>
             @forelse($sessionPrograms as $index => $item)
-                <tr>
+                <tr @class(['table-light' => $item->trashed()])>
                     <td>{{ $sessionPrograms->firstItem() + $index }}</td>
                     <td>{{ $item->academicSession->name ?? 'N/A' }}</td>
                     <td>{{ $item->academicSession->code ?? '-' }}</td>
@@ -77,10 +79,13 @@
                         @endif
                     </td>
                     <td>
-                        <x-status-badge :active="$item->is_active" />
+                        @if ($item->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$item->is_active" /> @endif
                     </td>
                     <td class="text-end">
                         <div class="action-group">
+                            @if ($item->trashed())
+                                <form method="POST" action="{{ route('session-programs.restore', $item->id) }}" onsubmit="return confirm('Restore this session program?');">@csrf<button type="submit" class="action-btn action-success" title="Restore Session Program" aria-label="Restore Session Program"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
+                            @else
                             <a href="{{ route('session-programs.show', $item) }}" class="action-btn" title="View">
                                 <i class="ti ti-eye"></i>
                             </a>
@@ -94,6 +99,7 @@
                                     <i class="ti ti-trash"></i>
                                 </button>
                             </form>
+                            @endif
                         </div>
                     </td>
                 </tr>

@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="content">
-    <x-page-header title="Roles" subtitle="Manage role definitions and their menu authorization coverage.">
+    <x-page-header title="Roles" subtitle="Manage role definitions and their menu authorization coverage." :show-deleted="true">
         <x-slot:actions>
             <a href="{{ route('admin.roles.create') }}" class="btn btn-primary">
                 <i class="ti ti-shield-plus me-2" aria-hidden="true"></i>Create Role
@@ -16,6 +16,7 @@
     @include('partials.alerts')
 
     <x-directory-table title="Role Directory" description="Roles combine users with authorized navigation resources." :records="$roles" record-label="role">
+        <x-slot:tools><x-directory-search :action="route('admin.roles.index')" placeholder="Search roles" /></x-slot:tools>
         <thead>
                     <tr>
                         <th scope="col">Role</th>
@@ -28,16 +29,16 @@
                     </thead>
                     <tbody>
                     @forelse ($roles as $role)
-                        <tr>
+                        <tr @class(['table-light' => $role->trashed()])>
                             <td>
-                                <a href="{{ route('admin.roles.show', $role) }}" class="fw-semibold text-gray-9 d-block">{{ $role->name }}</a>
+                                @if($role->trashed())<span class="fw-semibold text-gray-9 d-block">{{ $role->name }}</span>@else<a href="{{ route('admin.roles.show', $role) }}" class="fw-semibold text-gray-9 d-block">{{ $role->name }}</a>@endif
                                 <code>{{ $role->slug }}</code>
                                 @if ($role->description)
                                     <div class="text-secondary small mt-1 text-truncate" style="max-width: 360px;">{{ $role->description }}</div>
                                 @endif
                             </td>
                             <td>
-                                <x-status-badge :active="$role->is_active" />
+                                @if($role->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$role->is_active" /> @endif
                             </td>
                             <td class="text-center"><span class="meta-chip">{{ $role->users_count }}</span></td>
                             <td class="text-center"><span class="meta-chip">{{ $role->menus_count }}</span></td>
@@ -47,6 +48,7 @@
                             </td>
                             <td>
                                 <div class="action-group">
+                                    @if($role->trashed())<form method="POST" action="{{ route('admin.roles.restore', $role->id) }}" onsubmit="return confirm('Restore this role?')">@csrf<button type="submit" class="action-btn action-success" title="Restore Role" aria-label="Restore {{ $role->name }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else
                                     <a href="{{ route('admin.roles.show', $role) }}" class="action-btn" title="View Role" aria-label="View {{ $role->name }}">
                                         <i class="ti ti-eye" aria-hidden="true"></i>
                                     </a>
@@ -64,6 +66,7 @@
                                                 <i class="ti ti-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
+                                    @endif
                                     @endif
                                 </div>
                             </td>

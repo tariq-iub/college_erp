@@ -14,6 +14,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
         Route::get('/{id}/edit', [StudentDirectoryController::class, 'edit'])->name('edit');
         Route::get('/{id}', [StudentDirectoryController::class, 'show'])->name('show');
         Route::delete('/{id}', [StudentDirectoryController::class, 'destroy'])->name('destroy');
+        Route::post('/{id}/restore', [StudentDirectoryController::class, 'restore'])->name('restore');
 
         // AJAX Step Handlers
         Route::post('/wizard/step-1', [StudentDirectoryController::class, 'storeStep1'])->name('wizard.step1');

@@ -5,16 +5,17 @@
 
 @section('content')
 <div class="content">
-    <x-page-header title="University Listing">
-        <x-slot:actions><a href="{{ route('universities.create') }}" class="btn btn-primary">Add University</a></x-slot:actions>
+    <x-page-header title="University Listing" :show-deleted="true">
+        <x-slot:actions><a href="{{ route('universities.create') }}" class="btn btn-primary"><i class="ti ti-plus me-2" aria-hidden="true"></i>Add University</a></x-slot:actions>
     </x-page-header>
     @include('partials.alerts')
 
     <x-directory-table title="University Directory" :records="$universities" record-label="university">
+        <x-slot:tools><x-directory-search :action="route('universities.index')" placeholder="Search name, code, or location" /></x-slot:tools>
         <thead><tr><th scope="col">University</th><th scope="col">Code</th><th scope="col">Location</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
                 <tbody>
                     @forelse($universities as $university)
-                        <tr>
+                        <tr @class(['table-light' => $university->trashed()])>
                             <td>{{ $university->name }} @if($university->website)<a class="d-block small" href="{{ $university->website }}">Website</a>@endif</td>
                             <td>{{ $university->code ?? '—' }}</td>
                             <td>{{ implode(', ', array_filter([$university->city, $university->country])) ?: '—' }}</td>
@@ -22,9 +23,12 @@
                                 @if($university->email)<a class="d-block" href="mailto:{{ $university->email }}">{{ $university->email }}</a>@endif
                                 {{ $university->phone ?? ($university->email ? '' : '—') }}
                             </td>
-                            <td><x-status-badge :active="$university->is_active" /></td>
+                            <td>@if($university->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$university->is_active" /> @endif</td>
                             <td>
                                 <div class="action-group">
+                                    @if ($university->trashed())
+                                        <form method="POST" action="{{ route('universities.restore', $university->id) }}" onsubmit="return confirm('Restore this university?')">@csrf<button type="submit" class="action-btn action-success" title="Restore University" aria-label="Restore {{ $university->name }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
+                                    @else
                                     <a href="{{ route('universities.edit', $university) }}" class="action-btn" title="Edit University" aria-label="Edit {{ $university->name }}">
                                         <i class="ti ti-edit" aria-hidden="true"></i>
                                     </a>
@@ -35,6 +39,7 @@
                                             <i class="ti ti-trash" aria-hidden="true"></i>
                                         </button>
                                     </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

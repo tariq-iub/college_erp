@@ -53,3 +53,19 @@ The module source and route declarations were inspected for this documentation u
 The Students admission-test migration is under the module migration directory, which the Students provider does not currently load. FinanceAccounting's provider does load its migration directory. Review migration status before applying changes to an existing database.
 
 The session-program admission-test lookup returns program IDs where the stored field is named session_program_id. FinanceAccounting routes currently have no menu-access middleware. See the Students and FinanceAccounting READMEs for additional current behavior and limitations.
+
+## Consolidated Menu Seeding — 2026-12-01
+
+`DatabaseSeeder` calls `MenuSeeder` once before `RoleMenuSeeder`. The consolidated seeder creates the current default menu hierarchy, including Faculty and HR and student-finance entries. For an existing installation, `php artisan db:seed --class=MenuSeeder` adds missing entries without assigning roles or replacing existing menu IDs, names, active/visible flags, or soft-deleted state. Existing Data Library and Academics placement corrections and the legacy Students directory route upgrade are retained. Historical module-specific menu seeders remain available because existing migrations and callers reference them; they are no longer separately invoked by `DatabaseSeeder`.
+
+Grant newly added menus to existing roles through Administration. The baseline `RoleMenuSeeder` adds its configured grants without removing other existing grants. FinanceAccounting routes still lack menu-access middleware; a sidebar grant does not restrict direct access. Installments are linked from enrollment records and have no global menu entry because their route requires a package ID.
+
+The city seeder now inserts city IDs before updating their self-referencing district and division links, allowing the default seeder to run with foreign-key checks enabled. The consolidated and default seeders were checked twice using SQLite.
+
+## Directory Search and Pagination — 2026-12-01
+
+Institution, university, academic master, fee-template, student, and role directories provide server-side search and retain query parameters in pagination links. Existing employee, designation, session, enrollment, challan, payment, user, and activity filters also retain their parameters. The menu hierarchy paginates top-level groups while retaining their descendants, and its search remains debounced. Finance and HR directories use the shared directory table. Student-name searches in finance support first and last names. The installment screen edits a complete fee plan and is not paginated, since saving a partial page would replace the full plan.
+
+Directory cards place the record count beside their heading and align search controls to the right; shared search buttons include a search icon. Create actions use a plus icon. Directories with implemented deleted-record filtering use `<x-page-header :show-deleted="true">` to place the highlighted Show Deleted toggle after Collapse Header, preserving search and filter parameters. Institutions, universities, and fee templates now use soft deletes and audited restoration. Run the new migration before using these directories. Deleted enrollment, challan, and payment entries are visible but do not offer restoration; financial restoration still needs balance and installment reconciliation. The requirement is also recorded in `AGENTS.md` for future directory development.
+
+Native file inputs use the shared `college-erp.css` styling across Students, Faculty and HR, and Session Programs, including dynamically added qualification rows. Native file selection, validation, and previews remain in place. Future upload controls inherit this styling; see `AGENTS.md` for labeling and accessibility requirements.

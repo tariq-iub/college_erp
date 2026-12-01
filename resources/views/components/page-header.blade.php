@@ -1,6 +1,7 @@
 @props([
     'title',
     'subtitle' => null,
+    'showDeleted' => false,
 ])
 
 <div class="page-header">
@@ -13,12 +14,26 @@
         </div>
     </div>
 
-    <ul class="table-top-head" aria-label="Page Controls">
+    <ul @class(['table-top-head', 'has-deleted-toggle' => $showDeleted]) aria-label="Page Controls">
         <li>
             <button type="button" class="page-control" id="collapse-header" title="Collapse Header" aria-label="Collapse Header">
                 <i class="ti ti-chevron-up" aria-hidden="true"></i>
             </button>
         </li>
+        @if ($showDeleted)
+            @php
+                $deletedQuery = request()->except(['show_deleted', 'page']);
+                if (! request()->boolean('show_deleted')) $deletedQuery['show_deleted'] = 1;
+                $deletedUrl = url()->current() . ($deletedQuery ? '?' . http_build_query($deletedQuery) : '');
+            @endphp
+            <li>
+                <a href="{{ $deletedUrl }}" class="deleted-toggle" role="switch" aria-checked="{{ request()->boolean('show_deleted') ? 'true' : 'false' }}" title="Show Deleted" onkeydown="if (event.key === ' ') { event.preventDefault(); this.click(); }">
+                    <i class="ti ti-trash" aria-hidden="true"></i>
+                    <span>Show Deleted</span>
+                    <span class="deleted-toggle-indicator" aria-hidden="true"><span></span></span>
+                </a>
+            </li>
+        @endif
     </ul>
 
     @isset($actions)

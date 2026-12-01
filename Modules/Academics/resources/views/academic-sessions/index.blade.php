@@ -9,6 +9,7 @@
     <x-page-header
         title="Academic Sessions"
         subtitle="Manage academic sessions, current session and session history."
+        :show-deleted="true"
     >
         <x-slot:actions>
             <a href="{{ route('sessions.create') }}" class="btn btn-primary">
@@ -29,11 +30,12 @@
         </div>
     @endif
 
-    <x-directory-table title="All Academic Sessions" :records="$sessions" record-label="session" :show-total="false" class="mb-4">
+    <x-directory-table title="All Academic Sessions" :records="$sessions" record-label="session" class="mb-4">
         <x-slot:tools>
             <form method="GET"
                   action="{{ route('sessions.index') }}"
                   class="d-flex flex-wrap justify-content-end gap-2 ms-auto">
+                @if(request()->boolean('show_deleted'))<input type="hidden" name="show_deleted" value="1">@endif
 
                 <div>
                     <input type="text"
@@ -44,8 +46,8 @@
                 </div>
 
                 <div class="col-auto">
-                    <button class="btn btn-primary">Search</button>
-                    <a href="{{ route('sessions.index') }}"
+                    <button class="btn btn-primary"><i class="ti ti-search me-2" aria-hidden="true"></i>Search</button>
+                    <a href="{{ route('sessions.index', request()->boolean('show_deleted') ? ['show_deleted' => 1] : []) }}"
                        class="btn btn-outline-secondary">Reset</a>
                 </div>
             </form>
@@ -122,6 +124,7 @@
                     </tbody>
     </x-directory-table>
 
+    @if(request()->boolean('show_deleted'))
     <x-directory-table title="Deleted Sessions (Trash)" :records="$trashedSessions" record-label="session">
         <thead>
                         <tr>
@@ -167,5 +170,6 @@
                     @endforelse
                     </tbody>
     </x-directory-table>
+    @endif
 </div>
 @endsection

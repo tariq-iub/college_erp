@@ -5,6 +5,7 @@ namespace Modules\Academics\Models;
 use App\Traits\HasMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\Program;
@@ -14,6 +15,7 @@ class SessionProgram extends Model
 {
     use HasFactory;
     use HasMedia;
+    use SoftDeletes;
 
     protected $fillable = [
         'academic_session_id',
@@ -39,11 +41,11 @@ class SessionProgram extends Model
 
     public function program(): BelongsTo
     {
-        return $this->belongsTo(CatalogProgram::class, 'program_id');
+        return $this->belongsTo(CatalogProgram::class, 'program_id')->withTrashed();
     }
 
     public function university(): BelongsTo
     {
-        return $this->belongsTo(University::class);
+        return $this->belongsTo(University::class)->withTrashed();
     }
 }

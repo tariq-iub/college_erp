@@ -12,16 +12,28 @@ use Modules\IdentityAccess\Services\AuditService;
 
 class FeeTemplateController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $search = $request->query('search');
+        $search = is_string($search) ? trim($search) : '';
         $templates = FeeTemplate::withCount('heads')
+            ->when($request->boolean('show_deleted'), fn ($q) => $q->withTrashed())
             ->withSum('heads as total_amount', 'amount')
+            ->when($search !== '', fn ($q) => $q->where('title', 'like', "%{$search}%"))
             ->orderBy('title')
-            ->paginate(20);
+            ->orderBy('id')->paginate(20)->withQueryString();
 
         return view('data-library::fees.index', ['templates' => $templates]);
     }
     public function create() { return view('data-library::fees.form', ['template' => new FeeTemplate]); }
+    public function restore(int $id, AuditService $audit) {
+        DB::transaction(function () use ($id, $audit) {
+            $template = FeeTemplate::onlyTrashed()->whereKey($id)->lockForUpdate()->firstOrFail();
+            $template->restore();
+            $audit->log('fee_template_restored', 'Fee template restored.', $template);
+        });
+        return back()->with('success', 'Fee template restored.');
+    }
     public function edit(FeeTemplate $feeTemplate) { return view('data-library::fees.form', ['template' => $feeTemplate]); }
     public function show(FeeTemplate $feeTemplate) {
         $feeTemplate->load('heads.feeHead');

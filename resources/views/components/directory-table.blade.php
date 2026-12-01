@@ -3,17 +3,18 @@
 <div {{ $attributes->class(['card']) }}>
     <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
         <div>
-            <h2 class="fs-17 {{ $description ? 'mb-1' : 'mb-0' }}">{{ $title }}</h2>
+            <div class="d-flex align-items-center flex-wrap gap-2 {{ $description ? 'mb-1' : '' }}">
+                <h2 class="fs-17 mb-0">{{ $title }}</h2>
+                @if ($records && $showTotal)
+                    <span class="meta-chip">{{ number_format($records->total()) }} {{ Str::plural($recordLabel, $records->total()) }}</span>
+                @endif
+            </div>
             @if ($description)
                 <p class="text-secondary small mb-0">{{ $description }}</p>
             @endif
         </div>
 
-        {{ $tools ?? '' }}
-
-        @if ($records && $showTotal)
-            <span class="meta-chip">{{ number_format($records->total()) }} {{ Str::plural($recordLabel, $records->total()) }}</span>
-        @endif
+        @isset($tools)<div class="ms-auto">{{ $tools }}</div>@endisset
     </div>
 
     <div class="card-body p-0">

@@ -22,6 +22,7 @@ class SessionProgramController extends Controller
         $search = $request->input('search');
 
         $sessionPrograms = SessionProgram::with(['academicSession', 'program', 'university', 'media'])
+            ->when($request->boolean('show_deleted'), fn ($query) => $query->withTrashed())
             ->when($search, function ($query, $search) {
                 $query->where(function ($subQuery) use ($search) {
                     $subQuery->whereHas('academicSession', function ($q) use ($search) {
@@ -176,19 +177,17 @@ class SessionProgramController extends Controller
 
     public function destroy(SessionProgram $sessionProgram): RedirectResponse
     {
-        $files = DB::transaction(function () use ($sessionProgram) {
-            $sessionProgram = SessionProgram::whereKey($sessionProgram->id)->lockForUpdate()->firstOrFail();
-            $files = $sessionProgram->media()->pluck('file_name')->all();
-            $sessionProgram->media()->delete();
-            $sessionProgram->delete();
-            return $files;
-        });
-        foreach ($files as $file) {
-            Storage::disk('media')->delete($file);
-        }
+        $sessionProgram->delete();
 
         return redirect()
             ->route('session-programs.index')
             ->with('success', 'Session program deleted successfully.');
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        SessionProgram::onlyTrashed()->findOrFail($id)->restore();
+
+        return back()->with('success', 'Session program restored successfully.');
     }
 }

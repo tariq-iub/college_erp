@@ -8,7 +8,9 @@ use Modules\DataLibrary\Http\Controllers\UniversityController;
 
 Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::resource('institutions', InstitutionController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::post('institutions/{id}/restore', [InstitutionController::class, 'restore'])->name('institutions.restore');
     Route::resource('universities', UniversityController::class)->except('show');
+    Route::post('universities/{id}/restore', [UniversityController::class, 'restore'])->name('universities.restore');
     Route::prefix('academics')->name('academics.')->group(function () {
         foreach (['levels', 'faculties'] as $kind) {
             Route::get($kind, [AcademicMasterController::class, 'index'])->defaults('kind', $kind)->name("$kind.index");
@@ -17,6 +19,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
             Route::get("$kind/{id}/edit", [AcademicMasterController::class, 'edit'])->defaults('kind', $kind)->name("$kind.edit");
             Route::put("$kind/{id}", [AcademicMasterController::class, 'update'])->defaults('kind', $kind)->name("$kind.update");
             Route::delete("$kind/{id}", [AcademicMasterController::class, 'destroy'])->defaults('kind', $kind)->name("$kind.destroy");
+            Route::post("$kind/{id}/restore", [AcademicMasterController::class, 'restore'])->defaults('kind', $kind)->name("$kind.restore");
         }
         Route::get('fee-heads', [AcademicMasterController::class, 'index'])->defaults('kind', 'fee-heads')->name('fee-heads.index');
         Route::get('fee-heads/create', [AcademicMasterController::class, 'create'])->defaults('kind', 'fee-heads')->name('fee-heads.create');
@@ -24,7 +27,9 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
         Route::get('fee-heads/{id}/edit', [AcademicMasterController::class, 'edit'])->defaults('kind', 'fee-heads')->name('fee-heads.edit');
         Route::put('fee-heads/{id}', [AcademicMasterController::class, 'update'])->defaults('kind', 'fee-heads')->name('fee-heads.update');
         Route::delete('fee-heads/{id}', [AcademicMasterController::class, 'destroy'])->defaults('kind', 'fee-heads')->name('fee-heads.destroy');
+        Route::post('fee-heads/{id}/restore', [AcademicMasterController::class, 'restore'])->defaults('kind', 'fee-heads')->name('fee-heads.restore');
         Route::resource('fee-templates', FeeTemplateController::class)->parameters(['fee-templates' => 'feeTemplate']);
+        Route::post('fee-templates/{id}/restore', [FeeTemplateController::class, 'restore'])->name('fee-templates.restore');
         Route::post('fee-templates/{feeTemplate}/heads', [FeeTemplateController::class, 'storeHead'])->name('fee-templates.heads.store');
         Route::put('fee-templates/{feeTemplate}/heads/{head}', [FeeTemplateController::class, 'updateHead'])->name('fee-templates.heads.update');
         Route::delete('fee-templates/{feeTemplate}/heads/{head}', [FeeTemplateController::class, 'destroyHead'])->name('fee-templates.heads.destroy');

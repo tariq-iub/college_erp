@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class MisCitiesSeeder extends Seeder
 {
@@ -8577,12 +8576,19 @@ class MisCitiesSeeder extends Seeder
             'updated_at',
         ];
 
-        // The Excel contains self-referencing parent IDs, including a few
-        // parent IDs that appear later in the sheet. Disable FK checks only
-        // during this controlled import, then restore them.
-        Schema::disableForeignKeyConstraints();
-
-        try {
+        // Insert all IDs before assigning references to parents appearing later.
+        DB::transaction(function () use ($rows, $now, $updateColumns) {
+            $withoutParents = array_diff($updateColumns, ['district_id', 'division_id']);
+            foreach (array_chunk($rows, 200) as $chunk) {
+                foreach ($chunk as &$row) {
+                    $row['district_id'] = null;
+                    $row['division_id'] = null;
+                    $row['created_at'] = $now;
+                    $row['updated_at'] = $now;
+                }
+                unset($row);
+                DB::table('mis_cities')->upsert($chunk, ['id'], $withoutParents);
+            }
             foreach (array_chunk($rows, 200) as $chunk) {
                 foreach ($chunk as &$row) {
                     $row['created_at'] = $now;
@@ -8596,8 +8602,6 @@ class MisCitiesSeeder extends Seeder
                     $updateColumns
                 );
             }
-        } finally {
-            Schema::enableForeignKeyConstraints();
-        }
+        });
     }
 }

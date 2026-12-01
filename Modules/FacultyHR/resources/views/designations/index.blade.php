@@ -4,20 +4,16 @@
 
 @section('content')
     <div class="container-fluid py-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h4 class="mb-0">Employees Designations</h4>
-                <small class="text-muted">Manage academic and administrative job titles and grade scales</small>
-            </div>
-            <div class="d-flex gap-2">
+        <x-page-header title="Employee Designations" subtitle="Manage academic and administrative job titles and grade scales." :show-deleted="true">
+            <x-slot:actions><div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('facultyhr.index') }}" class="btn btn-outline-secondary">
                     <i class="fas fa-users me-1"></i> Employees
                 </a>
                 <a href="{{ route('designations.create') }}" class="btn btn-primary">
                     <i class="fas fa-plus me-1"></i> Add Designation
                 </a>
-            </div>
-        </div>
+            </div></x-slot:actions>
+        </x-page-header>
 
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -26,9 +22,10 @@
             </div>
         @endif
 
-        <div class="card shadow-sm">
-            <div class="card-header bg-white py-3">
+        <x-directory-table title="Designation Directory" :records="$designations" record-label="designation">
+            <x-slot:tools>
                 <form method="GET" action="{{ route('designations.index') }}" class="row g-2 align-items-center">
+                    @if(request()->boolean('show_deleted'))<input type="hidden" name="show_deleted" value="1">@endif
                     <div class="col-md-4">
                         <input type="text"
                                name="search"
@@ -44,70 +41,45 @@
                         </select>
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="ti ti-search me-1" aria-hidden="true"></i>Search</button>
                         @if(request()->hasAny(['search', 'status']))
-                            <a href="{{ route('designations.index') }}" class="btn btn-sm btn-link text-decoration-none">Reset</a>
+                            <a href="{{ route('designations.index', request()->boolean('show_deleted') ? ['show_deleted' => 1] : []) }}" class="btn btn-sm btn-link text-decoration-none">Reset</a>
                         @endif
                     </div>
                 </form>
-            </div>
-
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+            </x-slot:tools>
                         <thead class="table-light">
                         <tr>
-                            <th>Code</th>
-                            <th>Title</th>
-                            <th>Grade / Scale</th>
-                            <th>Description</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
+                            <th scope="col">Code</th><th scope="col">Title</th><th scope="col">Grade / Scale</th><th scope="col">Description</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th>
                         </tr>
                         </thead>
                         <tbody>
                         @forelse ($designations as $designation)
-                            <tr>
+                            <tr @class(['table-light' => $designation->trashed()])>
                                 <td class="fw-semibold">{{ $designation->code ?? '—' }}</td>
                                 <td>{{ $designation->title }}</td>
                                 <td>{{ $designation->scale ?? '—' }}</td>
                                 <td>{{ Str::limit($designation->description, 60) ?? '—' }}</td>
                                 <td>
-                                    <span class="badge bg-{{ $designation->is_active ? 'success' : 'secondary' }}">
-                                        {{ $designation->is_active ? 'Active' : 'Inactive' }}
-                                    </span>
+                                    @if($designation->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$designation->is_active" /> @endif
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('designations.edit', $designation) }}" class="btn btn-sm btn-outline-warning">
-                                        Edit
-                                    </a>
+                                    <div class="action-group">@if($designation->trashed())<form method="POST" action="{{ route('designations.restore', $designation->id) }}" onsubmit="return confirm('Restore this designation?')">@csrf<button type="submit" class="action-btn action-success" title="Restore Designation" aria-label="Restore Designation"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else<a href="{{ route('designations.edit', $designation) }}" class="action-btn" title="Edit Designation" aria-label="Edit Designation"><i class="ti ti-edit" aria-hidden="true"></i></a>
                                     <form action="{{ route('designations.destroy', $designation) }}"
                                           method="POST"
                                           class="d-inline"
                                           onsubmit="return confirm('Delete this designation?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        <button type="submit" class="action-btn action-danger" title="Delete Designation" aria-label="Delete Designation"><i class="ti ti-trash" aria-hidden="true"></i></button>
                                     </form>
+                                    @endif</div>
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">
-                                    No designations found.
-                                </td>
-                            </tr>
+                            <x-directory-empty columns="6" title="No Designations Found" icon="ti-list-search">Adjust the filters to broaden your search.</x-directory-empty>
                         @endforelse
                         </tbody>
-                    </table>
-                </div>
-            </div>
-
-            @if ($designations->hasPages())
-                <div class="card-footer bg-white">
-                    {{ $designations->withQueryString()->links() }}
-                </div>
-            @endif
-        </div>
+        </x-directory-table>
     </div>
 @endsection

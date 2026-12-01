@@ -21,6 +21,7 @@ class FeePaymentController extends Controller
             'enrollment.sessionProgram.program',
             'receiver',
         ]);
+        if ($request->boolean('show_deleted')) $query->withTrashed();
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -31,12 +32,12 @@ class FeePaymentController extends Controller
                     ->orWhereHas('enrollment', function ($eq) use ($search) {
                         $eq->where('registration_no', 'like', "%{$search}%")
                             ->orWhere('roll_no', 'like', "%{$search}%")
-                            ->orWhereHas('student', fn ($sq) => $sq->where('name', 'like', "%{$search}%"));
+                            ->orWhereHas('student', fn ($sq) => $sq->whereNameMatches($search));
                     });
             });
         }
 
-        $payments = $query->latest()->paginate(15);
+        $payments = $query->latest()->paginate(15)->withQueryString();
 
         return view('financeaccounting::payments.index', compact('payments'));
     }

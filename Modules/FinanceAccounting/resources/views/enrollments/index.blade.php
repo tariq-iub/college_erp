@@ -4,19 +4,15 @@
 
 @section('content')
     <div class="container-fluid py-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h4 class="mb-0">Student Program Enrollments</h4>
-                <small class="text-muted">Manage student registrations, roll numbers, and assigned fee packages</small>
-            </div>
-            <div class="d-flex gap-2">
+        <x-page-header title="Student Program Enrollments" subtitle="Manage student registrations, roll numbers, and assigned fee packages." :show-deleted="true">
+            <x-slot:actions><div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('challans.index') }}" class="btn btn-outline-secondary">Fee Challans</a>
                 <a href="{{ route('payments.index') }}" class="btn btn-outline-secondary">Payments</a>
                 <a href="{{ route('enrollments.create') }}" class="btn btn-primary">
                     <i class="fas fa-plus me-1"></i> Register Student
                 </a>
-            </div>
-        </div>
+            </div></x-slot:actions>
+        </x-page-header>
 
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
@@ -25,9 +21,10 @@
             <div class="alert alert-danger alert-dismissible fade show">{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
         @endif
 
-        <div class="card shadow-sm">
-            <div class="card-header bg-white py-3">
+        <x-directory-table title="Enrollment Directory" :records="$enrollments" record-label="enrollment">
+            <x-slot:tools>
                 <form method="GET" action="{{ route('enrollments.index') }}" class="row g-2 align-items-center">
+                    @if(request()->boolean('show_deleted'))<input type="hidden" name="show_deleted" value="1">@endif
                     <div class="col-md-4">
                         <input type="text" name="search" value="{{ request('search') }}" class="form-control form-control-sm" placeholder="Search by Reg No, Roll No, or Student Name...">
                     </div>
@@ -51,39 +48,29 @@
                         </select>
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="ti ti-search me-1" aria-hidden="true"></i>Search</button>
                         @if(request()->hasAny(['search', 'session_program_id', 'status']))
-                            <a href="{{ route('enrollments.index') }}" class="btn btn-sm btn-link text-decoration-none">Reset</a>
+                            <a href="{{ route('enrollments.index', request()->boolean('show_deleted') ? ['show_deleted' => 1] : []) }}" class="btn btn-sm btn-link text-decoration-none">Reset</a>
                         @endif
                     </div>
                 </form>
-            </div>
-
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+            </x-slot:tools>
                         <thead class="table-light">
                         <tr>
-                            <th>Reg. No / Roll No</th>
-                            <th>Student</th>
-                            <th>Session & Program</th>
-                            <th>Net Fee</th>
-                            <th>Paid / Balance</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
+                            <th scope="col">Reg. No / Roll No</th><th scope="col">Student</th><th scope="col">Session & Program</th><th scope="col">Net Fee</th><th scope="col">Paid / Balance</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th>
                         </tr>
                         </thead>
                         <tbody>
                         @forelse ($enrollments as $enrollment)
-                            <tr>
+                            <tr @class(['table-light' => $enrollment->trashed()])>
                                 <td>
                                     <div class="fw-semibold">{{ $enrollment->registration_no }}</div>
                                     <small class="text-muted">Roll: {{ $enrollment->roll_no }}</small>
                                 </td>
                                 <td>
-                                    <a href="{{ route('enrollments.show', $enrollment) }}" class="fw-semibold text-decoration-none text-dark">
-                                        {{ $enrollment->student?->name }}
-                                    </a>
+                                    @if($enrollment->trashed())<span class="fw-semibold">{{ trim(($enrollment->student?->first_name ?? '') . ' ' . ($enrollment->student?->last_name ?? '')) ?: '—' }}</span>@else<a href="{{ route('enrollments.show', $enrollment) }}" class="fw-semibold text-decoration-none text-dark">
+                                        {{ trim(($enrollment->student?->first_name ?? '') . ' ' . ($enrollment->student?->last_name ?? '')) ?: '—' }}
+                                    </a>@endif
                                     <div class="small text-muted">{{ $enrollment->enrollment_date->format('d M, Y') }}</div>
                                 </td>
                                 <td>
@@ -96,28 +83,17 @@
                                     <div class="text-danger small">Due: {{ number_format($enrollment->feePackage?->balance ?? 0, 2) }}</div>
                                 </td>
                                 <td>
-                                    <span class="badge bg-{{ $enrollment->status === 'active' ? 'success' : 'secondary' }}">
-                                        {{ ucfirst($enrollment->status) }}
-                                    </span>
+                                    @if($enrollment->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$enrollment->status === 'active' ? true : null" :label="ucfirst($enrollment->status)" /> @endif
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('enrollments.show', $enrollment) }}" class="btn btn-sm btn-outline-info">Ledger</a>
-                                    <a href="{{ route('enrollments.edit', $enrollment) }}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                    @unless($enrollment->trashed())<div class="action-group"><a href="{{ route('enrollments.show', $enrollment) }}" class="action-btn" title="View Ledger" aria-label="View Ledger"><i class="ti ti-eye" aria-hidden="true"></i></a>
+                                    <a href="{{ route('enrollments.edit', $enrollment) }}" class="action-btn" title="Edit Enrollment" aria-label="Edit Enrollment"><i class="ti ti-edit" aria-hidden="true"></i></a></div>@endunless
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="7" class="text-center py-4 text-muted">No student enrollments found.</td>
-                            </tr>
+                            <x-directory-empty columns="7" title="No Enrollments Found" icon="ti-users-off">Adjust the filters to broaden your search.</x-directory-empty>
                         @endforelse
                         </tbody>
-                    </table>
-                </div>
-            </div>
-
-            @if ($enrollments->hasPages())
-                <div class="card-footer bg-white">{{ $enrollments->withQueryString()->links() }}</div>
-            @endif
-        </div>
+        </x-directory-table>
     </div>
 @endsection

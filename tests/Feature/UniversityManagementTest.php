@@ -33,7 +33,10 @@ class UniversityManagementTest extends TestCase
         $this->get(route('universities.edit', $university))->assertOk();
         $this->put(route('universities.update', $university), array_merge($data, ['name' => 'Updated']))->assertRedirect();
         $this->delete(route('universities.destroy', $university))->assertRedirect();
-        $this->assertDatabaseMissing('universities', ['id' => $university->id]);
+        $this->assertSoftDeleted('universities', ['id' => $university->id]);
+        $this->get(route('universities.index', ['show_deleted' => 1]))->assertOk()->assertSee('Restore University');
+        $this->post(route('universities.restore', $university->id))->assertRedirect();
+        $this->assertNotSoftDeleted('universities', ['id' => $university->id]);
     }
 
     public function test_program_levels_seed_idempotently(): void

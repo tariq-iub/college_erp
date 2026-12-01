@@ -36,7 +36,7 @@ class StudentFeePackage extends Model
 
     public function feeTemplate()
     {
-        return $this->belongsTo(FeeTemplate::class);
+        return $this->belongsTo(FeeTemplate::class)->withTrashed();
     }
 
     public function items()
