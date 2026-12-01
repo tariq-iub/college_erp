@@ -60,25 +60,25 @@
                                 @if ($student->trashed())
                                     <form method="POST" action="{{ route('students.restore', $student->id) }}" onsubmit="return confirm('Restore this student?');">@csrf<button type="submit" class="action-btn action-success" title="Restore Student" aria-label="Restore Student"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
                                 @else
-                                <a href="{{ route('students.test-marks', $student->id) }}" class="btn btn-sm btn-outline-success"
-                                    title="Add / Edit Admission Test Marks">
-                                   <i class="ti ti-file-text"></i>
+                                <a href="{{ route('students.test-marks', $student->id) }}" class="action-btn"
+                                    title="Add / Edit Admission Test Marks" aria-label="Add or Edit Admission Test Marks for {{ trim($student->first_name . ' ' . $student->last_name) }}">
+                                   <i class="ti ti-file-text" aria-hidden="true"></i>
                                 </a>
-                                <a href="{{ route('students.show', $student->id) }}" class="btn btn-sm btn-outline-info"
-                                    title="View Details">
-                                    <i class="ti ti-eye"></i>
+                                <a href="{{ route('students.show', $student->id) }}" class="action-btn"
+                                    title="View Student" aria-label="View {{ trim($student->first_name . ' ' . $student->last_name) }}">
+                                    <i class="ti ti-eye" aria-hidden="true"></i>
                                 </a>
-                                <a href="{{ route('students.edit', $student->id) }}" class="btn btn-sm btn-outline-primary"
-                                    title="Edit Student">
-                                    <i class="ti ti-edit"></i>
+                                <a href="{{ route('students.edit', $student->id) }}" class="action-btn"
+                                    title="Edit Student" aria-label="Edit {{ trim($student->first_name . ' ' . $student->last_name) }}">
+                                    <i class="ti ti-edit" aria-hidden="true"></i>
                                 </a>
                                 <form action="{{ route('students.destroy', $student->id) }}" method="POST"
                                     onsubmit="return confirm('Are you sure you want to delete this student?');"
                                     class="d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Student">
-                                        <i class="ti ti-trash"></i>
+                                    <button type="submit" class="action-btn action-danger" title="Delete Student" aria-label="Delete {{ trim($student->first_name . ' ' . $student->last_name) }}">
+                                        <i class="ti ti-trash" aria-hidden="true"></i>
                                     </button>
                                 </form>
                                 @endif
