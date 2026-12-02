@@ -20,5 +20,6 @@
     @yield('content')
 
     <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
+    @include('partials.success-alert', ['message' => session('success') ?? session('status')])
 </body>
 </html>

@@ -15,13 +15,6 @@
             </div></x-slot:actions>
         </x-page-header>
 
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
         <x-directory-table title="Employee Directory" :records="$employees" record-label="employee">
             <x-slot:tools>
                 <form method="GET" action="{{ route('facultyhr.index') }}" class="row g-2 align-items-center">

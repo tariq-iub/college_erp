@@ -11,9 +11,6 @@
             </div></x-slot:actions>
         </x-page-header>
 
-        @if (session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
 
         <x-directory-table title="Payment Directory" :records="$payments" record-label="payment">
             <x-slot:tools>

@@ -15,9 +15,6 @@
         <h1 id="reset-title" class="fs-26 mb-2 text-center">Reset Your Password</h1>
         <p class="text-secondary text-center mb-4">Enter your account email and we will send a secure reset link.</p>
 
-        @if (session('status'))
-            <div class="alert alert-success" role="status">{{ session('status') }}</div>
-        @endif
         @if ($errors->any())
             <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
         @endif

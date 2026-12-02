@@ -41,6 +41,7 @@
 <script src="{{ asset('assets/js/feather.min.js') }}"></script>
 <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('assets/js/script.js') }}"></script>
+@include('partials.success-alert', ['message' => session('success')])
 
 @stack('js')
 @stack('scripts')

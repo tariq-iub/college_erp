@@ -1,12 +1,4 @@
 <div class="feedback-messages" aria-live="polite">
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show d-flex align-items-start" role="status">
-            <i class="ti ti-circle-check fs-20 me-2 mt-1" aria-hidden="true"></i>
-            <div class="flex-grow-1">{{ session('success') }}</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss Success Message"></button>
-        </div>
-    @endif
-
     @if (session('error'))
         <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start" role="alert">
             <i class="ti ti-alert-circle fs-20 me-2 mt-1" aria-hidden="true"></i>
