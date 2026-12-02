@@ -59,6 +59,7 @@ class MenuSeeder extends Seeder
 
             $this->menu('employees', 'Employees', 'facultyhr.index', 'facultyhr.*', 'bi-people', 10, $hr);
             $this->menu('designations', 'Designations', 'designations.index', 'designations.*', 'bi-person-badge', 20, $hr);
+            $this->menu('employee-attendance', 'Employee Attendance', 'attendance.index', 'attendance.*', 'bi-calendar-check', 30, $hr);
 
             foreach ([
                 ['users', 'Users', 'admin.users.index', 'admin.users.*', 'bi-people', 10],

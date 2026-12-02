@@ -3,6 +3,9 @@
     $canViewProfile = $currentUser
         && Route::has('admin.users.show')
         && $currentUser->canAccessRoute('admin.users.show');
+    $canMarkAttendance = $currentUser && Route::has('attendance.self')
+        && \Illuminate\Support\Facades\Schema::hasColumn('employees', 'user_id')
+        && \Modules\FacultyHR\Models\Employee::where('user_id', $currentUser->id)->where('status', 'active')->exists();
 @endphp
 
 <header class="header" aria-label="Application Header">
@@ -37,6 +40,9 @@
         </button>
 
         <ul class="nav user-menu">
+            @if ($canMarkAttendance)
+                <li class="nav-item dropdown"><a href="#" class="nav-link" data-bs-toggle="dropdown" aria-expanded="false">Attendance</a><div class="dropdown-menu dropdown-menu-end"><form method="POST" action="{{ route('attendance.self') }}">@csrf<button class="dropdown-item" name="action" value="in">Check In</button><button class="dropdown-item" name="action" value="out">Check Out</button></form></div></li>
+            @endif
             <li class="nav-item nav-item-box">
                 <a href="javascript:void(0);" id="btnFullscreen" class="win-maximize" title="Toggle Full Screen" aria-label="Toggle Full Screen">
                     <i class="ti ti-maximize" aria-hidden="true"></i>
@@ -85,6 +91,9 @@
                 <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
             </a>
             <div class="dropdown-menu dropdown-menu-end">
+                @if ($canMarkAttendance)
+                    <form method="POST" action="{{ route('attendance.self') }}">@csrf<button class="dropdown-item" name="action" value="in">Check In</button><button class="dropdown-item" name="action" value="out">Check Out</button></form>
+                @endif
                 @if ($canViewProfile)
                     <a class="dropdown-item" href="{{ route('admin.users.show', $currentUser) }}">My Account</a>
                 @endif

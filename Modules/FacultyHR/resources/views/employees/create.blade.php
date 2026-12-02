@@ -51,6 +51,8 @@
                         <div class="card-header bg-white fw-semibold">Personal & Contact Information</div>
                         <div class="card-body">
                             <div class="row g-3">
+                                <div class="col-md-4"><label for="biometric_id" class="form-label">Biometric ID</label><input id="biometric_id" name="biometric_id" class="form-control" value="{{ old('biometric_id') }}"></div>
+                                <div class="col-md-4"><label for="user_id" class="form-label">Login Account</label><select id="user_id" name="user_id" class="form-select erp-select2"><option value="">No Linked Account</option>@foreach($users as $account)<option value="{{ $account->id }}" @selected(old('user_id') == $account->id)>{{ $account->name }} — {{ $account->email }}</option>@endforeach</select><div class="form-text">Optional account for self-service attendance.</div></div>
                                 <div class="col-md-4">
                                     <label for="employee_code" class="form-label">Employee ID <span class="text-danger">*</span></label>
                                     <input type="text"
@@ -289,3 +291,5 @@
         }
     </script>
 @endsection
+@push('css')<link rel="stylesheet" href="{{ asset('assets/plugins/select2/css/select2.min.css') }}">@endpush
+@push('scripts')<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script><script>$(function() {$('#user_id').select2({width:'100%',selectionCssClass:'form-select erp-select2-selection',dropdownCssClass:'erp-select2-dropdown'});});</script>@endpush

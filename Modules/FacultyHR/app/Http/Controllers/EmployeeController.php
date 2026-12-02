@@ -3,6 +3,7 @@
 namespace Modules\FacultyHR\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -54,13 +55,16 @@ class EmployeeController extends Controller
     {
         $designations = Designation::where('is_active', true)->orderBy('title')->get();
 
-        return view('facultyhr::employees.create', compact('designations'));
+        $users = User::where('is_active', true)->orderBy('name')->get(['id', 'name', 'email']);
+        return view('facultyhr::employees.create', compact('designations', 'users'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'employee_code'   => ['required', 'string', 'max:50', 'unique:employees,employee_code'],
+            'biometric_id'    => ['nullable', 'string', 'max:50', 'unique:employees,biometric_id'],
+            'user_id'         => ['nullable', 'integer', 'exists:users,id', 'unique:employees,user_id'],
             'name'            => ['required', 'string', 'max:255'],
             'father_name'     => ['nullable', 'string', 'max:255'],
             'photo'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -112,13 +116,16 @@ class EmployeeController extends Controller
     {
         $designations = Designation::where('is_active', true)->orderBy('title')->get();
 
-        return view('facultyhr::employees.edit', compact('employee', 'designations'));
+        $users = User::where('is_active', true)->orWhere('id', $employee->user_id)->orderBy('name')->get(['id', 'name', 'email']);
+        return view('facultyhr::employees.edit', compact('employee', 'designations', 'users'));
     }
 
     public function update(Request $request, Employee $employee): RedirectResponse
     {
         $validated = $request->validate([
             'employee_code'   => ['required', 'string', 'max:50', Rule::unique('employees', 'employee_code')->ignore($employee->id)],
+            'biometric_id'    => ['nullable', 'string', 'max:50', Rule::unique('employees', 'biometric_id')->ignore($employee->id)],
+            'user_id'         => ['nullable', 'integer', 'exists:users,id', Rule::unique('employees', 'user_id')->ignore($employee->id)],
             'name'            => ['required', 'string', 'max:255'],
             'father_name'     => ['nullable', 'string', 'max:255'],
             'photo'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
