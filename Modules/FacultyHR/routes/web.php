@@ -16,7 +16,8 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
         Route::post('attendance/devices', [BiometricDeviceController::class, 'store'])->name('attendance.devices.store');
         Route::get('attendance/devices/{device}/edit', [BiometricDeviceController::class, 'edit'])->name('attendance.devices.edit');
         Route::put('attendance/devices/{device}', [BiometricDeviceController::class, 'update'])->name('attendance.devices.update');
-        Route::post('facultyhr/{id}/restore', [EmployeeController::class, 'restore'])->name('facultyhr.restore');
-        Route::resource('facultyhr', EmployeeController::class)
-            ->parameters(['facultyhr' => 'employee']);
+        Route::post('hr/{id}/restore', [EmployeeController::class, 'restore'])->name('facultyhr.restore');
+        Route::resource('hr', EmployeeController::class)
+            ->names(['index' => 'facultyhr.index', 'create' => 'facultyhr.create', 'store' => 'facultyhr.store', 'show' => 'facultyhr.show', 'edit' => 'facultyhr.edit', 'update' => 'facultyhr.update', 'destroy' => 'facultyhr.destroy'])
+            ->parameters(['hr' => 'employee']);
     });

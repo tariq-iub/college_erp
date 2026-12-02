@@ -1,33 +1,26 @@
 @extends('layouts.app')
 
 @section('title', 'Employees')
+@section('page-title', 'Employees')
 
 @section('content')
-    <div class="container-fluid py-4">
+    <div class="content">
         <x-page-header title="Employees" subtitle="Manage faculty and staff records, pictures, designations, and statuses." :show-deleted="true">
             <x-slot:actions><div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('designations.index') }}" class="btn btn-outline-secondary">
                     <i class="fas fa-id-badge me-1"></i> Designations
                 </a>
                 <a href="{{ route('facultyhr.create') }}" class="btn btn-primary">
-                    <i class="fas fa-plus me-1"></i> Add Employee
+                    <i class="ti ti-plus me-2" aria-hidden="true"></i>Add Employee
                 </a>
             </div></x-slot:actions>
         </x-page-header>
 
+        @include('partials.alerts')
         <x-directory-table title="Employee Directory" :records="$employees" record-label="employee">
             <x-slot:tools>
-                <form method="GET" action="{{ route('facultyhr.index') }}" class="row g-2 align-items-center">
-                    @if(request()->boolean('show_deleted'))<input type="hidden" name="show_deleted" value="1">@endif
-                    <div class="col-md-4">
-                        <input type="text"
-                               name="search"
-                               value="{{ request('search') }}"
-                               class="form-control form-control-sm"
-                               placeholder="Search by ID, name, CNIC, email, or department...">
-                    </div>
-                    <div class="col-md-3">
-                        <select name="designation_id" class="form-select form-select-sm">
+                <x-directory-search :action="route('facultyhr.index')" placeholder="Search employees" :show-clear="false">
+                        <select name="designation_id" class="form-select w-auto" aria-label="Filter by Designation">
                             <option value="">All Designations</option>
                             @foreach ($designations as $designation)
                                 <option value="{{ $designation->id }}" @selected(request('designation_id') == $designation->id)>
@@ -35,26 +28,20 @@
                                 </option>
                             @endforeach
                         </select>
-                    </div>
-                    <div class="col-md-2">
-                        <select name="status" class="form-select form-select-sm">
+                        <select name="status" class="form-select w-auto" aria-label="Filter by Status">
                             <option value="">All Statuses</option>
                             <option value="active" @selected(request('status') === 'active')>Active</option>
                             <option value="on_leave" @selected(request('status') === 'on_leave')>On Leave</option>
                             <option value="inactive" @selected(request('status') === 'inactive')>Inactive</option>
                         </select>
-                    </div>
-                    <div class="col-auto">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="ti ti-search me-1" aria-hidden="true"></i>Search</button>
                         @if(request()->hasAny(['search', 'designation_id', 'status']))
-                            <a href="{{ route('facultyhr.index', request()->boolean('show_deleted') ? ['show_deleted' => 1] : []) }}" class="btn btn-sm btn-link text-decoration-none">Reset</a>
+                            <a href="{{ route('facultyhr.index', request()->boolean('show_deleted') ? ['show_deleted' => 1] : []) }}" class="btn btn-outline-secondary">Clear</a>
                         @endif
-                    </div>
-                </form>
+                </x-directory-search>
             </x-slot:tools>
-                        <thead class="table-light">
+                        <thead>
                         <tr>
-                            <th scope="col">Employee</th><th scope="col">Employee ID</th><th scope="col">Department</th><th scope="col">Designation</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th>
+                            <th scope="col">Employee</th><th scope="col">Employee ID</th><th scope="col">Department</th><th scope="col">Designation</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col" class="text-end">Created</th><th scope="col" class="text-end">Actions</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -96,6 +83,7 @@
                                 <td>
                                     @if($employee->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$employee->status === 'active' ? true : ($employee->status === 'inactive' ? false : null)" :label="\Illuminate\Support\Str::headline($employee->status)" /> @endif
                                 </td>
+                                <td class="text-end text-nowrap">@if($employee->created_at)<span class="d-block">{{ $employee->created_at->format('d M Y') }}</span><span class="text-secondary small"><i class="ti ti-clock me-1" aria-hidden="true"></i>{{ $employee->created_at->format('h:i A') }}</span>@else<span class="text-secondary">—</span>@endif</td>
                                 <td class="text-end">
                                     <div class="action-group">@if($employee->trashed())<form method="POST" action="{{ route('facultyhr.restore', $employee->id) }}" data-confirm-restore="Restore this employee?">@csrf<button type="submit" class="action-btn action-success" title="Restore Employee" aria-label="Restore Employee"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else<a href="{{ route('facultyhr.show', $employee) }}" class="action-btn" title="View Employee" aria-label="View Employee"><i class="ti ti-eye" aria-hidden="true"></i></a>
                                     <a href="{{ route('facultyhr.edit', $employee) }}" class="action-btn" title="Edit Employee" aria-label="Edit Employee"><i class="ti ti-edit" aria-hidden="true"></i></a>
@@ -111,7 +99,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <x-directory-empty columns="7" title="No Employees Found" icon="ti-users-off">Adjust the filters to broaden your search.</x-directory-empty>
+                            <x-directory-empty columns="8" title="No Employees Found" icon="ti-users-off">Adjust the filters to broaden your search.</x-directory-empty>
                         @endforelse
                         </tbody>
         </x-directory-table>

@@ -1,6 +1,6 @@
 # FacultyHR
 
-FacultyHR is enabled. The module provides employee resource routes at /facultyhr. Designation management at /designations belongs to Data Library. Both route groups use web, auth, active-user, and menu-access middleware.
+FacultyHR is enabled. The module provides employee resource routes at /hr; existing `facultyhr.*` route names and menu permissions are retained. Designation management at /designations belongs to Data Library. Both route groups use web, auth, active-user, and menu-access middleware.
 
 The FacultyHR service provider loads module views and migrations. Data Library designations store title, optional code, scale and description, active status, and soft-delete state. Employees store identity, contact, designation, employment details, salary, status, and soft-delete state. `MenuSeeder` places Employees under Faculty and HR and Designations under Data Library. Assign entries to appropriate roles in Administration; role access depends on configured menu grants.
 

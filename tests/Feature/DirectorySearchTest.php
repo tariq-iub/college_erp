@@ -79,6 +79,23 @@ class DirectorySearchTest extends TestCase
         }
     }
 
+    public function test_hr_directory_uses_existing_employee_grants_and_filters(): void
+    {
+        $this->seed(MenuSeeder::class);
+        $role = Role::create(['name' => 'HR Officer', 'slug' => 'hr-officer', 'is_active' => true]);
+        $role->menus()->attach(Menu::where('slug', 'employees')->firstOrFail());
+        $user = User::factory()->create();
+        $user->roles()->attach($role);
+        $employee = \Modules\FacultyHR\Models\Employee::create(['name' => 'Example Employee', 'employee_code' => 'EMP-1', 'email' => 'employee@example.test', 'status' => 'active']);
+
+        $this->assertSame(url('/hr'), route('facultyhr.index'));
+        $this->actingAs($user)->get('/hr?search=Example&status=active')->assertOk()->assertSee('Example Employee')->assertSee('Created')->assertSee(route('facultyhr.edit', $employee));
+        $employee->delete();
+        $this->get('/hr?search=Example&status=active&show_deleted=1')->assertOk()->assertSee('Restore Employee')->assertSee('name="show_deleted" value="1"', false);
+        $this->post(route('facultyhr.restore', $employee->id))->assertRedirect();
+        $this->assertNotSoftDeleted($employee);
+    }
+
     public function test_finance_directories_search_a_students_full_name(): void
     {
         $this->seed(DemoSeeder::class);
