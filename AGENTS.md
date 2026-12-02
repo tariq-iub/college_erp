@@ -4,7 +4,11 @@ Use Title Case for UI titles, headings, button labels, and navigation labels. Wr
 
 Use the Roles directory as the standard for data tables. Render directory and list tables with `<x-directory-table>`, place any search or header actions in its `tools` slot, and pass a paginator as `records` for record totals and pagination. Use Title Case column headings with `scope="col"`, right-aligned Actions with the existing `action-group` and `action-btn` classes, `<x-status-badge>` for record status, and `<x-directory-empty>` with the correct column count for empty results.
 
+Render directory table headings in uppercase using the shared directory-table styling, while retaining Title Case in the underlying labels.
+
 For directory pages, put a plus icon on the create/add action. Place the record-count pill beside the directory card title and align search and filter controls to the right. Include a search icon on search buttons. When a directory supports viewing deleted records, use the `show-deleted` option of `<x-page-header>` to place a highlighted/dimmed Show Deleted toggle immediately after Collapse Header. Preserve existing filters when toggling and preserve the toggle state when searching or paginating. Implement the filter and deleted-record handling on the server; never present a toggle that does not work.
+
+Do not place search icons inside listing search inputs. Keep search icons on search buttons.
 
 Follow the Fee Template detail view for card layout. Use `card-header` for section headings, `card-body` for content, and `card-footer` for card-wide actions or pagination. Use the shared theme for typography, padding, borders, and backgrounds. Keep submit buttons associated with their original form when placing them in a footer.
 
@@ -12,4 +16,12 @@ When adding a single-select Select2 field, match the standard Bootstrap form-sel
 
 For file uploads, use a native `<input type="file">` with the shared styling in `college-erp.css` so new and dynamically added fields inherit the same appearance automatically. Provide an associated label, describe accepted formats and size limits where applicable, and preserve native keyboard access, selected filenames, validation feedback, and existing previews. Do not replace the input with an inaccessible custom control.
 
+Use `type="tel"` for phone and mobile inputs and the shared phone-field styling in `college-erp.css`. Keep ordinary input padding when no phone icon or country selector is present; do not reserve empty icon space. In listing tables, place the Created column immediately before Actions and align its heading and values to the right.
+
+When a listing includes a Created column, show the creation date with the time beneath it, using the existing Program Levels directory presentation and a dash when the timestamp is unavailable.
+
 All success notifications must use SweetAlert2. For redirect-based successes, flash the message as `success` and rely on the shared layout's `partials.success-alert` implementation; do not add inline Bootstrap success alerts or duplicate SweetAlert calls. Authentication status messages use the same shared notification through the authentication layout. For asynchronous success notifications, use SweetAlert2 and pass user-controlled content as text, never HTML. Preserve existing error and validation feedback unless the task explicitly changes it.
+
+Use the shared SweetAlert2 confirmation for delete forms: add `data-confirm-delete` with a clear message, retaining CSRF and method spoofing. For permanent deletion, also use `data-confirm-title` and `data-confirm-button` to distinguish the irreversible action. Do not use inline native `confirm()` for deletion.
+
+Use the shared SweetAlert2 confirmation for restore forms: add `data-confirm-restore` with a clear message and retain the existing CSRF protection. Do not use inline native `confirm()` for restoration.

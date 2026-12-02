@@ -61,6 +61,7 @@
 
 .table { --bs-table-color: var(--erp-text); --bs-table-bg: transparent; --bs-table-hover-bg: #f2f4ff; font-variant-numeric: tabular-nums; }
 .content .table > thead > tr > th, .table .thead-light th { color: #435276; background: #eef1fa; font-size: .76rem; letter-spacing: .035em; text-transform: none; }
+.table.erp-directory-table > thead > tr > th { text-transform: uppercase; }
 .table > :not(caption) > * > * { padding: .82rem 1rem; border-color: var(--erp-border); }
 .table-hover > tbody > tr:hover > * { background: #f4f5fe; }
 .table-responsive { scrollbar-color: #a7b1ce transparent; }

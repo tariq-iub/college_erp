@@ -19,7 +19,7 @@
 
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0 align-middle" aria-label="{{ $title }}">
+            <table class="table erp-directory-table table-hover mb-0 align-middle" aria-label="{{ $title }}">
                 {{ $slot }}
             </table>
         </div>

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Modules\DataLibrary\Models\Faculty;
 use Modules\DataLibrary\Models\FeeHead;
 use Modules\DataLibrary\Models\FeeTemplate;
@@ -13,13 +14,18 @@ class DemoDataLibrarySeeder extends Seeder
 {
     public function run(): void
     {
-        foreach ([
-            ['DEMO-CITY', 'City College of Science', 'Lahore'],
-            ['DEMO-TECH', 'College of Technology', 'Islamabad'],
-            ['DEMO-COMM', 'College of Commerce', 'Karachi'],
-        ] as [$code, $name, $city]) {
-            Institution::withTrashed()->firstOrCreate(['code' => $code], ['name' => $name, 'address' => $city, 'is_active' => true]);
-        }
+        DB::transaction(function () {
+            DB::table('institution_creation_lock')->where('id', 1)->lockForUpdate()->first();
+            foreach ([
+                ['DEMO-CITY', 'City College of Science', 'Lahore'],
+                ['DEMO-TECH', 'College of Technology', 'Islamabad'],
+                ['DEMO-COMM', 'College of Commerce', 'Karachi'],
+            ] as [$code, $name, $city]) {
+                if (Institution::withTrashed()->where('code', $code)->exists()) continue;
+                if (Institution::withTrashed()->count() >= max(1, (int) config('institution.max_count', 1))) break;
+                Institution::create(['code' => $code, 'name' => $name, 'address' => $city, 'is_active' => true]);
+            }
+        });
 
         foreach ([
             ['DEMO-PU', 'University of the Punjab', 'Lahore', 'https://pu.edu.pk'],

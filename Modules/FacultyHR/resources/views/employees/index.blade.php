@@ -97,12 +97,12 @@
                                     @if($employee->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$employee->status === 'active' ? true : ($employee->status === 'inactive' ? false : null)" :label="\Illuminate\Support\Str::headline($employee->status)" /> @endif
                                 </td>
                                 <td class="text-end">
-                                    <div class="action-group">@if($employee->trashed())<form method="POST" action="{{ route('facultyhr.restore', $employee->id) }}" onsubmit="return confirm('Restore this employee?')">@csrf<button type="submit" class="action-btn action-success" title="Restore Employee" aria-label="Restore Employee"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else<a href="{{ route('facultyhr.show', $employee) }}" class="action-btn" title="View Employee" aria-label="View Employee"><i class="ti ti-eye" aria-hidden="true"></i></a>
+                                    <div class="action-group">@if($employee->trashed())<form method="POST" action="{{ route('facultyhr.restore', $employee->id) }}" data-confirm-restore="Restore this employee?">@csrf<button type="submit" class="action-btn action-success" title="Restore Employee" aria-label="Restore Employee"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else<a href="{{ route('facultyhr.show', $employee) }}" class="action-btn" title="View Employee" aria-label="View Employee"><i class="ti ti-eye" aria-hidden="true"></i></a>
                                     <a href="{{ route('facultyhr.edit', $employee) }}" class="action-btn" title="Edit Employee" aria-label="Edit Employee"><i class="ti ti-edit" aria-hidden="true"></i></a>
                                     <form action="{{ route('facultyhr.destroy', $employee) }}"
                                           method="POST"
                                           class="d-inline"
-                                          onsubmit="return confirm('Delete this employee record?');">
+                                          data-confirm-delete="Delete this employee record?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="action-btn action-danger" title="Delete Employee" aria-label="Delete Employee"><i class="ti ti-trash" aria-hidden="true"></i></button>

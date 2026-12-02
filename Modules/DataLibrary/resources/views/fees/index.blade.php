@@ -28,7 +28,7 @@
                 <td>
                     <div class="action-group">
                         @if($template->trashed())
-                        <form method="POST" action="{{ route('academics.fee-templates.restore', $template->id) }}" onsubmit="return confirm('Restore this fee template?')">@csrf<button type="submit" class="action-btn action-success" title="Restore Fee Template" aria-label="Restore {{ $template->title }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
+                        <form method="POST" action="{{ route('academics.fee-templates.restore', $template->id) }}" data-confirm-restore="Restore this fee template?">@csrf<button type="submit" class="action-btn action-success" title="Restore Fee Template" aria-label="Restore {{ $template->title }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
                         @else
                         <a href="{{ route('academics.fee-templates.show', $template) }}" class="action-btn"
                             title="View Fee Template" aria-label="View {{ $template->title }}"><i class="ti ti-eye"
@@ -37,7 +37,7 @@
                             title="Edit Fee Template" aria-label="Edit {{ $template->title }}"><i class="ti ti-edit"
                                 aria-hidden="true"></i></a>
                         <form method="POST" action="{{ route('academics.fee-templates.destroy', $template) }}"
-                            onsubmit="return confirm('Delete this template?')">
+                            data-confirm-delete="Delete this template?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="action-btn action-danger" title="Delete Fee Template"

@@ -1,9 +1,9 @@
 {
     "name": "Admissions",
     "alias": "admissions",
-    "description": "Planned module \u2014 not implemented",
+    "description": "Student registration and admissions management",
     "keywords": [],
     "priority": 4,
-    "providers": [],
+    "providers": ["Modules\\Admissions\\Providers\\StudentServiceProvider"],
     "files": []
 }

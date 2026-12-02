@@ -40,9 +40,9 @@ php artisan db:seed --class=StudentSeeder
 php artisan db:seed --class=MisCitiesSeeder
 ~~~
 
-Grant newly added menus to the appropriate roles through Administration. On a fresh installation, use the standard migration and seed command. The default seeder installs the Academics and Students menus, city choices, and baseline role grants.
+Grant newly added menus to the appropriate roles through Administration. On a fresh installation, use the standard migration and seed command. The default seeder installs the Academics and Admissions → Students menus, city choices, and baseline role grants.
 
-To correct an existing sidebar hierarchy, run `php artisan db:seed --class=AcademicsMenuSeeder`. The seeder moves **Academic Sessions** directly under **Academics**, retaining its existing menu ID and role grants.
+The Academics sidebar lists **Sessions**, **Programs**, and **Affiliated Programs** in that order. The menu migration and `MenuSeeder` update existing entries while retaining their IDs and role grants.
 
 The automated tests use SQLite. Confirm the target database before deployment. The configured database reported that its migration history table was missing, and no migrations or seeders were applied to it.
 
@@ -50,9 +50,9 @@ The automated tests use SQLite. Confirm the target database before deployment. T
 
 The module source and route declarations were inspected for this documentation update. Laravel route-list verification could not start because the generated Composer autoloader does not currently resolve FinanceAccountingServiceProvider. The namespace is declared in composer.json. Regenerate the autoloader after updating dependencies and verify module discovery before using the application.
 
-The Students admission-test migration is under the module migration directory, which the Students provider does not currently load. FinanceAccounting's provider does load its migration directory. Review migration status before applying changes to an existing database.
+Admissions loads the student admission-test migration from its module migration directory. FinanceAccounting also loads its migration directory. Review migration status before applying changes to an existing database.
 
-The session-program admission-test lookup returns program IDs where the stored field is named session_program_id. FinanceAccounting routes currently have no menu-access middleware. See the Students and FinanceAccounting READMEs for additional current behavior and limitations.
+The session-program admission-test lookup returns program IDs where the stored field is named session_program_id. FinanceAccounting routes currently have no menu-access middleware. See the Admissions and FinanceAccounting READMEs for additional current behavior and limitations.
 
 ## Consolidated Menu Seeding — 2026-12-01
 
@@ -71,3 +71,5 @@ Directory cards place the record count beside their heading and align search con
 Native file inputs use the shared `college-erp.css` styling across Students, Faculty and HR, and Session Programs, including dynamically added qualification rows. Native file selection, validation, and previews remain in place. Future upload controls inherit this styling; see `AGENTS.md` for labeling and accessibility requirements.
 
 Success flash notifications use the shared `partials.success-alert` component in the application and authentication layouts. SweetAlert2 11.26.26 is served locally from `public/assets/plugins/sweetalert2`; its MIT license is included there. Controllers should flash `success` and should not render a separate success banner. Authentication password-reset `status` messages use the same component. Error and validation messages continue to use their existing UI. See `AGENTS.md` for the mandatory convention for future notifications.
+
+Delete and restore forms use `data-confirm-delete` and `data-confirm-restore`, respectively, with the shared `public/assets/js/confirm-delete.js` handler, which shows SweetAlert2 before submitting the existing form. Permanent session deletion has a distinct warning. The student registration wizard uses the deletion confirmation helper when removing a qualification. If SweetAlert2 cannot load, the handler falls back to browser confirmation so the action still requires confirmation.

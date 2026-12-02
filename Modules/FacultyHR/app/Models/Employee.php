@@ -2,6 +2,8 @@
 
 namespace Modules\FacultyHR\Models;
 
+use Modules\DataLibrary\Models\Designation;
+
 use App\Traits\HasMedia; // Match the exact HasMedia trait namespace used in SessionProgram.php
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

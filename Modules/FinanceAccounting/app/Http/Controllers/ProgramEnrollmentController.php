@@ -12,7 +12,7 @@ use Modules\Academics\Models\SessionProgram;
 use Modules\DataLibrary\Models\FeeTemplate;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
 use Modules\FinanceAccounting\Models\StudentFeePackage;
-use Modules\Students\Models\Student;
+use Modules\Admissions\Models\Student;
 
 class ProgramEnrollmentController extends Controller
 {

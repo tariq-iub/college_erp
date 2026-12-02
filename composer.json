@@ -37,7 +37,7 @@
             "Modules\\IdentityAccess\\": "Modules/IdentityAccess/app/",
             "Modules\\DataLibrary\\": "Modules/DataLibrary/app/",
             "Modules\\Academics\\": "Modules/Academics/app/",
-            "Modules\\Students\\": "Modules/Students/app/",
+            "Modules\\Admissions\\": "Modules/Admissions/app/",
             "Modules\\FacultyHR\\": "Modules/FacultyHR/app/",
             "Modules\\FinanceAccounting\\": "Modules/FinanceAccounting/app/"
         }

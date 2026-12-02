@@ -5,6 +5,13 @@ use Modules\FinanceAccounting\Http\Controllers\ProgramEnrollmentController;
 use Modules\FinanceAccounting\Http\Controllers\FeeInstallmentController;
 use Modules\FinanceAccounting\Http\Controllers\FeeChallanController;
 use Modules\FinanceAccounting\Http\Controllers\FeePaymentController;
+use Modules\FinanceAccounting\Http\Controllers\BankController;
+
+Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('finance')->name('finance.')->group(function () {
+    Route::post('banks/{id}/restore', [BankController::class, 'restore'])->name('banks.restore');
+    Route::patch('banks/{bank}/status', [BankController::class, 'status'])->name('banks.status');
+    Route::resource('banks', BankController::class);
+});
 
 Route::middleware(['auth', 'active.user'])
     ->group(function () {

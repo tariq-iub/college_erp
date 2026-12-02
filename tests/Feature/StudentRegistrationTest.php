@@ -10,12 +10,30 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
-use Modules\Students\Models\Student;
+use Modules\Admissions\Models\Student;
 use Tests\TestCase;
 
 class StudentRegistrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admissions_move_preserves_menu_grants_and_student_media(): void
+    {
+        $this->seed(StudentSeeder::class);
+        $menu = Menu::where('slug', 'students')->firstOrFail();
+        $role = Role::create(['name' => 'Registrar', 'slug' => 'registrar', 'is_active' => true]);
+        $role->menus()->attach($menu);
+        $menu->update(['parent_id' => null]);
+        $student = Student::create(['first_name' => 'Existing', 'father_name' => 'Parent', 'cnic' => 'old-student', 'dob' => '2000-01-01', 'gender' => 'Other']);
+        DB::table('media')->insert(['model_type' => 'Modules\\Students\\Models\\Student', 'model_id' => $student->id, 'file_name' => 'existing.jpg', 'file_path' => '/media/existing.jpg', 'size' => 1, 'order_column' => 0]);
+
+        $migration = require database_path('migrations/2026_12_02_000003_move_students_into_admissions.php');
+        $migration->up();
+
+        $this->assertSame('admissions', $menu->fresh()->parent->slug);
+        $this->assertTrue($role->menus()->whereKey($menu->id)->exists());
+        $this->assertSame('existing.jpg', $student->media()->firstOrFail()->file_name);
+    }
 
     public function test_student_photo_appears_in_directory_and_edit_and_can_be_replaced(): void
     {

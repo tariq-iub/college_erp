@@ -1,5 +1,9 @@
 # Admissions
 
-Status: PLANNED / NOT IMPLEMENTED.
+Admissions provides the Students directory at `/students`, with registration at `/students/create`, student details, editing, soft deletion, restoration, and admission-test marks. Existing student route names and permissions are retained. The Students submenu appears under Admissions; `MenuSeeder` preserves the existing Students menu ID and grants.
 
-No migrations, routes or business logic are included. Implement only after architecture review and approval.
+Student personal information, qualifications, addresses, emergency contacts, and uploaded files remain in their existing tables and storage. The module loads its admission-test migration. The migration moving Students into Admissions updates existing student media and activity-log model references without moving files.
+
+Admission-test marks support academic sessions, session programs, and optional result-card uploads. FinanceAccounting retains its enrollment and student fee workflows.
+
+The student directory's records menu opens Student Documents and Admission Tests. Student Documents lists active Data Library document types and any previously uploaded inactive or deleted types. Users with Students access can upload or replace a JPG, PNG, WebP, or PDF file up to 5 MB for each type. Files are stored on the private local disk and served through authorized student routes; student photos continue to use the existing media system.

@@ -27,7 +27,7 @@
 
     <div class="action-group">
         @if (!empty($item['deleted_at']))
-        <form method="POST" action="{{ route('admin.menus.restore', $item['id']) }}" onsubmit="return confirm('Restore this menu?')">@csrf<button type="submit" class="action-btn action-success" title="Restore Menu" aria-label="Restore {{ $item['name'] }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
+        <form method="POST" action="{{ route('admin.menus.restore', $item['id']) }}" data-confirm-restore="Restore this menu?">@csrf<button type="submit" class="action-btn action-success" title="Restore Menu" aria-label="Restore {{ $item['name'] }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
         @else
         <a href="{{ route('admin.menus.show', $item['id']) }}" class="action-btn" title="View Menu" aria-label="View {{ $item['name'] }}">
             <i class="ti ti-eye" aria-hidden="true"></i>

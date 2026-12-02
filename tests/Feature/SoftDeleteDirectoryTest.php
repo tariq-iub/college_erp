@@ -9,7 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Modules\Academics\Models\SessionProgram;
 use Modules\IdentityAccess\Models\Role;
-use Modules\Students\Models\Student;
+use Modules\Admissions\Models\Student;
 use Tests\TestCase;
 
 class SoftDeleteDirectoryTest extends TestCase

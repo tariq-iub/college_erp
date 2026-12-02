@@ -22,10 +22,12 @@ class ProgramLevelSeeder extends Seeder
         ];
 
         foreach ($levels as [$name, $class]) {
-            DB::table('program_levels')->updateOrInsert(['name' => $name], [
+            DB::table('program_levels')->upsert([[
+                'name' => $name,
                 'bootstrap_class' => $class,
+                'created_at' => now(),
                 'updated_at' => now(),
-            ]);
+            ]], ['name'], ['bootstrap_class', 'updated_at']);
         }
     }
 }

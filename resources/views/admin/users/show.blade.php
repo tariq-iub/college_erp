@@ -116,7 +116,7 @@
                     <h2 class="fs-16 text-danger mb-1">Delete Account</h2>
                     <p class="text-secondary mb-0">This removes the account and revokes its access.</p>
                 </div>
-                <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Delete this user account?');">
+                <form method="POST" action="{{ route('admin.users.destroy', $user) }}" data-confirm-delete="Delete this user account?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-danger">

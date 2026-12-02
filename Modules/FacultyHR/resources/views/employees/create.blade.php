@@ -147,7 +147,7 @@
 
                                 <div class="col-md-6">
                                     <label for="phone" class="form-label">Phone Number</label>
-                                    <input type="text"
+                                    <input type="tel"
                                            id="phone"
                                            name="phone"
                                            value="{{ old('phone') }}"

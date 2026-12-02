@@ -88,7 +88,7 @@
                 </div>
                 <div class="col-md-1 d-flex">
                     <form method="POST" action="{{ route('academics.fee-templates.heads.destroy',[$template,$head]) }}"
-                        class="w-100" onsubmit="return confirm('Remove this fee head?')">
+                        class="w-100" data-confirm-delete="Remove this fee head?">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="action-btn action-danger w-100" title="Remove Fee Head"

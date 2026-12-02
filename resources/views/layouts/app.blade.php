@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="{{ asset('assets/plugins/tabler-icons/tabler-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/plugins/icons/bootstrap/bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}?v=attendance-5">
+    <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}?v=phone-fields-6">
     @include('partials.theme-styles')
 
     @stack('css')
@@ -40,7 +40,9 @@
 <script src="{{ asset('assets/js/jquery-3.7.1.min.js') }}"></script>
 <script src="{{ asset('assets/js/feather.min.js') }}"></script>
 <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('assets/js/script.js') }}"></script>
+<script src="{{ asset('assets/js/script.js') }}?v=phone-fields-6"></script>
+<script src="{{ asset('assets/plugins/sweetalert2/sweetalert2.all.min.js') }}"></script>
+<script src="{{ asset('assets/js/confirm-delete.js') }}"></script>
 @include('partials.success-alert', ['message' => session('success')])
 
 @stack('js')

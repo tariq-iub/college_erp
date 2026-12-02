@@ -1,6 +1,10 @@
 # Student Finance
 
-FinanceAccounting is enabled. Its service provider registers module migrations, views, and web routes. The implemented workflow covers program enrollments, fee packages, installment schedules, challans, and payments.
+FinanceAccounting is enabled. Its service provider registers module migrations, views, and web routes. The implemented workflow covers bank accounts, program enrollments, fee packages, installment schedules, challans, and payments.
+
+## Banks
+
+Finance → Banks manages bank and branch details, account title and number, collection-account designation, and active status. The directory supports search, pagination, soft deletion, restoration, and an authenticated live status switch. Account numbers remain unique across active and soft-deleted records. Banks routes use auth, active-user, and menu-access middleware; grant the Banks menu to the appropriate roles in Administration. Bank records are not yet linked to payments or reconciliation.
 
 ## Workflow
 

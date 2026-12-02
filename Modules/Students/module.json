@@ -1,9 +1,0 @@
-{
-    "name": "Students",
-    "alias": "students",
-    "description": "Student registration and management module",
-    "keywords": [],
-    "priority": 5,
-    "providers": ["Modules\\Students\\Providers\\StudentServiceProvider"],
-    "files": []
-}

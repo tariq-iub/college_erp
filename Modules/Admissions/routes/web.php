@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Modules\Admissions\Http\Controllers\StudentDirectoryController;
+use Modules\Admissions\Http\Controllers\StudentDocumentController;
+
+Route::middleware(['auth', 'active.user', 'menu.access'])
+    ->prefix('students')
+    ->name('students.')
+    ->group(function () {
+
+        // Route::get('/', [StudentDirectoryController::class, 'index'])->name('wizard.index');
+        Route::get('/', [StudentDirectoryController::class, 'index'])->name('index');
+        Route::get('/create', [StudentDirectoryController::class, 'create'])->name('wizard.create');
+        Route::get('/{student}/documents', [StudentDocumentController::class, 'index'])->name('documents.index');
+        Route::post('/{student}/documents/{type}', [StudentDocumentController::class, 'store'])->name('documents.store');
+        Route::get('/{student}/documents/file/{document}', [StudentDocumentController::class, 'show'])->name('documents.show');
+        Route::get('/{id}/edit', [StudentDirectoryController::class, 'edit'])->name('edit');
+        Route::get('/{id}', [StudentDirectoryController::class, 'show'])->name('show');
+        Route::delete('/{id}', [StudentDirectoryController::class, 'destroy'])->name('destroy');
+        Route::post('/{id}/restore', [StudentDirectoryController::class, 'restore'])->name('restore');
+
+        // AJAX Step Handlers
+        Route::post('/wizard/step-1', [StudentDirectoryController::class, 'storeStep1'])->name('wizard.step1');
+        Route::post('/wizard/step-2', [StudentDirectoryController::class, 'storeStep2'])->name('wizard.step2');
+        Route::post('/wizard/step-3', [StudentDirectoryController::class, 'storeStep3'])->name('wizard.step3');
+
+        // Entery Test Marks
+        Route::get('/test-marks/session-programs', [StudentDirectoryController::class, 'getSessionProgramsBySession'])
+            ->name('test-marks.session-programs');
+
+        Route::get('/test-marks/{student}', [StudentDirectoryController::class, 'editTestMarks'])->name('test-marks');
+
+        Route::put('/test-marks/{student}', [StudentDirectoryController::class, 'updateTestMarks'])->name('test-marks.update');
+    });

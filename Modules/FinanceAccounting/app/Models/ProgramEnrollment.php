@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Academics\Models\SessionProgram;
-use Modules\Students\Models\Student; // Change to App\Models\Student if your Student model is in app/Models
+use Modules\Admissions\Models\Student; // Change to App\Models\Student if your Student model is in app/Models
 
 class ProgramEnrollment extends Model
 {

@@ -98,7 +98,7 @@
                 <h2 class="fs-16 text-danger mb-1">Delete Menu</h2>
                 <p class="text-secondary mb-0">Menus with child items must be reorganized before they can be deleted.</p>
             </div>
-            <form method="POST" action="{{ route('admin.menus.destroy', $menu) }}" onsubmit="return confirm('Delete this menu resource?');">
+            <form method="POST" action="{{ route('admin.menus.destroy', $menu) }}" data-confirm-delete="Delete this menu resource?">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger">

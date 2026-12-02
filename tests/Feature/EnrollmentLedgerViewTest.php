@@ -7,7 +7,7 @@ use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Academics\Models\SessionProgram;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
-use Modules\Students\Models\Student;
+use Modules\Admissions\Models\Student;
 use Tests\TestCase;
 
 class EnrollmentLedgerViewTest extends TestCase

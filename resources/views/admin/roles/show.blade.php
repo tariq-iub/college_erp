@@ -108,7 +108,7 @@
                     <h2 class="fs-16 text-danger mb-1">Delete Role</h2>
                     <p class="text-secondary mb-0">Deleting this role removes its user and menu associations.</p>
                 </div>
-                <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" onsubmit="return confirm('Delete this role?');">
+                <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" data-confirm-delete="Delete this role?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-danger">

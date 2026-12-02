@@ -22,16 +22,16 @@ Restore access to the intended MySQL instance and inspect `php artisan migrate:s
 
 ## Academics and Students
 
-- Academics is enabled with University Listing, Programs, Program Levels, Faculties, Fee Heads, Fee Templates, Academic Sessions, Session Programs.
-- Students is enabled at /students/create. The wizard saves personal information, qualifications, addresses, and emergency contact details. Only the user who started a draft in the current session can continue it.
+- Academics provides Sessions, Programs, and Affiliated Programs; universities, program levels, faculties, fee heads, and fee templates are managed in Data Library.
+- Admissions provides Students at /students and the wizard at /students/create. The wizard saves personal information, qualifications, addresses, and emergency contact details. Only the user who started a draft in the current session can continue it.
 - Automated coverage verifies registration access, validation, qualification replacement, calculated percentages, finalization, retry behavior, and academic session program assignment and deletion.
 - The full suite passed 34 tests with 249 assertions. A browser run completed all three registration steps and persisted an active student with two qualifications and both addresses in an isolated database.
 - The configured database reported no migration history table. Application changes were verified against isolated SQLite.
 
 ## Current Code Review — 2026-11-27
 
-The earlier entries are historical. IdentityAccess, DataLibrary, Academics, Students, FacultyHR, and FinanceAccounting are enabled in modules_statuses.json.
+The earlier entries are historical. IdentityAccess, DataLibrary, Academics, Admissions, FacultyHR, and FinanceAccounting are enabled in modules_statuses.json.
 
-FinanceAccounting now includes enrollment and student fee-package creation, installment planning, challans, payments, and print views. Students includes admission-test marks entry and result-card uploads. FacultyHR provides employee and designation routes. See the module READMEs for route details and known implementation boundaries.
+FinanceAccounting now includes enrollment and student fee-package creation, installment planning, challans, payments, and print views. Admissions includes admission-test marks entry and result-card uploads. FacultyHR provides employee routes; Data Library provides designation routes. See the module READMEs for route details and known implementation boundaries.
 
-FinanceAccounting routes currently use auth and active-user middleware without menu-access middleware. The Students provider does not load the module migration directory, which includes the admission-test table migration. Earlier test counts above describe older revisions.
+FinanceAccounting routes currently use auth and active-user middleware without menu-access middleware. Admissions loads its module migration directory, including the admission-test table migration. Earlier test counts above describe older revisions.

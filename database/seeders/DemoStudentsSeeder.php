@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Modules\Students\Models\Student;
+use Modules\Admissions\Models\Student;
 
 class DemoStudentsSeeder extends Seeder
 {

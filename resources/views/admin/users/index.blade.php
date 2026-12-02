@@ -24,12 +24,11 @@
                 @endif
                 <div class="position-relative flex-grow-1" style="max-width: 420px;">
                     <label for="user-search" class="visually-hidden">Search users</label>
-                    <i class="ti ti-search position-absolute top-50 translate-middle-y ms-3 text-secondary" aria-hidden="true"></i>
                     <input id="user-search"
                            type="search"
                            name="q"
                            value="{{ request('q') }}"
-                           class="form-control ps-5"
+                           class="form-control"
                            placeholder="Search by name or email">
                 </div>
                 <button type="submit" class="btn btn-secondary">
@@ -42,7 +41,7 @@
                         <th scope="col">User</th>
                         <th scope="col">Status</th>
                         <th scope="col">Roles</th>
-                        <th scope="col">Created</th>
+                        <th scope="col" class="text-end">Created</th>
                         <th scope="col" class="text-end">Actions</th>
                     </tr>
                     </thead>
@@ -72,13 +71,13 @@
                                     @endforelse
                                 </div>
                             </td>
-                            <td>
+                            <td class="text-end text-nowrap">
                                 <span class="d-block">{{ $user->created_at?->format('d M Y') ?? '—' }}</span>
                                 <span class="text-secondary small">{{ $user->created_at?->diffForHumans() }}</span>
                             </td>
                             <td>
                                 <div class="action-group">
-                                    @if($user->trashed())<form method="POST" action="{{ route('admin.users.restore', $user->id) }}" onsubmit="return confirm('Restore this user?')">@csrf<button type="submit" class="action-btn action-success" title="Restore User" aria-label="Restore {{ $user->name }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else
+                                    @if($user->trashed())<form method="POST" action="{{ route('admin.users.restore', $user->id) }}" data-confirm-restore="Restore this user?">@csrf<button type="submit" class="action-btn action-success" title="Restore User" aria-label="Restore {{ $user->name }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else
                                     <a href="{{ route('admin.users.show', $user) }}" class="action-btn" title="View User" aria-label="View {{ $user->name }}">
                                         <i class="ti ti-eye" aria-hidden="true"></i>
                                     </a>
@@ -89,7 +88,7 @@
                                         <i class="ti ti-shield-cog" aria-hidden="true"></i>
                                     </a>
                                     @if (auth()->id() !== $user->id)
-                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Delete this user account?');">
+                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" data-confirm-delete="Delete this user account?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="action-btn action-danger" title="Delete User" aria-label="Delete {{ $user->name }}">

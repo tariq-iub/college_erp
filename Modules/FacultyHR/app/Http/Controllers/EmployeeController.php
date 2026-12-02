@@ -10,7 +10,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Modules\FacultyHR\Models\Designation;
+use Modules\DataLibrary\Models\Designation;
 use Modules\FacultyHR\Models\Employee;
 use Throwable;
 

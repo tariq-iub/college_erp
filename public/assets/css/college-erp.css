@@ -505,6 +505,13 @@ body {
 }
 
 .btn-icon:hover,
+.student-name-link:hover,
+.student-name-link:focus-visible {
+    color: var(--bs-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .action-btn:hover {
     border-color: #8797a6;
     background: #edf2f6;
@@ -553,6 +560,12 @@ textarea.form-control {
 .form-control::placeholder {
     color: #687684;
     opacity: 1;
+}
+
+/* The base theme reserves icon space for #phone; standard phone fields have no icon. */
+.form-control:is(#phone, #phone2, #phone3, [type="tel"], [name*="phone" i], [name*="mobile" i]):not(.iti input) {
+    padding-left: .75rem;
+    padding-inline-start: .75rem;
 }
 
 /* Keep native file selection, filenames, validation and keyboard behavior. */

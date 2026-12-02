@@ -105,7 +105,7 @@
 
                                     <form method="POST"
                                           action="{{ route('sessions.destroy', $session) }}"
-                                          onsubmit="return confirm('Move this session to trash?')">
+                                          data-confirm-delete="Move this session to trash?" data-confirm-button="Move to Trash">
                                         @csrf
                                         @method('DELETE')
 
@@ -145,6 +145,7 @@
                             <td class="text-end">
                                 <form method="POST"
                                       action="{{ route('sessions.restore', $session->id) }}"
+                                      data-confirm-restore="Restore this session?"
                                       class="d-inline">
                                     @csrf
                                     <button class="btn btn-sm btn-success">
@@ -155,7 +156,7 @@
                                 <form method="POST"
                                       action="{{ route('sessions.force-delete', $session->id) }}"
                                       class="d-inline"
-                                      onsubmit="return confirm('Permanently delete this session?')">
+                                      data-confirm-delete="This session will be permanently deleted. This action cannot be undone." data-confirm-title="Permanently Delete Session?" data-confirm-button="Delete Permanently">
                                     @csrf
                                     @method('DELETE')
 

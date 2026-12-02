@@ -27,12 +27,12 @@
                             <td>
                                 <div class="action-group">
                                     @if ($university->trashed())
-                                        <form method="POST" action="{{ route('universities.restore', $university->id) }}" onsubmit="return confirm('Restore this university?')">@csrf<button type="submit" class="action-btn action-success" title="Restore University" aria-label="Restore {{ $university->name }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
+                                        <form method="POST" action="{{ route('universities.restore', $university->id) }}" data-confirm-restore="Restore this university?">@csrf<button type="submit" class="action-btn action-success" title="Restore University" aria-label="Restore {{ $university->name }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
                                     @else
                                     <a href="{{ route('universities.edit', $university) }}" class="action-btn" title="Edit University" aria-label="Edit {{ $university->name }}">
                                         <i class="ti ti-edit" aria-hidden="true"></i>
                                     </a>
-                                    <form method="POST" action="{{ route('universities.destroy', $university) }}" onsubmit="return confirm('Delete this university?')">
+                                    <form method="POST" action="{{ route('universities.destroy', $university) }}" data-confirm-delete="Delete this university?">
                                         @csrf
                                         @method('DELETE')
                                         <button class="action-btn action-danger" type="submit" title="Delete University" aria-label="Delete {{ $university->name }}">

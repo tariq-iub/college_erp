@@ -43,11 +43,12 @@ class MenuSeederTest extends TestCase
         $this->assertSame($count, Menu::withTrashed()->count());
         $this->assertSame($id, Menu::where('slug', 'academic-programs')->firstOrFail()->id);
         $this->assertTrue($role->menus()->whereKey($id)->exists());
-        foreach (['institutions', 'universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates', 'academic-programs', 'academic-sessions', 'session-programs', 'students', 'employees', 'designations', 'enrollments', 'challans', 'payments', 'users', 'roles', 'menus', 'activity-logs'] as $slug) {
+        foreach (['institutions', 'universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates', 'academic-programs', 'academic-sessions', 'session-programs', 'students', 'employees', 'designations', 'enrollments', 'challans', 'payments', 'banks', 'users', 'roles', 'menus', 'activity-logs'] as $slug) {
             $entry = Menu::where('slug', $slug)->firstOrFail();
             $this->assertTrue(Route::has($entry->route_name), $slug);
         }
         $this->assertSame('data-library', Menu::where('slug', 'institutions')->firstOrFail()->parent->slug);
+        $this->assertSame('data-library', Menu::where('slug', 'designations')->firstOrFail()->parent->slug);
         $this->assertSame('academics', Menu::where('slug', 'academic-programs')->firstOrFail()->parent->slug);
     }
 
@@ -62,5 +63,43 @@ class MenuSeederTest extends TestCase
         $this->assertTrue($menu->trashed());
         $this->assertSame('Custom Students', $menu->name);
         $this->assertFalse($menu->is_visible);
+    }
+
+    public function test_designation_menu_is_moved_without_changing_its_grants(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $this->seed(MenuSeeder::class);
+        $role = Role::where('slug', 'report-viewer')->firstOrFail();
+        $menu = Menu::where('slug', 'designations')->firstOrFail();
+        $menu->update(['parent_id' => Menu::where('slug', 'faculty-hr')->firstOrFail()->id]);
+        $role->menus()->syncWithoutDetaching([$menu->id]);
+
+        $this->seed(MenuSeeder::class);
+
+        $this->assertSame('data-library', $menu->fresh()->parent->slug);
+        $this->assertTrue($role->menus()->whereKey($menu->id)->exists());
+    }
+
+    public function test_academics_menu_labels_and_order_update_without_losing_grants(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $this->seed(MenuSeeder::class);
+        $role = Role::where('slug', 'report-viewer')->firstOrFail();
+        $session = Menu::where('slug', 'academic-sessions')->firstOrFail();
+        $affiliated = Menu::where('slug', 'session-programs')->firstOrFail();
+        $programs = Menu::where('slug', 'academic-programs')->firstOrFail();
+        $role->menus()->syncWithoutDetaching([$session->id, $affiliated->id]);
+        $session->update(['name' => 'Academic Sessions', 'sort_order' => 40]);
+        $affiliated->update(['name' => 'Session Programs']);
+        $programs->update(['sort_order' => 20]);
+
+        $this->seed(MenuSeeder::class);
+
+        $this->assertSame('Sessions', $session->fresh()->name);
+        $this->assertSame('Affiliated Programs', $affiliated->fresh()->name);
+        $this->assertLessThan($programs->fresh()->sort_order, $session->fresh()->sort_order);
+        $this->assertLessThan($affiliated->fresh()->sort_order, $programs->fresh()->sort_order);
+        $this->assertTrue($role->menus()->whereKey($session->id)->exists());
+        $this->assertTrue($role->menus()->whereKey($affiliated->id)->exists());
     }
 }

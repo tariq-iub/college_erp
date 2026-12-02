@@ -11,7 +11,7 @@ use Modules\IdentityAccess\Models\Role;
 use Modules\Academics\Models\SessionProgram;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
 use Modules\FinanceAccounting\Models\FeePayment;
-use Modules\Students\Models\Student;
+use Modules\Admissions\Models\Student;
 use Modules\DataLibrary\Models\Institution;
 use Tests\TestCase;
 
@@ -19,7 +19,7 @@ class DirectorySearchTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_institution_header_controls_preserve_search_and_deleted_state(): void
+    public function test_institution_directory_hides_the_deleted_toggle(): void
     {
         $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
         $user = User::factory()->create();
@@ -28,9 +28,9 @@ class DirectorySearchTest extends TestCase
         $institution = Institution::create(['name' => 'Example Institution', 'code' => 'INST-1', 'is_active' => true]);
         $institution->delete();
 
-        $this->get(route('institutions.index', ['search' => 'Example']))->assertOk()->assertDontSee('Example Institution');
+        $this->get(route('institutions.index', ['search' => 'Example']))->assertOk()->assertDontSee('Example Institution')->assertDontSee('Show Deleted');
         $this->get(route('institutions.index', ['search' => 'Example', 'show_deleted' => 1]))->assertOk()
-            ->assertSee('Example Institution')->assertSee('aria-checked="true"', false)
+            ->assertSee('Example Institution')->assertDontSee('Show Deleted')
             ->assertSee('name="show_deleted" value="1"', false)->assertSee('Restore Institution');
         $this->post(route('institutions.restore', $institution->id))->assertRedirect();
         $this->assertNotSoftDeleted('institutions', ['id' => $institution->id]);
@@ -101,7 +101,7 @@ class DirectorySearchTest extends TestCase
         $user = User::factory()->create();
         $user->roles()->attach($role);
         $this->actingAs($user);
-        $designation = \Modules\FacultyHR\Models\Designation::create(['title' => 'Deleted Lecturer', 'is_active' => true]);
+        $designation = \Modules\DataLibrary\Models\Designation::create(['title' => 'Deleted Lecturer', 'is_active' => true]);
         $designation->delete();
         $this->get(route('designations.index', ['show_deleted' => 1]))->assertOk()->assertSee('Restore Designation');
         $this->post(route('designations.restore', $designation->id))->assertRedirect();
@@ -121,5 +121,21 @@ class DirectorySearchTest extends TestCase
         $this->get(route('admin.menus.index', ['show_deleted' => 1, 'search' => 'Retired Menu']))->assertOk()->assertSee('Restore Menu');
         $this->post(route('admin.menus.restore', $menu->id))->assertRedirect();
         $this->assertNotSoftDeleted('menus', ['id' => $menu->id]);
+    }
+
+    public function test_designation_crud_keeps_existing_routes_after_move(): void
+    {
+        $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
+        $user = User::factory()->create();
+        $user->roles()->attach($role);
+        $this->actingAs($user);
+
+        $this->get(route('designations.create'))->assertOk();
+        $this->post(route('designations.store'), ['title' => 'Lecturer', 'code' => 'LEC', 'is_active' => 1])->assertRedirect(route('designations.index'));
+        $designation = \Modules\DataLibrary\Models\Designation::where('code', 'LEC')->firstOrFail();
+        $this->get(route('designations.edit', $designation))->assertOk()->assertSee('Lecturer');
+        $this->put(route('designations.update', $designation), ['title' => 'Senior Lecturer', 'code' => 'LEC', 'is_active' => 1])->assertRedirect(route('designations.index'));
+        $this->delete(route('designations.destroy', $designation))->assertRedirect(route('designations.index'));
+        $this->assertSoftDeleted('designations', ['id' => $designation->id]);
     }
 }

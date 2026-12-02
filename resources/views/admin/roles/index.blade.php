@@ -23,7 +23,7 @@
                         <th scope="col">Status</th>
                         <th scope="col" class="text-center">Users</th>
                         <th scope="col" class="text-center">Menus</th>
-                        <th scope="col">Created</th>
+                        <th scope="col" class="text-end">Created</th>
                         <th scope="col" class="text-end">Actions</th>
                     </tr>
                     </thead>
@@ -42,13 +42,13 @@
                             </td>
                             <td class="text-center"><span class="meta-chip">{{ $role->users_count }}</span></td>
                             <td class="text-center"><span class="meta-chip">{{ $role->menus_count }}</span></td>
-                            <td>
+                            <td class="text-end text-nowrap">
                                 <span class="d-block">{{ $role->created_at?->format('d M Y') ?? '—' }}</span>
                                 <span class="text-secondary small">{{ $role->created_at?->diffForHumans() }}</span>
                             </td>
                             <td>
                                 <div class="action-group">
-                                    @if($role->trashed())<form method="POST" action="{{ route('admin.roles.restore', $role->id) }}" onsubmit="return confirm('Restore this role?')">@csrf<button type="submit" class="action-btn action-success" title="Restore Role" aria-label="Restore {{ $role->name }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else
+                                    @if($role->trashed())<form method="POST" action="{{ route('admin.roles.restore', $role->id) }}" data-confirm-restore="Restore this role?">@csrf<button type="submit" class="action-btn action-success" title="Restore Role" aria-label="Restore {{ $role->name }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else
                                     <a href="{{ route('admin.roles.show', $role) }}" class="action-btn" title="View Role" aria-label="View {{ $role->name }}">
                                         <i class="ti ti-eye" aria-hidden="true"></i>
                                     </a>
@@ -59,7 +59,7 @@
                                         <i class="ti ti-edit" aria-hidden="true"></i>
                                     </a>
                                     @if ($role->slug !== config('rbac.super_admin_slug'))
-                                        <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" onsubmit="return confirm('Delete this role?');">
+                                        <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" data-confirm-delete="Delete this role?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="action-btn action-danger" title="Delete Role" aria-label="Delete {{ $role->name }}">

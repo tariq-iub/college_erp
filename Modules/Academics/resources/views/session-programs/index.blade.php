@@ -84,7 +84,7 @@
                     <td class="text-end">
                         <div class="action-group">
                             @if ($item->trashed())
-                                <form method="POST" action="{{ route('session-programs.restore', $item->id) }}" onsubmit="return confirm('Restore this session program?');">@csrf<button type="submit" class="action-btn action-success" title="Restore Session Program" aria-label="Restore Session Program"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
+                                <form method="POST" action="{{ route('session-programs.restore', $item->id) }}" data-confirm-restore="Restore this session program?">@csrf<button type="submit" class="action-btn action-success" title="Restore Session Program" aria-label="Restore Session Program"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
                             @else
                             <a href="{{ route('session-programs.show', $item) }}" class="action-btn" title="View">
                                 <i class="ti ti-eye"></i>
@@ -92,7 +92,7 @@
                             <a href="{{ route('session-programs.edit', $item) }}" class="action-btn" title="Edit">
                                 <i class="ti ti-edit"></i>
                             </a>
-                            <form method="POST" action="{{ route('session-programs.destroy', $item) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this session program?');">
+                            <form method="POST" action="{{ route('session-programs.destroy', $item) }}" class="d-inline" data-confirm-delete="Are you sure you want to remove this session program?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="action-btn action-danger" title="Delete">

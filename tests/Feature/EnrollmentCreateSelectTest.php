@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Modules\Academics\Models\SessionProgram;
-use Modules\Students\Models\Student;
+use Modules\Admissions\Models\Student;
 use Tests\TestCase;
 
 class EnrollmentCreateSelectTest extends TestCase
