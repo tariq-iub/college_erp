@@ -19,6 +19,31 @@ class DirectorySearchTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_challan_filters_search_dates_status_and_preserve_pagination(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $this->actingAs(User::factory()->create());
+        $student = Student::where('cnic', 'DEMO-STUDENT-001')->firstOrFail();
+        $offering = SessionProgram::firstOrFail();
+        $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => $offering->id, 'college_roll_number' => 'COL-FILTER-42', 'enrollment_date' => '2026-11-01', 'status' => 'active']);
+        foreach (range(1, 16) as $number) {
+            $enrollment->challans()->create(['challan_no' => 'FILTER-'.$number, 'issue_date' => '2026-11-01', 'due_date' => '2026-12-10', 'status' => 'unpaid']);
+        }
+        $cancelled = $enrollment->challans()->create(['challan_no' => 'CANCEL-ONLY', 'issue_date' => '2026-11-01', 'due_date' => '2026-12-20', 'status' => 'cancelled']);
+        $cancelled->delete();
+
+        foreach (['DEMO-STUDENT-001', 'COL-FILTER-42', 'Ayesha Khan', 'FILTER-1'] as $search) {
+            $this->get(route('challans.index', ['search' => $search]))->assertOk()->assertSee('FILTER-1');
+        }
+        $filters = ['search' => 'COL-FILTER-42', 'status' => 'unpaid', 'program_id' => $offering->program_id, 'session_id' => $offering->academic_session_id, 'due_from' => '2026-12-01', 'due_to' => '2026-12-15', 'page' => 2, 'show_deleted' => 1];
+        $this->get(route('challans.index', $filters))->assertOk()->assertSee('Challan Listing')->assertSee('16 Challans')->assertSee('Showing 16 to 16 of 16 Results')->assertSee('search=COL-FILTER-42')->assertSee('show_deleted=1')->assertDontSee('CANCEL-ONLY');
+        $this->get(route('challans.index', ['status' => 'cancelled', 'due_to' => '2026-12-31', 'show_deleted' => 1]))->assertOk()->assertSee('CANCEL-ONLY')->assertSee('Deleted');
+        $this->get(route('challans.index', ['status' => 'cancelled']))->assertOk()->assertDontSee('CANCEL-ONLY');
+        $this->get(route('challans.index', ['due_from' => '2026-12-11']))->assertOk()->assertDontSee('FILTER-1');
+        $this->get(route('challans.index', ['program_id' => 999999]))->assertOk()->assertDontSee('FILTER-1');
+        $this->get(route('challans.index', ['session_id' => 999999]))->assertOk()->assertDontSee('FILTER-1');
+    }
+
     public function test_institution_directory_hides_the_deleted_toggle(): void
     {
         $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
@@ -64,8 +89,21 @@ class DirectorySearchTest extends TestCase
         $this->actingAs($user);
         for ($i = 0; $i < 12; $i++) Menu::create(['name' => 'Directory Test '.$i, 'slug' => 'directory-test-'.$i]);
 
-        $this->get(route('admin.menus.index', ['search' => 'Directory Test']))->assertOk()->assertSee('menu groups')->assertSee('search=Directory');
+        $this->get(route('admin.menus.index', ['search' => 'Directory Test']))->assertOk()->assertSee('Menu Groups')->assertSee('search=Directory');
         $this->get(route('admin.menus.index', ['search' => 'Directory Test', 'page' => 2]))->assertOk()->assertSee('Directory Test');
+    }
+
+    public function test_directory_pagination_footer_is_always_visible_and_retains_search(): void
+    {
+        $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
+        $user = User::factory()->create(); $user->roles()->attach($role); $this->actingAs($user);
+        $this->get(route('finance.banks.index'))->assertOk()->assertSee('Showing 0 of 0 Results')->assertSee('Previous')->assertSee('Next')->assertSee('aria-current="page"', false);
+        foreach (range(1, 21) as $number) {
+            \Modules\FinanceAccounting\Models\Bank::create(['bank_name' => 'Search Bank', 'branch_code' => (string) $number, 'account_title' => 'College', 'account_number' => 'PAG-'.$number, 'is_active' => true, 'is_collection_account' => false]);
+        }
+        $this->get(route('finance.banks.index', ['search' => 'PAG-1']))->assertOk()->assertSee('Results')->assertSee('Previous')->assertSee('Next');
+        $this->get(route('finance.banks.index', ['search' => 'Search Bank', 'page' => 2]))->assertOk()->assertSee('Showing 21 to 21 of 21 Results')->assertSee('search=Search');
+        $this->get(route('admin.menus.index', ['search' => 'No Such Menu']))->assertOk()->assertSee('Showing 0 of 0 Results')->assertSee('aria-current="page"', false);
     }
 
     public function test_finance_and_hr_directories_render_their_searches(): void
@@ -74,7 +112,7 @@ class DirectorySearchTest extends TestCase
         $user = User::factory()->create();
         $user->roles()->attach($role);
         $this->actingAs($user);
-        foreach (['facultyhr.index', 'designations.index', 'enrollments.index', 'challans.index', 'payments.index'] as $name) {
+        foreach (['facultyhr.index', 'designations.index', 'challans.index', 'payments.index'] as $name) {
             $this->get(route($name, ['search' => 'Example']))->assertOk()->assertSee('name="search"', false);
         }
     }
@@ -106,28 +144,10 @@ class DirectorySearchTest extends TestCase
         $challan = $enrollment->challans()->create(['challan_no' => 'CH-01', 'issue_date' => '2026-11-01', 'due_date' => '2026-12-01']);
         $payment = FeePayment::create(['fee_challan_id' => $challan->id, 'program_enrollment_id' => $enrollment->id, 'receipt_no' => 'RC-01', 'payment_date' => '2026-11-01', 'amount' => 10, 'payment_method' => 'cash']);
 
-        $this->get(route('enrollments.index', ['search' => 'Ayesha Khan']))->assertOk()
-            ->assertSeeInOrder(['Student</th>', 'Roll / Registration</th>', 'Ayesha Khan', 'DEMO-STUDENT-001', 'COL-01', 'R-01', 'ROLL-01'], false)
-            ->assertDontSee('>Reset</a>', false);
         $this->get(route('challans.index', ['search' => 'Ayesha Khan']))->assertOk()->assertSee('CH-01');
         $this->get(route('payments.index', ['search' => 'Ayesha Khan']))->assertOk()->assertSee('RC-01');
         $payment->delete();
         $this->get(route('payments.index', ['show_deleted' => 1, 'search' => 'Ayesha Khan']))->assertOk()->assertSee('RC-01')->assertSee('Deleted')->assertSee('aria-checked="true"', false);
-    }
-
-    public function test_fee_package_directory_shows_student_photo_and_fallback(): void
-    {
-        \Illuminate\Support\Facades\Storage::fake('media');
-        $this->seed(DemoSeeder::class);
-        $this->actingAs(User::factory()->create());
-        $students = Student::orderBy('id')->limit(2)->get();
-        $photo = $students[0]->addMedia(\Illuminate\Http\UploadedFile::fake()->image('student.jpg'));
-        $session = SessionProgram::firstOrFail();
-        foreach ($students as $index => $student) {
-            $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => $session->id, 'college_roll_number' => 'PHOTO-'.$index, 'enrollment_date' => '2026-11-01', 'status' => 'active']);
-            $enrollment->feePackage()->create(['gross_amount' => 100, 'discount_amount' => 0, 'net_amount' => 100, 'paid_amount' => 0, 'status' => 'unpaid']);
-        }
-        $this->get(route('enrollments.index'))->assertOk()->assertSee($photo->url)->assertSee('ti ti-user', false);
     }
 
     public function test_deleted_controls_on_hr_and_administration_directories(): void

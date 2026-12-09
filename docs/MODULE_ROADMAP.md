@@ -6,7 +6,7 @@ The enabled modules are IdentityAccess, DataLibrary, Academics, Admissions, Facu
 - **Academics** provides programs, academic sessions, and session programs.
 - **Admissions** provides the Students directory, registration, student details, and admission-test marks entry.
 - **FacultyHR** provides employee administration; **Data Library** provides designation administration.
-- **FinanceAccounting** provides program enrollments, student fee packages, installments, challans, and payments.
+- **FinanceAccounting** provides student ledgers, banks, challans, and payments, with historical installment reconciliation.
 - **Admissions, AcademicsAssessment, and FacultyHR integrations** need further defined enrollment, teaching, assessment, and result workflows.
 - **FinanceAccounting, Payroll, Expenses, and BankReconciliation** need general ledger and cross-module accounting contracts.
 - **ReportsAnalytics and WorkflowVisualization** remain planned.

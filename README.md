@@ -35,7 +35,7 @@ Module enablement is controlled by [`modules_statuses.json`](modules_statuses.js
 | FacultyHR | Enabled | Employees and designations |
 | `AcademicsAssessment` | Disabled / planned | Manifest and placeholder README only |
 | `Payroll` | Disabled / planned | Manifest and placeholder README only |
-| FinanceAccounting | Enabled | Enrollments, fee packages, installments, challans and payments |
+| FinanceAccounting | Enabled | Student ledgers, banks, challans and payments |
 | `Expenses` | Disabled / planned | Manifest and placeholder README only |
 | `BankReconciliation` | Disabled / planned | Manifest and placeholder README only |
 | `ReportsAnalytics` | Disabled / planned | Manifest and placeholder README only |
@@ -74,7 +74,7 @@ Configuration is in [`config/rbac.php`](config/rbac.php). The implementation is 
 
 The default `DatabaseSeeder` calls `MenuSeeder` before assigning baseline role grants. To install or update the default menu records separately, run `php artisan db:seed --class=MenuSeeder`. It creates missing Data Library, Academics, Students, Faculty and HR, Finance, Reports, and Administration entries without replacing existing IDs or grants. Existing custom names, visibility, active status, and deleted state are retained. The seeder also corrects the documented Data Library and Academics placements and updates the legacy Students directory route. New menu entries must be assigned to existing roles in Administration; running `MenuSeeder` alone does not grant access.
 
-The enrollment, challan, and payment routes currently use authentication and active-user middleware but not menu-access middleware; assigning their menu entries controls sidebar visibility, not direct-route authorization. The installment page is reached from an enrollment because it requires a fee package.
+Challan and payment routes currently use authentication and active-user middleware but not menu-access middleware; assigning their menu entries controls sidebar visibility, not direct-route authorization. Student Ledger and bank routes use menu-access middleware.
 
 ## Technology stack
 

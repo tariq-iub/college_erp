@@ -59,14 +59,13 @@ class MenuSeeder extends Seeder
 
             foreach ([
                 ['finance-overview', 'Finance Overview', 'finance.index', 'finance.index', 'bi-speedometer2', 5],
-                ['payment-vouchers', 'Payment Vouchers', 'finance.payment-vouchers.index', 'finance.payment-vouchers.*', 'bi-receipt', 10],
-                ['enrollments', 'Manage Fee Package', 'enrollments.index', 'enrollments.*', 'bi-person-check', 20],
-                ['challans', 'Fee Challans', 'challans.index', 'challans.*', 'bi-file-earmark-text', 30],
+                ['student-ledgers', 'Student Ledgers', 'finance.ledgers.index', 'finance.ledgers.*', 'bi-journal-text', 10],
+                ['challans', 'Challan Directory', 'challans.index', 'challans.*', 'bi-file-earmark-text', 30],
                 ['payments', 'Fee Payments', 'payments.index', 'payments.*', 'bi-cash-coin', 40],
                 ['banks', 'Banks', 'finance.banks.index', 'finance.banks.*', 'bi-bank', 50],
             ] as [$slug, $name, $route, $pattern, $icon, $sort]) {
                 $menu = $this->menu($slug, $name, $route, $pattern, $icon, $sort, $finance);
-                if ($slug === 'enrollments' && $menu->name === 'Student Enrollments') $menu->update(['name' => $name]);
+                if ($slug === 'challans' && $menu->name === 'Fee Challans') $menu->update(['name' => $name]);
             }
 
             $this->menu('employees', 'Employees', 'facultyhr.index', 'facultyhr.*', 'bi-people', 10, $hr);

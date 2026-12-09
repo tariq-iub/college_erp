@@ -15,10 +15,10 @@ class CacheInvalidationTest extends TestCase
 
  public function test_role_menu_change_takes_effect_without_relogin():void{
   $u=User::factory()->create();$r=Role::create(['name'=>'Finance','slug'=>'finance','is_active'=>true]);
-  $m=Menu::create(['name'=>'Payment Vouchers','slug'=>'payment-vouchers','route_pattern'=>'finance.payment-vouchers.*','is_active'=>true,'is_visible'=>true]);
+  $m=Menu::create(['name'=>'Test Student Ledgers','slug'=>'test-student-ledgers','route_pattern'=>'finance.ledgers.*','is_active'=>true,'is_visible'=>true]);
   $r->menus()->attach($m);$u->roles()->attach($r);
-  $auth=app(AuthorizationService::class);$this->assertTrue($auth->canAccessRoute($u,'finance.payment-vouchers.index'));
+  $auth=app(AuthorizationService::class);$this->assertTrue($auth->canAccessRoute($u,'finance.ledgers.index'));
   $r->menus()->detach($m);app(RbacCacheService::class)->forgetRole($r);
-  $this->assertFalse($auth->canAccessRoute($u,'finance.payment-vouchers.index'));
+  $this->assertFalse($auth->canAccessRoute($u,'finance.ledgers.index'));
  }
 }

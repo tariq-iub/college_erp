@@ -30,7 +30,7 @@
                         <span class="text-secondary small">{{ $user->email }}</span>
                     </div>
                 </div>
-                <span class="meta-chip">{{ $roles->count() }} active {{ Str::plural('role', $roles->count()) }}</span>
+                <span class="meta-chip">{{ $roles->count() }} Active {{ Str::title(Str::plural('role', $roles->count())) }}</span>
             </div>
 
             <div class="card-body">

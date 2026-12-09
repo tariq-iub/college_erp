@@ -39,11 +39,6 @@ class StudentFeePackage extends Model
         return $this->belongsTo(FeeTemplate::class)->withTrashed();
     }
 
-    public function items()
-    {
-        return $this->hasMany(StudentFeePackageItem::class);
-    }
-
     public function installments()
     {
         return $this->hasMany(FeeInstallment::class)->orderBy('installment_no');

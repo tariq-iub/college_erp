@@ -38,8 +38,8 @@
                     </div>
                 </div>
                 <div class="d-flex gap-2">
-                    <span class="meta-chip"><i class="ti ti-users" aria-hidden="true"></i>{{ $role->users->count() }} users</span>
-                    <span class="meta-chip"><i class="ti ti-menu-2" aria-hidden="true"></i>{{ $role->menus->count() }} menus</span>
+                    <span class="meta-chip"><i class="ti ti-users" aria-hidden="true"></i>{{ $role->users->count() }} {{ Str::title(Str::plural('user', $role->users->count())) }}</span>
+                    <span class="meta-chip"><i class="ti ti-menu-2" aria-hidden="true"></i>{{ $role->menus->count() }} {{ Str::title(Str::plural('menu', $role->menus->count())) }}</span>
                 </div>
             </div>
         </div>

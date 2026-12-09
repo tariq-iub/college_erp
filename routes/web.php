@@ -22,7 +22,6 @@ Route::post('/logout',[AuthenticatedSessionController::class,'destroy'])->middle
 Route::middleware(['auth','active.user','menu.access'])->group(function(){
  Route::get('/',DashboardController::class)->name('dashboard');
  Route::get('/finance',[FinanceController::class,'index'])->name('finance.index');
- Route::get('/finance/payment-vouchers',[FinanceController::class,'paymentVouchers'])->name('finance.payment-vouchers.index');
  Route::get('/reports',[ReportController::class,'index'])->name('reports.index');
 
 });

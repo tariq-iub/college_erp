@@ -32,6 +32,6 @@ Restore access to the intended MySQL instance and inspect `php artisan migrate:s
 
 The earlier entries are historical. IdentityAccess, DataLibrary, Academics, Admissions, FacultyHR, and FinanceAccounting are enabled in modules_statuses.json.
 
-FinanceAccounting now includes enrollment and student fee-package creation, installment planning, challans, payments, and print views. Admissions includes admission-test marks entry and result-card uploads. FacultyHR provides employee routes; Data Library provides designation routes. See the module READMEs for route details and known implementation boundaries.
+FinanceAccounting includes student ledgers, challans, payments, banks, and print views. Historical installment records remain available for challan and payment reconciliation. Admissions includes student registrations, admission-test marks entry, and result-card uploads. FacultyHR provides employee routes; Data Library provides designation routes. See the module READMEs for route details and known implementation boundaries.
 
 FinanceAccounting routes currently use auth and active-user middleware without menu-access middleware. Admissions loads its module migration directory, including the admission-test table migration. Earlier test counts above describe older revisions.

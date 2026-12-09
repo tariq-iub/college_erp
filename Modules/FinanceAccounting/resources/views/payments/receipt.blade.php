@@ -6,7 +6,7 @@
 @section('content')
     <div class="container py-4">
         <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
-            <a href="{{ route('enrollments.show', $payment->program_enrollment_id) }}" class="btn btn-outline-secondary">Back to Student Ledger</a>
+            <a href="{{ route('payments.index') }}" class="btn btn-outline-secondary">Back to Payments</a>
             <button onclick="window.print()" class="btn btn-primary">Print Receipt</button>
         </div>
 

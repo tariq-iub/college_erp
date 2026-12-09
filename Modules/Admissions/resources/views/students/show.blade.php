@@ -30,7 +30,7 @@
                     <div class="card-header">
                         <div class="d-flex justify-content-between align-items-center">
                                 <h5 class="card-title mb-0">Academic Records & Documents</h5>
-                                <span class="meta-chip d-flex justify-content-end align-items-center mt-2">{{ $student->academics->count() }} Records</span>
+                                <span class="meta-chip d-flex justify-content-end align-items-center mt-2">{{ $student->academics->count() }} {{ Str::title(Str::plural('record', $student->academics->count())) }}</span>
                             </div>
                     </div>
                     <div class="card-body p-0">
@@ -82,7 +82,7 @@
                         <div class="card-header">
                             <div class="d-flex justify-content-between align-items-center">
                                 <h5 class="card-title mb-0">Admission Test Records</h5>
-                                <span class="meta-chip d-flex justify-content-end align-items-center mt-2">{{ $testCount }} Test</span>
+                                <span class="meta-chip d-flex justify-content-end align-items-center mt-2">{{ $testCount }} {{ Str::title(Str::plural('test', $testCount)) }}</span>
                             </div>
                         </div>
                         <div class="card-body p-0">

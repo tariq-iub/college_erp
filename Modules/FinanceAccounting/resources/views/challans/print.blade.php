@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Fee Voucher - {{ $challan->id }}</title>
+    <title>Fee Voucher - {{ $challan->challan_no }}</title>
     <style>
         @page { size: A4 landscape; margin: 8mm 6mm; }
         * { box-sizing: border-box; }
@@ -76,7 +76,7 @@
 @foreach (["Bank's Copy", "College's Copy", "Student's Copy"] as $copy)
     <td class="copy-cell {{ !$loop->last ? 'copy-divider' : '' }}">
         <div class="copy-title">1. {{ $copy }}</div>
-        <table class="voucher-meta"><tr><td>Voucher No.</td><td class="voucher-number">{{ $challan->id }}</td><td class="date-label">Dated: {{ $printedAt->format('d-m-Y') }}</td></tr></table>
+        <table class="voucher-meta"><tr><td>Voucher No.</td><td class="voucher-number">{{ $challan->challan_no }}</td><td class="date-label">Dated: {{ $printedAt->format('d-m-Y') }}</td></tr></table>
         <table class="institute" role="presentation"><tr>
             <td class="logo-cell">@if($logo)<img class="logo" src="{{ $logo }}" alt="Institute Logo">@endif</td>
             <td class="institution-name">{{ $institution?->name ?: 'Institute' }}@if($institution?->address)<br><span class="institution-address">{{ $institution->address }}</span>@endif @if($institution?->phone)<br><span class="contact">{{ $institution->phone }}</span>@endif</td>

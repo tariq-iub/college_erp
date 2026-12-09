@@ -9,7 +9,7 @@ use Modules\FacultyHR\Models\BiometricDevice;
 
 class BiometricDeviceController extends Controller
 {
-    public function index() { return view('facultyhr::attendance.devices', ['devices' => BiometricDevice::orderBy('name')->paginate(20)]); }
+    public function index() { return view('facultyhr::attendance.devices', ['devices' => BiometricDevice::orderBy('name')->paginate(20)->withQueryString()]); }
     public function store(Request $request) {
         $data = $request->validate(['name' => 'required|string|max:255', 'connection_type' => ['required', Rule::in(['tcp_ip', 'usb'])], 'ip_address' => 'nullable|required_if:connection_type,tcp_ip|ip', 'port' => 'required|integer|between:1,65535']);
         BiometricDevice::create($data + ['is_active' => true]);

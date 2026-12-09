@@ -4,6 +4,8 @@ Use Title Case for UI titles, headings, button labels, and navigation labels. Wr
 
 Use the Roles directory as the standard for data tables. Render directory and list tables with `<x-directory-table>`, place any search or header actions in its `tools` slot, and pass a paginator as `records` for record totals and pagination. Use Title Case column headings with `scope="col"`, right-aligned Actions with the existing `action-group` and `action-btn` classes, `<x-status-badge>` for record status, and `<x-directory-empty>` with the correct column count for empty results.
 
+Always show the shared pagination footer on paginated listings, including empty and single-page results. Use `<x-table-pagination-footer>` for listings that do not use `<x-directory-table>`, and preserve filter query strings in pagination links.
+
 Render directory table headings in uppercase using the shared directory-table styling, while retaining Title Case in the underlying labels.
 
 For directory pages, put a plus icon on the create/add action. Place the record-count pill beside the directory card title and align search and filter controls to the right. Include a search icon on search buttons. When a directory supports viewing deleted records, use the `show-deleted` option of `<x-page-header>` to place a highlighted/dimmed Show Deleted toggle immediately after Collapse Header. Preserve existing filters when toggling and preserve the toggle state when searching or paginating. Implement the filter and deleted-record handling on the server; never present a toggle that does not work.

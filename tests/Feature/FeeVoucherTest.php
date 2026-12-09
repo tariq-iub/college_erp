@@ -31,7 +31,7 @@ class FeeVoucherTest extends TestCase
         $challan->items()->create(['description' => 'First Installment', 'amount' => 10000]);
         $this->actingAs(User::factory()->create());
         $print = $this->get(route('challans.print', $challan));
-        $print->assertOk()->assertSee("Bank's Copy")->assertSee("College's Copy")->assertSee("Student's Copy")->assertSee('Example College')->assertSee('Example Bank')->assertDontSee('Inactive Bank')->assertSee('AC-0123')->assertSee('Ayesha Khan')->assertSee('COL-0123')->assertSee('First Installment')->assertSee('10,500.00')->assertSee('data:image/png;base64,', false)->assertSee('id="include-fine"', false);
+        $print->assertOk()->assertSee("Bank's Copy")->assertSee("College's Copy")->assertSee("Student's Copy")->assertSee('CH-TEST')->assertSee('Example College')->assertSee('Example Bank')->assertDontSee('Inactive Bank')->assertSee('AC-0123')->assertSee('Ayesha Khan')->assertSee('COL-0123')->assertSee('First Installment')->assertSee('10,500.00')->assertSee('data:image/png;base64,', false)->assertSee('id="include-fine"', false);
         $fine = $this->get(route('challans.print', ['challan' => $challan, 'include_fine' => 1]));
         $fine->assertOk()->assertSee('Late Payment Fine')->assertSee('Rs. 1,000');
         $pdf = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 1]));

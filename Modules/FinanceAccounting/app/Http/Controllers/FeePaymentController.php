@@ -45,12 +45,13 @@ class FeePaymentController extends Controller
     public function create(Request $request)
     {
         $unpaidChallans = FeeChallan::with(['enrollment.student', 'enrollment.sessionProgram.program'])
+            ->whereNull('ledger_amount')
             ->whereIn('status', ['unpaid', 'partial'])
             ->latest()
             ->get();
 
         $selectedChallan = $request->filled('challan_id')
-            ? FeeChallan::with(['enrollment.student', 'enrollment.sessionProgram.program', 'items'])->find($request->challan_id)
+            ? FeeChallan::with(['enrollment.student', 'enrollment.sessionProgram.program', 'items'])->whereNull('ledger_amount')->find($request->challan_id)
             : null;
 
         return view('financeaccounting::payments.create', compact('unpaidChallans', 'selectedChallan'));
@@ -69,6 +70,7 @@ class FeePaymentController extends Controller
         ]);
 
         $challan = FeeChallan::with(['items.installment', 'enrollment.feePackage'])->findOrFail($validated['fee_challan_id']);
+        if ($challan->ledger_amount !== null) return back()->with('error', 'Ledger challans must be paid from Student Ledgers.');
 
         if ((float) $validated['amount'] > round($challan->balance, 2)) {
             return back()

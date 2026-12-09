@@ -1,7 +1,7 @@
 # Final Validation Scenarios
 
 ## Scenario A — Finance Officer
-Role grants Dashboard + Finance + Payment Vouchers. User cannot access Users/Roles/Activity Logs because `EnsureMenuAccess` resolves the requested named route against effective menu patterns.
+Role grants Dashboard + Finance + Student Ledgers. User cannot access Users/Roles/Activity Logs because `EnsureMenuAccess` resolves the requested named route against effective menu patterns.
 
 ## Scenario B — Multi-role union
 `RbacAuthorizationTest::test_multi_role_menu_union_has_no_duplicates` proves overlapping menus collapse to unique effective IDs.
@@ -10,7 +10,7 @@ Role grants Dashboard + Finance + Payment Vouchers. User cannot access Users/Rol
 `DirectUrlSecurityTest` explicitly requests `/admin/users` as a reports-only user and expects 403 plus `unauthorized_access_attempt`.
 
 ## Scenario D — menu removed without logout
-`CacheInvalidationTest` warms authorization, detaches Payment Vouchers, invalidates role-member caches, and confirms access becomes false immediately.
+`CacheInvalidationTest` warms authorization, detaches a Student Ledgers grant, invalidates role-member caches, and confirms access becomes false immediately.
 
 ## Scenario E — inactive role
 `RbacAuthorizationTest::test_inactive_role_contributes_zero_permissions` confirms inactive roles contribute no permission.

@@ -4,6 +4,8 @@ namespace Modules\FinanceAccounting\Providers;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\FinanceAccounting\Models\ProgramEnrollment;
+use Modules\FinanceAccounting\Observers\StudentLedgerObserver;
 
 class FinanceAccountingServiceProvider extends ServiceProvider
 {
@@ -11,6 +13,7 @@ class FinanceAccountingServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations');
         $this->loadViewsFrom(__DIR__ . '/../../resources/views', 'financeaccounting');
+        ProgramEnrollment::observe(StudentLedgerObserver::class);
 
         Route::middleware('web')
             ->group(__DIR__ . '/../../routes/web.php');

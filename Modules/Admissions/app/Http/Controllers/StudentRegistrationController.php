@@ -50,7 +50,7 @@ class StudentRegistrationController extends Controller
         $data['registration_no'] ??= null; $data['roll_no'] ??= null;
         return $data;
     }
-    public function store(Request $request) { $registration = ProgramEnrollment::create($this->validated($request)); return redirect()->route('registrations.show', $registration)->with('success', 'Student registered successfully.'); }
+    public function store(Request $request) { $registration = DB::transaction(fn () => ProgramEnrollment::create($this->validated($request))); return redirect()->route('registrations.show', $registration)->with('success', 'Student registered successfully.'); }
     public function update(Request $request, ProgramEnrollment $registration) {
         $data = $this->validated($request, $registration);
         if ($registration->feePackage()->withTrashed()->exists() && ($registration->student_id != $data['student_id'] || $registration->session_program_id != $data['session_program_id'])) return back()->withInput()->with('error', 'Student and program cannot be changed after a fee package is assigned.');

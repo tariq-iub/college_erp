@@ -6,117 +6,56 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Modules\Academics\Models\AcademicSession;
+use Modules\Academics\Models\CatalogProgram;
 use Modules\DataLibrary\Models\Institution;
 use Modules\FinanceAccounting\Models\Bank;
 use Modules\FinanceAccounting\Models\FeeChallan;
-use Modules\FinanceAccounting\Models\FeeInstallment;
-use Modules\FinanceAccounting\Models\ProgramEnrollment;
 
 class FeeChallanController extends Controller
 {
     public function index(Request $request)
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'in:unpaid,partial,paid,cancelled'],
+            'program_id' => ['nullable', 'integer', 'min:1'],
+            'session_id' => ['nullable', 'integer', 'min:1'],
+            'due_from' => ['nullable', 'date'],
+            'due_to' => ['nullable', 'date', ...($request->filled('due_from') ? ['after_or_equal:due_from'] : [])],
+        ]);
         $query = FeeChallan::with([
             'enrollment.student',
             'enrollment.sessionProgram.program',
         ]);
         if ($request->boolean('show_deleted')) $query->withTrashed();
 
-        if ($request->filled('search')) {
-            $search = $request->search;
+        if (filled($filters['search'] ?? null)) {
+            $search = trim($filters['search']);
             $query->where(function ($q) use ($search) {
                 $q->where('challan_no', 'like', "%{$search}%")
                     ->orWhereHas('enrollment', function ($eq) use ($search) {
                         $eq->where('registration_no', 'like', "%{$search}%")
                             ->orWhere('roll_no', 'like', "%{$search}%")
-                            ->orWhereHas('student', fn ($sq) => $sq->whereNameMatches($search));
+                            ->orWhere('college_roll_number', 'like', "%{$search}%")
+                            ->orWhereHas('student', fn ($sq) => $sq->where(fn ($student) => $student->whereNameMatches($search)->orWhere('cnic', 'like', "%{$search}%")));
                     });
             });
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
+        $query->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['program_id'] ?? null, fn ($q, $id) => $q->whereHas('enrollment.sessionProgram', fn ($offering) => $offering->where('program_id', $id)))
+            ->when($filters['session_id'] ?? null, fn ($q, $id) => $q->whereHas('enrollment.sessionProgram', fn ($offering) => $offering->where('academic_session_id', $id)))
+            ->when($filters['due_from'] ?? null, fn ($q, $date) => $q->whereDate('due_date', '>=', $date))
+            ->when($filters['due_to'] ?? null, fn ($q, $date) => $q->whereDate('due_date', '<=', $date));
 
         $challans = $query->latest()->paginate(15)->withQueryString();
 
-        return view('financeaccounting::challans.index', compact('challans'));
-    }
-
-    public function create(Request $request)
-    {
-        $enrollments = ProgramEnrollment::with(['student', 'sessionProgram.program', 'feePackage.installments'])
-            ->where('status', 'active')
-            ->get();
-
-        $selectedEnrollment = null;
-        if ($request->filled('enrollment_id')) {
-            $selectedEnrollment = ProgramEnrollment::with([
-                'student',
-                'sessionProgram.academicSession',
-                'sessionProgram.program',
-                'feePackage.installments',
-            ])->find($request->enrollment_id);
-        }
-
-        return view('financeaccounting::challans.create', compact('enrollments', 'selectedEnrollment'));
-    }
-
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'program_enrollment_id' => ['required', 'exists:program_enrollments,id'],
-            'installment_ids'       => ['required', 'array', 'min:1'],
-            'installment_ids.*'     => ['required', 'exists:fee_installments,id'],
-            'issue_date'            => ['required', 'date'],
-            'due_date'              => ['required', 'date', 'after_or_equal:issue_date'],
-            'fine_amount'           => ['nullable', 'numeric', 'min:0'],
-            'remarks'               => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        $challan = DB::transaction(function () use ($validated) {
-            $installments = FeeInstallment::whereIn('id', $validated['installment_ids'])
-                ->whereIn('status', ['pending', 'partial'])
-                ->get();
-
-            abort_if($installments->isEmpty(), 422, 'Selected installments are already paid or have active challans.');
-
-            $subtotal = $installments->sum(fn ($inst) => $inst->balance);
-            $fine = (float) ($validated['fine_amount'] ?? 0);
-            $challanNo = 'CH-' . now()->format('Ym') . '-' . strtoupper(Str::random(6));
-
-            $challan = FeeChallan::create([
-                'challan_no'            => $challanNo,
-                'program_enrollment_id' => $validated['program_enrollment_id'],
-                'issue_date'            => $validated['issue_date'],
-                'due_date'              => $validated['due_date'],
-                'subtotal'              => $subtotal,
-                'fine_amount'           => $fine,
-                'total_amount'          => $subtotal + $fine,
-                'paid_amount'           => 0,
-                'status'                => 'unpaid',
-                'remarks'               => $validated['remarks'] ?? null,
-            ]);
-
-            foreach ($installments as $inst) {
-                $challan->items()->create([
-                    'fee_installment_id' => $inst->id,
-                    'description'        => $inst->title . ' (Due: ' . $inst->due_date->format('d M, Y') . ')',
-                    'amount'             => $inst->balance,
-                ]);
-
-                $inst->update(['status' => 'challan_generated']);
-            }
-
-            return $challan;
-        });
-
-        return redirect()
-            ->route('challans.show', $challan)
-            ->with('success', 'Fee challan generated successfully.');
+        $programs = CatalogProgram::withTrashed()->orderBy('title')->get(['id', 'title']);
+        $sessions = AcademicSession::withTrashed()->orderBy('name')->get(['id', 'name']);
+        return view('financeaccounting::challans.index', compact('challans', 'programs', 'sessions'));
     }
 
     public function show(FeeChallan $challan)
@@ -174,6 +113,7 @@ class FeeChallanController extends Controller
 
     public function destroy(FeeChallan $challan): RedirectResponse
     {
+        if ($challan->ledger_amount !== null) return back()->with('error', 'Ledger challans must be cancelled from Student Ledgers.');
         if ($challan->payments()->exists()) {
             return back()->with('error', 'Cannot cancel/delete a challan that already has payments.');
         }

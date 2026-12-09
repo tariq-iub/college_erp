@@ -79,7 +79,7 @@
                         <h2 class="fs-17 mb-1">Assigned Roles</h2>
                         <p class="text-secondary small mb-0">Effective navigation access is calculated from active roles.</p>
                     </div>
-                    <span class="meta-chip">{{ $user->roles->count() }} {{ Str::plural('role', $user->roles->count()) }}</span>
+                    <span class="meta-chip">{{ $user->roles->count() }} {{ Str::title(Str::plural('role', $user->roles->count())) }}</span>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">

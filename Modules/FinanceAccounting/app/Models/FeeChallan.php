@@ -21,6 +21,9 @@ class FeeChallan extends Model
         'paid_amount',
         'status',
         'remarks',
+        'ledger_amount',
+        'journal_entry_id',
+        'paid_at',
     ];
 
     protected $casts = [
@@ -30,6 +33,8 @@ class FeeChallan extends Model
         'fine_amount'  => 'decimal:2',
         'total_amount' => 'decimal:2',
         'paid_amount'  => 'decimal:2',
+        'ledger_amount' => 'integer',
+        'paid_at' => 'datetime',
     ];
 
     public function enrollment()

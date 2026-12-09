@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder {
         MisCitiesSeeder::class,
         AdminUserSeeder::class,
         ReligionSeeder::class,
+        \Modules\FinanceAccounting\Database\Seeders\LedgerAccountSeeder::class,
     ]);
 }
 }

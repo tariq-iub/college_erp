@@ -26,7 +26,7 @@
     <div class="card">
         <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-1"><h2 class="fs-17 mb-0">Menu Hierarchy</h2><span id="menu-result-count" class="meta-chip">{{ number_format($tree->total()) }} {{ Str::plural('menu group', $tree->total()) }}</span></div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1"><h2 class="fs-17 mb-0">Menu Hierarchy</h2><span id="menu-result-count" class="meta-chip">{{ number_format($tree->total()) }} {{ Str::title(Str::plural('menu group', $tree->total())) }}</span></div>
                 <p class="text-secondary small mb-0">Items are shown in configured sort order. Nested items inherit their visual placement from their parent.</p>
             </div>
             <form id="menu-search-form" method="GET" action="{{ route('admin.menus.index') }}" role="search">
@@ -54,12 +54,7 @@
                 @endforelse
             </div>
         </div>
-        @if ($tree->hasPages())
-            <div class="card-footer d-flex flex-wrap align-items-center gap-3">
-                <span class="text-secondary small">Showing {{ $tree->firstItem() }}–{{ $tree->lastItem() }} of {{ $tree->total() }} menu groups</span>
-                <div class="ms-auto">{{ $tree->onEachSide(1)->links() }}</div>
-            </div>
-        @endif
+        <x-table-pagination-footer :records="$tree" />
         </div>
     </div>
 </div>

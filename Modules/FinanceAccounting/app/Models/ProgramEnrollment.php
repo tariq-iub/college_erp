@@ -51,4 +51,9 @@ class ProgramEnrollment extends Model
     {
         return $this->hasMany(FeePayment::class);
     }
+
+    public function ledgerAccount()
+    {
+        return $this->hasOne(LedgerAccount::class, 'student_registration_id');
+    }
 }

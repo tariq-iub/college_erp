@@ -29,7 +29,7 @@ Foreign keys use database constraints; pivots enforce uniqueness.
 - students, student_academics, and addresses store student registration data. media stores polymorphic file references on the public media disk.
 - student_admission_tests records a student's test marks for an academic session and optional session program. Its module migration is not automatically loaded by the current Students provider.
 - program_enrollments links a student to a session program and stores registration, roll number, and status.
-- student_fee_packages and student_fee_package_items store the enrollment fee amounts and discounts. fee_installments stores the payment schedule.
+- Historical student_fee_packages, student_fee_package_items, and fee_installments are retained because existing installment challans and payments depend on them. Fee-package management is no longer exposed.
 - fee_challans and fee_challan_items represent billing against installments. fee_payments records challan payments and the receiving user.
 
 The FinanceAccounting provider loads its module migration directory. Refer to the migrations for foreign keys, unique constraints, and soft-delete columns.

@@ -16,6 +16,20 @@ class MenuSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_retired_fee_package_menu_is_hidden_and_its_grants_are_removed(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $role = Role::where('slug', 'report-viewer')->firstOrFail();
+        $menu = Menu::create(['slug' => 'enrollments', 'name' => 'Manage Fee Package', 'route_name' => 'enrollments.index', 'is_active' => true, 'is_visible' => true]);
+        $role->menus()->attach($menu);
+        $migration = require base_path('Modules/FinanceAccounting/database/migrations/2026_12_09_000002_remove_manage_fee_package_menu.php');
+        $migration->up();
+        $this->assertSoftDeleted('menus', ['id' => $menu->id]);
+        $this->assertDatabaseMissing('menu_role', ['menu_id' => $menu->id, 'role_id' => $role->id]);
+        $this->seed(MenuSeeder::class);
+        $this->assertFalse(Menu::where('slug', 'enrollments')->exists());
+    }
+
     public function test_database_seeder_runs_the_consolidated_menu_seeder(): void
     {
         $this->seed(DatabaseSeeder::class);
@@ -24,7 +38,8 @@ class MenuSeederTest extends TestCase
 
         $this->assertSame($count, Menu::withTrashed()->count());
         $this->assertDatabaseHas('menus', ['slug' => 'employees', 'route_name' => 'facultyhr.index']);
-        $this->assertDatabaseHas('menus', ['slug' => 'enrollments', 'route_name' => 'enrollments.index']);
+        $this->assertDatabaseHas('menus', ['slug' => 'challans', 'name' => 'Challan Directory']);
+        $this->assertDatabaseMissing('menus', ['slug' => 'enrollments', 'route_name' => 'enrollments.index']);
     }
 
     public function test_menu_seeder_covers_directories_and_preserves_ids_and_grants(): void
@@ -43,7 +58,7 @@ class MenuSeederTest extends TestCase
         $this->assertSame($count, Menu::withTrashed()->count());
         $this->assertSame($id, Menu::where('slug', 'academic-programs')->firstOrFail()->id);
         $this->assertTrue($role->menus()->whereKey($id)->exists());
-        foreach (['institutions', 'universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates', 'academic-programs', 'academic-sessions', 'session-programs', 'students', 'employees', 'designations', 'enrollments', 'challans', 'payments', 'banks', 'users', 'roles', 'menus', 'activity-logs'] as $slug) {
+        foreach (['institutions', 'universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates', 'academic-programs', 'academic-sessions', 'session-programs', 'students', 'employees', 'designations', 'challans', 'payments', 'banks', 'users', 'roles', 'menus', 'activity-logs'] as $slug) {
             $entry = Menu::where('slug', $slug)->firstOrFail();
             $this->assertTrue(Route::has($entry->route_name), $slug);
         }
