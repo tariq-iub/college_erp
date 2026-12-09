@@ -29,8 +29,10 @@
     @include('partials.topbar')
     @include('partials.sidebar')
 
-    <main class="page-wrapper" id="main-content" tabindex="-1">
-        @yield('content')
+    <main class="page-wrapper d-flex flex-column min-vh-100" id="main-content" tabindex="-1">
+        <div class="flex-grow-1">
+            @yield('content')
+        </div>
         @include('partials.footer')
     </main>
 </div>

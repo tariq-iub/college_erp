@@ -101,15 +101,33 @@ class DirectorySearchTest extends TestCase
         $this->seed(DemoSeeder::class);
         $this->actingAs(User::factory()->create());
         $student = Student::where('cnic', 'DEMO-STUDENT-001')->firstOrFail();
-        $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => SessionProgram::firstOrFail()->id, 'registration_no' => 'R-01', 'roll_no' => 'ROLL-01', 'enrollment_date' => '2026-11-01', 'status' => 'active']);
+        $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => SessionProgram::firstOrFail()->id, 'registration_no' => 'R-01', 'roll_no' => 'ROLL-01', 'college_roll_number' => 'COL-01', 'enrollment_date' => '2026-11-01', 'status' => 'active']);
+        $enrollment->feePackage()->create(['gross_amount' => 100, 'discount_amount' => 0, 'net_amount' => 100, 'paid_amount' => 0, 'status' => 'unpaid']);
         $challan = $enrollment->challans()->create(['challan_no' => 'CH-01', 'issue_date' => '2026-11-01', 'due_date' => '2026-12-01']);
         $payment = FeePayment::create(['fee_challan_id' => $challan->id, 'program_enrollment_id' => $enrollment->id, 'receipt_no' => 'RC-01', 'payment_date' => '2026-11-01', 'amount' => 10, 'payment_method' => 'cash']);
 
-        $this->get(route('enrollments.index', ['search' => 'Ayesha Khan']))->assertOk()->assertSee('R-01');
+        $this->get(route('enrollments.index', ['search' => 'Ayesha Khan']))->assertOk()
+            ->assertSeeInOrder(['Student</th>', 'Roll / Registration</th>', 'Ayesha Khan', 'DEMO-STUDENT-001', 'COL-01', 'R-01', 'ROLL-01'], false)
+            ->assertDontSee('>Reset</a>', false);
         $this->get(route('challans.index', ['search' => 'Ayesha Khan']))->assertOk()->assertSee('CH-01');
         $this->get(route('payments.index', ['search' => 'Ayesha Khan']))->assertOk()->assertSee('RC-01');
         $payment->delete();
         $this->get(route('payments.index', ['show_deleted' => 1, 'search' => 'Ayesha Khan']))->assertOk()->assertSee('RC-01')->assertSee('Deleted')->assertSee('aria-checked="true"', false);
+    }
+
+    public function test_fee_package_directory_shows_student_photo_and_fallback(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('media');
+        $this->seed(DemoSeeder::class);
+        $this->actingAs(User::factory()->create());
+        $students = Student::orderBy('id')->limit(2)->get();
+        $photo = $students[0]->addMedia(\Illuminate\Http\UploadedFile::fake()->image('student.jpg'));
+        $session = SessionProgram::firstOrFail();
+        foreach ($students as $index => $student) {
+            $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => $session->id, 'college_roll_number' => 'PHOTO-'.$index, 'enrollment_date' => '2026-11-01', 'status' => 'active']);
+            $enrollment->feePackage()->create(['gross_amount' => 100, 'discount_amount' => 0, 'net_amount' => 100, 'paid_amount' => 0, 'status' => 'unpaid']);
+        }
+        $this->get(route('enrollments.index'))->assertOk()->assertSee($photo->url)->assertSee('ti ti-user', false);
     }
 
     public function test_deleted_controls_on_hr_and_administration_directories(): void

@@ -20,7 +20,7 @@ class EnrollmentLedgerViewTest extends TestCase
         $enrollment = ProgramEnrollment::create([
             'student_id' => Student::where('cnic', 'DEMO-STUDENT-001')->firstOrFail()->id,
             'session_program_id' => SessionProgram::firstOrFail()->id,
-            'registration_no' => 'REG-001', 'roll_no' => 'ROLL-001',
+            'registration_no' => 'REG-001', 'roll_no' => 'ROLL-001', 'college_roll_number' => 'COLLEGE-001',
             'enrollment_date' => '2026-11-01', 'status' => 'active',
         ]);
         $this->actingAs(User::factory()->create());

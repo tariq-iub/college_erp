@@ -1,263 +1,106 @@
 @extends('layouts.app')
 
-@section('title', 'Register Student in Program')
+@section('title', 'Assign Fee Package')
+@section('page-title', 'Assign Fee Package')
 
 @section('content')
-    <div class="container-fluid py-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h4 class="mb-0">Register Student & Allocate Fee Package</h4>
-                <small class="text-muted">Enroll student into an offered session program, enter Registration/Roll No, and customize fee heads</small>
+<div class="content">
+    <x-page-header title="Assign Fee Package" subtitle="Choose a registered student and review their program fees.">
+        <x-slot:actions><a href="{{ route('enrollments.index') }}" class="btn btn-outline-secondary"><i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Back to Fee Packages</a></x-slot:actions>
+    </x-page-header>
+    @include('partials.alerts')
+
+    <form method="POST" action="{{ route('enrollments.store') }}">
+        @csrf
+        <section class="card mb-4" aria-labelledby="registered-student-title">
+            <div class="card-header d-flex flex-wrap align-items-center gap-3">
+                <span class="bg-primary bg-opacity-10 text-primary rounded p-2 d-inline-flex" aria-hidden="true"><i class="ti ti-user-check fs-20"></i></span>
+                <div><h2 id="registered-student-title" class="fs-17 mb-1">Registered Student</h2><p class="text-muted small mb-0">Choose a registration without an assigned fee package.</p></div>
             </div>
-            <a href="{{ route('enrollments.index') }}" class="btn btn-outline-secondary">Back to Enrollments</a>
-        </div>
-
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <form action="{{ route('enrollments.store') }}" method="POST">
-            @csrf
-
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-white fw-semibold">1. Student & Program Registration</div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="student_id" class="form-label">Select Student <span class="text-danger">*</span></label>
-                            <select id="student_id" name="student_id" class="form-select erp-select2" required>
-                                <option value="">-- Choose Student --</option>
-                                @foreach ($students as $student)
-                                    @php($studentName = mb_strtoupper(trim($student->first_name . ' ' . $student->last_name)))
-                                    <option value="{{ $student->id }}" data-name="{{ $studentName }}" data-cnic="{{ $student->cnic }}" data-photo="{{ $student->getFirstMediaUrl() }}" @selected(old('student_id') == $student->id)>
-                                        {{ $studentName }} {{ $student->cnic }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="session_program_id" class="form-label">Session Program <span class="text-danger">*</span></label>
-                            <select id="session_program_id" name="session_program_id" class="form-select erp-select2" required>
-                                <option value="">-- Choose Offered Program --</option>
-                                @foreach ($sessionPrograms as $sp)
-                                    <option value="{{ $sp->id }}" data-program="{{ $sp->program?->title ?? 'Program' }}" data-session="{{ $sp->academicSession?->name }}" data-university="{{ $sp->university?->name }}" @selected(old('session_program_id') == $sp->id)>
-                                        {{ $sp->program?->title }} — {{ $sp->academicSession?->name }} {{ $sp->university?->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-3">
-                            <label for="registration_no" class="form-label">Registration No <span class="text-danger">*</span></label>
-                            <input type="text" id="registration_no" name="registration_no" value="{{ old('registration_no') }}" class="form-control" placeholder="e.g., 2026-IUB-1045" required>
-                        </div>
-
-                        <div class="col-md-3">
-                            <label for="roll_no" class="form-label">Roll No <span class="text-danger">*</span></label>
-                            <input type="text" id="roll_no" name="roll_no" value="{{ old('roll_no') }}" class="form-control" placeholder="e.g., BSCS-F26-012" required>
-                        </div>
-
-                        <div class="col-md-3">
-                            <label for="enrollment_date" class="form-label">Enrollment Date <span class="text-danger">*</span></label>
-                            <input type="date" id="enrollment_date" name="enrollment_date" value="{{ old('enrollment_date', now()->format('Y-m-d')) }}" class="form-control" required>
-                        </div>
-
-                        <div class="col-md-3">
-                            <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
-                            <select id="status" name="status" class="form-select erp-select2" required>
-                                <option value="active" @selected(old('status', 'active') === 'active')>Active</option>
-                                <option value="frozen" @selected(old('status') === 'frozen')>Frozen</option>
-                            </select>
-                        </div>
-
-                        <div class="col-12">
-                            <label for="remarks" class="form-label">Remarks</label>
-                            <input type="text" id="remarks" name="remarks" value="{{ old('remarks') }}" class="form-control" placeholder="Optional admission or scholarship notes">
-                        </div>
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-8">
+                        <label for="enrollment_id" class="form-label">Student Registration <span class="text-danger">*</span></label>
+                        <select id="enrollment_id" name="enrollment_id" class="form-select erp-select2" required>
+                            <option value="">Select Student Registration</option>
+                            @foreach($registrations as $registration)
+                                @php
+                                    $studentName = mb_strtoupper(trim(($registration->student?->first_name ?? '').' '.($registration->student?->last_name ?? ''))) ?: 'STUDENT';
+                                    $rollNumber = $registration->college_roll_number ?: ($registration->roll_no ?: '—');
+                                    $programName = $registration->sessionProgram?->program?->title ?: '—';
+                                    $academicYear = $registration->sessionProgram?->academicSession?->name ?: '—';
+                                @endphp
+                                <option value="{{ $registration->id }}" data-session-program="{{ $registration->session_program_id }}" data-name="{{ $studentName }}" data-roll="{{ $rollNumber }}" data-program="{{ $programName }}" data-academic-year="{{ $academicYear }}" data-photo="{{ $registration->student?->getFirstMediaUrl() ?? '' }}" @selected(old('enrollment_id') == $registration->id)>{{ $studentName }} — {{ $rollNumber }} — {{ $programName }} — {{ $academicYear }}</option>
+                            @endforeach
+                        </select>
+                        @error('enrollment_id')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                        <div class="form-text">Search by student name, roll number, program, or academic year.</div>
                     </div>
+                    <div class="col-lg-4"><div class="bg-light rounded p-3 d-flex align-items-start gap-2 h-100"><i class="ti ti-info-circle text-primary fs-20" aria-hidden="true"></i><span class="small text-muted">The student's program determines the fee template shown below.</span></div></div>
                 </div>
             </div>
+        </section>
 
-            <div class="card shadow-sm">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <span class="fw-semibold">2. Program Fee Package (<span id="templateTitleLabel" class="text-primary">Select a session program above</span>)</span>
-                    <input type="hidden" name="fee_template_id" id="fee_template_id" value="{{ old('fee_template_id') }}">
-                </div>
-                <div class="card-body p-0">
-                    <div id="feeTemplateAlert" class="p-4 text-center text-muted">
-                        Select a Session Program to load its attached Fee Template and Fee Heads.
-                    </div>
-
-                    <div class="table-responsive d-none" id="feeHeadsTableWrapper">
-                        <table class="table table-bordered align-middle mb-0">
-                            <thead class="table-light">
-                            <tr>
-                                <th>Fee Head</th>
-                                <th style="width: 180px;">Standard Fee</th>
-                                <th style="width: 180px;">Discount / Waiver</th>
-                                <th style="width: 180px;">Net Payable</th>
-                            </tr>
-                            </thead>
-                            <tbody id="feeHeadsTbody"></tbody>
-                            <tfoot class="table-light fw-bold">
-                            <tr>
-                                <td class="text-end">Totals:</td>
-                                <td id="totalGrossCell">0.00</td>
-                                <td id="totalDiscountCell">0.00</td>
-                                <td id="totalNetCell" class="text-primary">0.00</td>
-                            </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </div>
-                <div class="card-footer bg-white d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">Save Enrollment & Fee Package</button>
-                    <a href="{{ route('enrollments.index') }}" class="btn btn-light">Cancel</a>
+        <section class="card" aria-labelledby="fee-package-title">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3"><span class="bg-primary bg-opacity-10 text-primary rounded p-2 d-inline-flex" aria-hidden="true"><i class="ti ti-receipt fs-20"></i></span><div><h2 id="fee-package-title" class="fs-17 mb-1">Program Fee Package</h2><p class="text-muted small mb-0">Review fee heads and adjust amounts or discounts.</p></div></div>
+                <span id="templateTitleLabel" class="meta-chip text-primary d-none"></span>
+                <input type="hidden" name="fee_template_id" id="fee_template_id" value="{{ old('fee_template_id') }}">
+            </div>
+            <div class="card-body">
+                <div class="bg-light rounded p-4 text-center" role="status"><i class="ti ti-file-invoice fs-1 text-primary" aria-hidden="true"></i><div id="feeTemplateAlert" class="text-muted mt-2">Select a student registration to load the fee template.</div></div>
+                <div class="table-responsive d-none" id="feeHeadsTableWrapper">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Fee Head</th><th scope="col">Standard Fee</th><th scope="col">Discount / Waiver</th><th scope="col">Net Payable</th></tr></thead>
+                        <tbody id="feeHeadsTbody"></tbody>
+                        <tfoot class="table-light fw-semibold"><tr><th scope="row">Totals</th><td id="totalGrossCell">0.00</td><td id="totalDiscountCell">0.00</td><td id="totalNetCell" class="text-primary">0.00</td></tr></tfoot>
+                    </table>
                 </div>
             </div>
-        </form>
-    </div>
-
-    <script>
-        async function loadProgramFeeTemplate(sessionProgramId) {
-            const alertBox = document.getElementById('feeTemplateAlert');
-            const wrapper = document.getElementById('feeHeadsTableWrapper');
-            const tbody = document.getElementById('feeHeadsTbody');
-            const titleLabel = document.getElementById('templateTitleLabel');
-            const templateInput = document.getElementById('fee_template_id');
-
-            if (!sessionProgramId) {
-                alertBox.classList.remove('d-none');
-                alertBox.textContent = 'Select a Session Program to load its attached Fee Template and Fee Heads.';
-                wrapper.classList.add('d-none');
-                tbody.innerHTML = '';
-                titleLabel.textContent = 'Select a session program above';
-                templateInput.value = '';
-                return;
-            }
-
-            alertBox.classList.remove('d-none');
-            alertBox.textContent = 'Loading fee template...';
-            wrapper.classList.add('d-none');
-
-            const url = "{{ route('enrollments.program-fee', ':id') }}".replace(':id', sessionProgramId);
-            const response = await fetch(url);
-            const data = await response.json();
-
-            if (!data.has_template || !data.heads.length) {
-                alertBox.textContent = data.message || 'No fee heads configured for this program.';
-                titleLabel.textContent = 'No Template Attached';
-                templateInput.value = '';
-                return;
-            }
-
-            templateInput.value = data.template_id;
-            titleLabel.textContent = data.template_title;
-            alertBox.classList.add('d-none');
-            wrapper.classList.remove('d-none');
-
-            tbody.innerHTML = data.heads.map((head, idx) => `
-        <tr>
-            <td>
-                <input type="hidden" name="items[${idx}][fee_head_id]" value="${head.fee_head_id}">
-                <span class="fw-semibold">${head.title}</span>
-                ${head.is_refundable ? '<span class="badge bg-info text-dark ms-1">Refundable</span>' : ''}
-                ${head.is_optional ? '<span class="badge bg-secondary ms-1">Optional</span>' : ''}
-            </td>
-            <td>
-                <input type="number" step="0.01" min="0" name="items[${idx}][amount]" value="${head.amount.toFixed(2)}" class="form-control form-control-sm fee-amount" oninput="recalculateFeeTotals()" required>
-            </td>
-            <td>
-                <input type="number" step="0.01" min="0" name="items[${idx}][discount]" value="0.00" class="form-control form-control-sm fee-discount" oninput="recalculateFeeTotals()">
-            </td>
-            <td class="fw-semibold fee-net">${head.amount.toFixed(2)}</td>
-        </tr>
-    `).join('');
-
-            recalculateFeeTotals();
-        }
-
-        function recalculateFeeTotals() {
-            let gross = 0, discount = 0, net = 0;
-            document.querySelectorAll('#feeHeadsTbody tr').forEach(row => {
-                const amt = parseFloat(row.querySelector('.fee-amount').value) || 0;
-                const disc = Math.min(amt, parseFloat(row.querySelector('.fee-discount').value) || 0);
-                const rowNet = amt - disc;
-                row.querySelector('.fee-net').textContent = rowNet.toFixed(2);
-                gross += amt;
-                discount += disc;
-                net += rowNet;
-            });
-            document.getElementById('totalGrossCell').textContent = gross.toFixed(2);
-            document.getElementById('totalDiscountCell').textContent = discount.toFixed(2);
-            document.getElementById('totalNetCell').textContent = net.toFixed(2);
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const initialSp = document.getElementById('session_program_id').value;
-            if (initialSp) loadProgramFeeTemplate(initialSp);
-        });
-    </script>
+            <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <span class="text-muted small"><i class="ti ti-info-circle me-1" aria-hidden="true"></i>Review the fees before saving.</span>
+                <div class="d-flex flex-wrap gap-2"><a href="{{ route('enrollments.index') }}" class="btn btn-outline-secondary">Cancel</a><button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-2" aria-hidden="true"></i>Save Fee Package</button></div>
+            </div>
+        </section>
+    </form>
+</div>
 @endsection
 
-@push('css')
-<link rel="stylesheet" href="{{ asset('assets/plugins/select2/css/select2.min.css') }}">
-@endpush
-
-@push('scripts')
-<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const options = {
-            width: '100%',
-            selectionCssClass: 'form-select erp-select2-selection',
-            dropdownCssClass: 'erp-select2-dropdown',
-        };
-
-        function renderStudent(item) {
-            if (!item.id) return item.text;
-            const option = item.element;
-            const row = $('<span>').addClass('d-flex align-items-center gap-2');
-            const avatar = $('<span>').addClass('erp-select2-avatar');
-            if (option.dataset.photo) {
-                avatar.append($('<img>').attr({ src: option.dataset.photo, alt: '' }));
-            } else {
-                avatar.append($('<i>').addClass('ti ti-user').attr('aria-hidden', 'true'));
-            }
-            const details = $('<span>').addClass('d-flex flex-column');
-            details.append($('<span>').addClass('fw-semibold').text(option.dataset.name));
-            details.append($('<small>').addClass('text-muted').text(option.dataset.cnic || '—'));
-            return row.append(avatar, details);
-        }
-
-        function renderProgram(item) {
-            if (!item.id) return item.text;
-            const data = item.element.dataset;
-            return $('<span>').addClass('d-flex flex-column')
-                .append($('<span>').addClass('fw-semibold').text(data.program))
-                .append($('<small>').addClass('text-muted').text([data.session, data.university].filter(Boolean).join(' • ')));
-        }
-
-        $('#student_id').select2({ ...options, templateResult: renderStudent,
-            templateSelection: item => item.id ? item.element.dataset.name : item.text });
-        $('#session_program_id').select2({ ...options, templateResult: renderProgram,
-            templateSelection: item => item.id ? item.element.dataset.program : item.text })
-            .on('change', function () { loadProgramFeeTemplate(this.value); });
-        $('#status').select2(options);
-
-        document.addEventListener('invalid', event => {
-            if (event.target.matches('select.erp-select2')) {
-                event.preventDefault();
-                $(event.target).select2('open');
-            }
-        }, true);
-    });
-</script>
-@endpush
+@push('css')<link rel="stylesheet" href="{{ asset('assets/plugins/select2/css/select2.min.css') }}">@endpush
+@push('scripts')<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script><script>
+$(function () {
+ const select = $('#enrollment_id'), body = document.getElementById('feeHeadsTbody'), alertBox = document.getElementById('feeTemplateAlert'), wrapper = document.getElementById('feeHeadsTableWrapper'), title = document.getElementById('templateTitleLabel'), template = document.getElementById('fee_template_id');
+ const previous = @json(old('items', [])); let requestVersion = 0;
+ function totals() { let gross = 0, discount = 0; body.querySelectorAll('tr').forEach(row => { const amount = Number(row.querySelector('.amount').value) || 0, reduction = Math.min(amount, Number(row.querySelector('.discount').value) || 0); row.querySelector('.net').textContent = (amount - reduction).toFixed(2); gross += amount; discount += reduction; }); document.getElementById('totalGrossCell').textContent = gross.toFixed(2); document.getElementById('totalDiscountCell').textContent = discount.toFixed(2); document.getElementById('totalNetCell').textContent = (gross-discount).toFixed(2); }
+ async function load(restore) {
+  const current = ++requestVersion, option = select[0].selectedOptions[0], id = option?.dataset.sessionProgram;
+  body.replaceChildren(); template.value = ''; title.textContent = ''; title.classList.add('d-none'); wrapper.classList.add('d-none'); alertBox.parentElement.classList.remove('d-none');
+  if (!id) { alertBox.textContent = 'Select a student registration to load the fee template.'; return; }
+  alertBox.textContent = 'Loading fee template...';
+  try { const response = await fetch(@json(route('enrollments.program-fee', ':id')).replace(':id', encodeURIComponent(id))); if (!response.ok) throw new Error(); const data = await response.json(); if (current !== requestVersion) return;
+   if (!data.has_template || !data.heads.length) { alertBox.textContent = data.message || 'No fee heads configured for this program.'; return; }
+   template.value = data.template_id; title.textContent = data.template_title; title.classList.remove('d-none'); alertBox.parentElement.classList.add('d-none'); wrapper.classList.remove('d-none');
+   data.heads.forEach((head, i) => { const old = restore ? previous.find(item => String(item.fee_head_id) === String(head.fee_head_id)) : null; const row = document.createElement('tr'); const label = document.createElement('td'); label.textContent = head.title; const hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = `items[${i}][fee_head_id]`; hidden.value = head.fee_head_id; label.append(hidden); row.append(label);
+    for (const [key, val] of [['amount', old?.amount ?? head.amount], ['discount', old?.discount ?? 0]]) { const cell = document.createElement('td'), input = document.createElement('input'); input.type = 'number'; input.step = '0.01'; input.min = '0'; input.name = `items[${i}][${key}]`; input.value = val; input.className = `form-control ${key}`; input.required = key === 'amount'; input.setAttribute('aria-label', `${head.title} ${key}`); input.addEventListener('input', totals); cell.append(input); row.append(cell); } const net = document.createElement('td'); net.className = 'net'; row.append(net); body.append(row); }); totals();
+  } catch { if (current === requestVersion) alertBox.textContent = 'Unable to load the fee template. Please try again.'; }
+ }
+ function registrationOption(item) {
+  if (!item.id) return item.text;
+  const data = item.element.dataset;
+  const thumbnail = $('<span>').addClass('d-inline-flex flex-shrink-0 align-items-center justify-content-center rounded bg-light text-secondary overflow-hidden').css({width:'48px',height:'48px'});
+  const fallback = () => thumbnail.empty().append($('<i>').addClass('ti ti-user fs-20').attr('aria-hidden', 'true'));
+  if (data.photo) {
+   const image = $('<img>').attr({src:data.photo, alt:''}).css({width:'100%',height:'100%',objectFit:'cover'}).on('error', fallback);
+   thumbnail.append(image);
+  } else fallback();
+  const details = $('<span>').addClass('d-flex flex-column');
+  details.append($('<span>').addClass('text-uppercase fw-bold').text(data.name));
+  details.append($('<small>').addClass('text-muted').text('Roll Number: ' + data.roll));
+  details.append($('<small>').addClass('text-muted').text('Program: ' + data.program));
+  details.append($('<small>').addClass('text-muted').text('Academic Year: ' + data.academicYear));
+  return $('<span>').addClass('d-flex align-items-center gap-3').append(thumbnail, details);
+ }
+ select.select2({width:'100%',selectionCssClass:'form-select erp-select2-selection',dropdownCssClass:'erp-select2-dropdown',templateResult:registrationOption,templateSelection:item => item.id ? `${item.element.dataset.name} — ${item.element.dataset.roll}` : item.text}).on('change', () => load(false)); if (select.val()) load(true);
+ document.addEventListener('invalid', e => { if(e.target.matches('select.erp-select2')) { e.preventDefault(); $(e.target).select2('open'); } }, true);
+});
+</script>@endpush

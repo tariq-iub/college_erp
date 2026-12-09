@@ -15,7 +15,9 @@ class MenuSeeder extends Seeder
             $library = $this->menu('data-library', 'Data Library', null, null, 'bi-collection', 14);
             $academics = $this->menu('academics', 'Academics', null, null, 'bi-mortarboard', 15);
             $admissions = $this->menu('admissions', 'Admissions', null, null, 'bi-person-lines-fill', 18);
-            $students = $this->menu('students', 'Students', 'students.index', 'students.*', 'bi-people', 10, $admissions);
+            $students = $this->menu('students', 'Student Directory', 'students.index', 'students.*', 'bi-people', 10, $admissions);
+            if ($students->name === 'Students') $students->update(['name' => 'Student Directory']);
+            $this->menu('student-registration', 'Student Registration', 'registrations.index', 'registrations.*', 'bi-person-check', 20, $admissions);
             if (! $admissions->trashed() && $students->parent_id !== $admissions->id) {
                 $students->update(['parent_id' => $admissions->id]);
                 app(\Modules\IdentityAccess\Services\RbacCacheService::class)->forgetAll();
@@ -58,12 +60,13 @@ class MenuSeeder extends Seeder
             foreach ([
                 ['finance-overview', 'Finance Overview', 'finance.index', 'finance.index', 'bi-speedometer2', 5],
                 ['payment-vouchers', 'Payment Vouchers', 'finance.payment-vouchers.index', 'finance.payment-vouchers.*', 'bi-receipt', 10],
-                ['enrollments', 'Student Enrollments', 'enrollments.index', 'enrollments.*', 'bi-person-check', 20],
+                ['enrollments', 'Manage Fee Package', 'enrollments.index', 'enrollments.*', 'bi-person-check', 20],
                 ['challans', 'Fee Challans', 'challans.index', 'challans.*', 'bi-file-earmark-text', 30],
                 ['payments', 'Fee Payments', 'payments.index', 'payments.*', 'bi-cash-coin', 40],
                 ['banks', 'Banks', 'finance.banks.index', 'finance.banks.*', 'bi-bank', 50],
             ] as [$slug, $name, $route, $pattern, $icon, $sort]) {
-                $this->menu($slug, $name, $route, $pattern, $icon, $sort, $finance);
+                $menu = $this->menu($slug, $name, $route, $pattern, $icon, $sort, $finance);
+                if ($slug === 'enrollments' && $menu->name === 'Student Enrollments') $menu->update(['name' => $name]);
             }
 
             $this->menu('employees', 'Employees', 'facultyhr.index', 'facultyhr.*', 'bi-people', 10, $hr);
@@ -78,6 +81,7 @@ class MenuSeeder extends Seeder
                 $this->menu($slug, $name, $route, $pattern, $icon, $sort, $admin);
             }
         });
+        app(\Modules\IdentityAccess\Services\RbacCacheService::class)->forgetAll();
     }
 
     private function menu(string $slug, string $name, ?string $route, ?string $pattern, string $icon, int $sort, ?Menu $parent = null): Menu

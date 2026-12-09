@@ -12,8 +12,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('student_id')->constrained('students')->cascadeOnDelete();
             $table->foreignId('session_program_id')->constrained('session_programs')->cascadeOnDelete();
-            $table->string('registration_no', 100)->unique();
-            $table->string('roll_no', 100);
+            $table->string('registration_no', 100)->nullable()->unique();
+            $table->string('roll_no', 100)->nullable();
+            $table->string('college_roll_number', 100);
             $table->date('enrollment_date');
             $table->string('status', 30)->default('active'); // active, completed, dropped, frozen
             $table->text('remarks')->nullable();

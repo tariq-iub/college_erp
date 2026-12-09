@@ -1,0 +1,53 @@
+<?php
+namespace Tests\Feature;
+
+use App\Models\User;
+use Database\Seeders\DemoSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Modules\Academics\Models\SessionProgram;
+use Modules\Admissions\Models\Student;
+use Modules\DataLibrary\Models\Institution;
+use Modules\FinanceAccounting\Models\Bank;
+use Modules\FinanceAccounting\Models\ProgramEnrollment;
+use Tests\TestCase;
+
+class FeeVoucherTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_print_and_pdf_use_matching_three_copy_data_and_optional_fine(): void
+    {
+        Storage::fake('media'); $this->seed(DemoSeeder::class);
+        $institution = Institution::firstOrFail();
+        $institution->update(['name' => 'Example College', 'address' => 'Main Road', 'phone' => '03001234567', 'is_active' => true]);
+        $institution->addMedia(UploadedFile::fake()->image('logo.png', 64, 64));
+        Bank::create(['bank_name' => 'Inactive Bank', 'branch_code' => '01', 'account_title' => 'Old', 'account_number' => 'NO-1', 'is_active' => false, 'is_collection_account' => true]);
+        Bank::create(['bank_name' => 'Example Bank', 'branch_code' => '02', 'account_title' => 'College', 'account_number' => 'AC-0123', 'is_active' => true, 'is_collection_account' => true]);
+        $student = Student::where('cnic', 'DEMO-STUDENT-001')->firstOrFail();
+        $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => SessionProgram::firstOrFail()->id, 'college_roll_number' => 'COL-0123', 'enrollment_date' => '2026-12-01', 'status' => 'active']);
+        $challan = $enrollment->challans()->create(['challan_no' => 'CH-TEST', 'issue_date' => '2026-12-01', 'due_date' => '2026-12-10', 'subtotal' => 10000, 'fine_amount' => 500, 'total_amount' => 10500, 'paid_amount' => 0, 'status' => 'unpaid']);
+        $challan->items()->create(['description' => 'First Installment', 'amount' => 10000]);
+        $this->actingAs(User::factory()->create());
+        $print = $this->get(route('challans.print', $challan));
+        $print->assertOk()->assertSee("Bank's Copy")->assertSee("College's Copy")->assertSee("Student's Copy")->assertSee('Example College')->assertSee('Example Bank')->assertDontSee('Inactive Bank')->assertSee('AC-0123')->assertSee('Ayesha Khan')->assertSee('COL-0123')->assertSee('First Installment')->assertSee('10,500.00')->assertSee('data:image/png;base64,', false)->assertSee('id="include-fine"', false);
+        $fine = $this->get(route('challans.print', ['challan' => $challan, 'include_fine' => 1]));
+        $fine->assertOk()->assertSee('Late Payment Fine')->assertSee('Rs. 1,000');
+        $pdf = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 1]));
+        $pdf->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $pdf->getContent());
+        $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $pdf->getContent()));
+        $withoutFine = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 0]));
+        $withoutFine->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $withoutFine->getContent()));
+        foreach (range(2, 8) as $number) $challan->items()->create(['description' => 'Fee item '.$number, 'amount' => 0]);
+        $longPdf = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 1]));
+        $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $longPdf->getContent()));
+    }
+
+    public function test_challan_routes_require_authentication(): void
+    {
+        $this->get('/challans/1/download-pdf')->assertRedirect(route('login'));
+    }
+}

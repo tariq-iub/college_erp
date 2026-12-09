@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Academics\Models\SessionProgram;
 use Modules\Admissions\Models\Student;
 use Tests\TestCase;
+use Modules\IdentityAccess\Models\Role;
 
 class EnrollmentCreateSelectTest extends TestCase
 {
@@ -23,8 +24,10 @@ class EnrollmentCreateSelectTest extends TestCase
         $photo = $student->addMedia(UploadedFile::fake()->image('student.jpg'));
         $offering = SessionProgram::with(['program', 'academicSession', 'university'])->firstOrFail();
 
-        $this->actingAs(User::factory()->create())
-            ->get(route('enrollments.create'))
+        $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
+        $user = User::factory()->create(); $user->roles()->attach($role);
+        $this->actingAs($user)
+            ->get(route('registrations.create'))
             ->assertOk()
             ->assertSee('data-name="AYESHA KHAN"', false)
             ->assertSee('data-cnic="DEMO-STUDENT-001"', false)

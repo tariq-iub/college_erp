@@ -3,6 +3,12 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Admissions\Http\Controllers\StudentDirectoryController;
 use Modules\Admissions\Http\Controllers\StudentDocumentController;
+use Modules\Admissions\Http\Controllers\StudentRegistrationController;
+
+Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
+    Route::post('registrations/{id}/restore', [StudentRegistrationController::class, 'restore'])->name('registrations.restore');
+    Route::resource('registrations', StudentRegistrationController::class);
+});
 
 Route::middleware(['auth', 'active.user', 'menu.access'])
     ->prefix('students')

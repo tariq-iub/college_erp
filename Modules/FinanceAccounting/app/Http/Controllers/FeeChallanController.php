@@ -7,6 +7,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Modules\DataLibrary\Models\Institution;
+use Modules\FinanceAccounting\Models\Bank;
 use Modules\FinanceAccounting\Models\FeeChallan;
 use Modules\FinanceAccounting\Models\FeeInstallment;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
@@ -128,17 +132,44 @@ class FeeChallanController extends Controller
         return view('financeaccounting::challans.show', compact('challan'));
     }
 
-    public function print(FeeChallan $challan)
+    public function print(Request $request, FeeChallan $challan)
+    {
+        return view('financeaccounting::challans.print', $this->voucherData($challan, $request->boolean('include_fine')) + ['isPdf' => false]);
+    }
+
+    public function downloadPdf(Request $request, FeeChallan $challan)
+    {
+        $data = $this->voucherData($challan, $request->boolean('include_fine')) + ['isPdf' => true];
+        return Pdf::loadView('financeaccounting::challans.print', $data)->setPaper('a4', 'landscape')->download('fee-voucher-'.$challan->id.'.pdf');
+    }
+
+    private function voucherData(FeeChallan $challan, bool $includeFine): array
     {
         $challan->load([
             'enrollment.student',
             'enrollment.sessionProgram.academicSession',
             'enrollment.sessionProgram.program',
             'enrollment.sessionProgram.university',
-            'items',
+            'items.installment',
         ]);
-
-        return view('financeaccounting::challans.print', compact('challan'));
+        $institution = Institution::with('media')->orderByDesc('is_active')->orderBy('id')->first();
+        $bank = Bank::where('is_active', true)->where('is_collection_account', true)->orderBy('id')->first();
+        $logo = null;
+        $media = $institution?->media->first();
+        if ($media && Storage::disk('media')->exists($media->file_name)) {
+            $contents = Storage::disk('media')->get($media->file_name);
+            $imageInfo = @getimagesizefromstring($contents);
+            if ($imageInfo && in_array($imageInfo['mime'], ['image/png', 'image/jpeg', 'image/gif'], true)) {
+                $logo = 'data:'.$imageInfo['mime'].';base64,'.base64_encode($contents);
+            } elseif ($imageInfo && $imageInfo['mime'] === 'image/webp' && function_exists('imagecreatefromstring')) {
+                $image = @imagecreatefromstring($contents);
+                if ($image) {
+                    ob_start(); imagepng($image); $png = ob_get_clean(); imagedestroy($image);
+                    $logo = 'data:image/png;base64,'.base64_encode($png);
+                }
+            }
+        }
+        return compact('challan', 'institution', 'bank', 'logo', 'includeFine') + ['printedAt' => now()];
     }
 
     public function destroy(FeeChallan $challan): RedirectResponse

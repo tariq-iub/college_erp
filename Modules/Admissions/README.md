@@ -6,4 +6,6 @@ Student personal information, qualifications, addresses, emergency contacts, and
 
 Admission-test marks support academic sessions, session programs, and optional result-card uploads. FinanceAccounting retains its enrollment and student fee workflows.
 
+Student Registration records a student, offered program, registration date, college roll number, optional university registration and roll numbers, status, and remarks. It uses the existing program enrollment records without requiring a fee package. Finance assigns packages separately. After a package exists, the student and program cannot be changed; registrations with payments cannot be deleted. Grant the Student Registration menu to the appropriate roles.
+
 The student directory's records menu opens Student Documents and Admission Tests. Student Documents lists active Data Library document types and any previously uploaded inactive or deleted types. Users with Students access can upload or replace a JPG, PNG, WebP, or PDF file up to 5 MB for each type. Files are stored on the private local disk and served through authorized student routes; student photos continue to use the existing media system.

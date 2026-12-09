@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Students')
-@section('page-title', 'Students')
+@section('title', 'Student Directory')
+@section('page-title', 'Student Directory')
 
 @section('content')
     <div class="content">
-        <x-page-header title="Students" :show-deleted="true">
+        <x-page-header title="Student Directory" :show-deleted="true">
             <x-slot:actions>
                 <a href="{{ route('students.wizard.create') }}" class="btn btn-primary">
                     <i class="ti ti-user-plus me-2" aria-hidden="true"></i>Create Student
@@ -15,7 +15,7 @@
 
         @include('partials.alerts')
 
-        <x-directory-table title="Student Directory" :records="$students" record-label="student">
+        <x-directory-table title="Student List" :records="$students" record-label="student">
             <x-slot:tools>
                 <x-directory-search :action="route('students.index')" placeholder="Search name, CNIC, or contact" />
             </x-slot:tools>

@@ -17,6 +17,7 @@ class ProgramEnrollment extends Model
         'session_program_id',
         'registration_no',
         'roll_no',
+        'college_roll_number',
         'enrollment_date',
         'status',
         'remarks',

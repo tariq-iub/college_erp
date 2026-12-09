@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\FinanceAccounting\Http\Controllers\ProgramEnrollmentController;
+use Modules\FinanceAccounting\Http\Controllers\FeePackageController;
 use Modules\FinanceAccounting\Http\Controllers\FeeInstallmentController;
 use Modules\FinanceAccounting\Http\Controllers\FeeChallanController;
 use Modules\FinanceAccounting\Http\Controllers\FeePaymentController;
@@ -16,9 +16,9 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('finance')->na
 Route::middleware(['auth', 'active.user'])
     ->group(function () {
         // 1. Student Program Registration + Fee Package Assignment
-        Route::get('enrollments/session-program-fee/{sessionProgram}', [ProgramEnrollmentController::class, 'getProgramFeeTemplate'])
+        Route::get('enrollments/session-program-fee/{sessionProgram}', [FeePackageController::class, 'getProgramFeeTemplate'])
             ->name('enrollments.program-fee');
-        Route::resource('enrollments', ProgramEnrollmentController::class);
+        Route::resource('enrollments', FeePackageController::class)->except('destroy');
 
         // 2. Fee Installments
         Route::get('fee-packages/{package}/installments', [FeeInstallmentController::class, 'index'])
@@ -29,6 +29,8 @@ Route::middleware(['auth', 'active.user'])
         // 3. Fee Challans & Printable Voucher
         Route::get('challans/{challan}/print', [FeeChallanController::class, 'print'])
             ->name('challans.print');
+        Route::get('challans/{challan}/download-pdf', [FeeChallanController::class, 'downloadPdf'])
+            ->name('challans.download-pdf');
         Route::resource('challans', FeeChallanController::class)
             ->only(['index', 'create', 'store', 'show', 'destroy']);
 

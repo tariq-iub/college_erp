@@ -19,7 +19,7 @@
                     <a href="{{ route('installments.index', $pkg) }}" class="btn btn-outline-primary"><i class="ti ti-calendar-event me-1" aria-hidden="true"></i>Manage Installments</a>
                     <a href="{{ route('challans.create', ['enrollment_id' => $enrollment->id]) }}" class="btn btn-primary"><i class="ti ti-file-plus me-1" aria-hidden="true"></i>Generate Challan</a>
                 @endif
-                <a href="{{ route('enrollments.index') }}" class="btn btn-outline-secondary">Back to Enrollments</a>
+                <a href="{{ route('enrollments.index') }}" class="btn btn-outline-secondary">Back to Fee Packages</a>
             </div>
         </x-slot:actions>
     </x-page-header>
@@ -36,7 +36,7 @@
                 <div class="col-sm-6 col-xl-3"><div class="text-secondary small">Student</div><div class="fw-semibold text-gray-9">{{ $studentName }}</div></div>
                 <div class="col-sm-6 col-xl-3"><div class="text-secondary small">Registration No</div><div class="fw-semibold text-gray-9">{{ $enrollment->registration_no }}</div></div>
                 <div class="col-sm-6 col-xl-3"><div class="text-secondary small">Roll No</div><div class="fw-semibold text-gray-9">{{ $enrollment->roll_no }}</div></div>
-                <div class="col-sm-6 col-xl-3"><div class="text-secondary small">Enrollment Date</div><div class="fw-semibold text-gray-9">{{ $enrollment->enrollment_date?->format('d M Y') ?? '—' }}</div></div>
+                <div class="col-sm-6 col-xl-3"><div class="text-secondary small">Registration Date</div><div class="fw-semibold text-gray-9">{{ $enrollment->enrollment_date?->format('d M Y') ?? '—' }}</div></div>
                 <div class="col-sm-6 col-xl-3"><div class="text-secondary small">Program</div><div class="fw-semibold text-gray-9">{{ $offering?->program?->title ?? '—' }}</div></div>
                 <div class="col-sm-6 col-xl-3"><div class="text-secondary small">Academic Session</div><div class="fw-semibold text-gray-9">{{ $offering?->academicSession?->name ?? '—' }}</div></div>
                 <div class="col-sm-6 col-xl-3"><div class="text-secondary small">University</div><div class="fw-semibold text-gray-9">{{ $offering?->university?->name ?? '—' }}</div></div>
