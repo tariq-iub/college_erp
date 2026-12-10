@@ -15,13 +15,8 @@ class MenuSeeder extends Seeder
             $library = $this->menu('data-library', 'Data Library', null, null, 'bi-collection', 14);
             $academics = $this->menu('academics', 'Academics', null, null, 'bi-mortarboard', 15);
             $admissions = $this->menu('admissions', 'Admissions', null, null, 'bi-person-lines-fill', 18);
-            $students = $this->menu('students', 'Student Directory', 'students.index', 'students.*', 'bi-people', 10, $admissions);
-            if ($students->name === 'Students') $students->update(['name' => 'Student Directory']);
+            $this->menu('students', 'Student Directory', 'students.index', 'students.*', 'bi-people', 10, $admissions);
             $this->menu('student-registration', 'Student Registration', 'registrations.index', 'registrations.*', 'bi-person-check', 20, $admissions);
-            if (! $admissions->trashed() && $students->parent_id !== $admissions->id) {
-                $students->update(['parent_id' => $admissions->id]);
-                app(\Modules\IdentityAccess\Services\RbacCacheService::class)->forgetAll();
-            }
             $finance = $this->menu('finance', 'Finance', 'finance.index', 'finance.index', 'bi-cash-stack', 20);
             $hr = $this->menu('faculty-hr', 'Faculty and HR', null, null, 'bi-person-workspace', 25);
             $this->menu('reports', 'Reports', 'reports.index', 'reports.*', 'bi-bar-chart', 30);
@@ -38,8 +33,7 @@ class MenuSeeder extends Seeder
                 ['student-document-types', 'Student Documents', 'student-document-types', 'bi-file-earmark-text'],
                 ['expense-heads', 'Expense Heads', 'expense-heads', 'bi-wallet2'],
             ] as $index => [$slug, $name, $route, $icon]) {
-                $menu = $this->menu($slug, $name, "$route.index", "$route.*", $icon, ($index + 1) * 10, $library);
-                if (! $library->trashed() && $menu->parent_id !== $library->id) $menu->update(['parent_id' => $library->id]);
+                $this->menu($slug, $name, "$route.index", "$route.*", $icon, ($index + 1) * 10, $library);
             }
 
             foreach ([
@@ -47,28 +41,18 @@ class MenuSeeder extends Seeder
                 ['academic-programs', 'Programs', 'academics.programs', 'bi-book', 40],
                 ['session-programs', 'Affiliated Programs', 'session-programs', 'bi-journal-check', 50],
             ] as [$slug, $name, $route, $icon, $sort]) {
-                $menu = $this->menu($slug, $name, "$route.index", "$route.*", $icon, $sort, $academics);
-                if (! $academics->trashed() && in_array($slug, ['academic-programs', 'academic-sessions'], true) && $menu->parent_id !== $academics->id) {
-                    $menu->update(['parent_id' => $academics->id]);
-                }
-                $menu->update(['name' => $name, 'sort_order' => $sort]);
-            }
-
-            if (in_array($students->route_name, ['students.wizard.create', 'students.wizard.index'], true)) {
-                $students->update(['route_name' => 'students.index', 'route_pattern' => 'students.*']);
+                $this->menu($slug, $name, "$route.index", "$route.*", $icon, $sort, $academics);
             }
 
             foreach ([
-                ['finance-overview', 'Finance Overview', 'finance.index', 'finance.index', 'bi-speedometer2', 5],
-                ['student-ledgers', 'Student Ledgers', 'finance.ledgers.index', 'finance.ledgers.*', 'bi-journal-text', 10],
-                ['expense-management', 'Expense Management', 'finance.expenses.index', 'finance.expenses.*', 'bi-receipt', 15],
-                ['vendors', 'Vendors', 'finance.vendors.index', 'finance.vendors.*', 'bi-building', 16],
-                ['challans', 'Challan Directory', 'challans.index', 'challans.*', 'bi-file-earmark-text', 30],
-                ['payments', 'Fee Payments', 'payments.index', 'payments.*', 'bi-cash-coin', 40],
-                ['banks', 'Banks', 'finance.banks.index', 'finance.banks.*', 'bi-bank', 50],
+                ['finance-overview', 'Finance Overview', 'finance.index', 'finance.index', 'bi-speedometer2', 10],
+                ['banks', 'Banks', 'finance.banks.index', 'finance.banks.*', 'bi-bank', 20],
+                ['student-ledgers', 'Student Ledgers', 'finance.ledgers.index', 'finance.ledgers.*', 'bi-journal-text', 30],
+                ['challans', 'Challan Directory', 'challans.index', 'challans.*', 'bi-file-earmark-text', 40],
+                ['vendors', 'Vendors', 'finance.vendors.index', 'finance.vendors.*', 'bi-building', 50],
+                ['expense-management', 'Expense Management', 'finance.expenses.index', 'finance.expenses.*', 'bi-receipt', 60],
             ] as [$slug, $name, $route, $pattern, $icon, $sort]) {
-                $menu = $this->menu($slug, $name, $route, $pattern, $icon, $sort, $finance);
-                if ($slug === 'challans' && $menu->name === 'Fee Challans') $menu->update(['name' => $name]);
+                $this->menu($slug, $name, $route, $pattern, $icon, $sort, $finance);
             }
 
             $this->menu('employees', 'Employees', 'facultyhr.index', 'facultyhr.*', 'bi-people', 10, $hr);
@@ -88,10 +72,14 @@ class MenuSeeder extends Seeder
 
     private function menu(string $slug, string $name, ?string $route, ?string $pattern, string $icon, int $sort, ?Menu $parent = null): Menu
     {
-        return Menu::withTrashed()->firstOrCreate(['slug' => $slug], [
-            'parent_id' => $parent?->id, 'name' => $name, 'route_name' => $route,
-            'route_pattern' => $pattern, 'icon' => $icon, 'sort_order' => $sort,
-            'is_active' => true, 'is_visible' => true,
+        $existing = Menu::withTrashed()->where('slug', $slug)->first();
+        if ($existing?->trashed()) return $existing;
+
+        return Menu::updateOrCreate(['slug' => $slug], [
+            'parent_id' => $parent?->trashed() ? $existing?->parent_id : $parent?->id,
+            'name' => $name, 'route_name' => $route, 'route_pattern' => $pattern,
+            'route_parameters' => null, 'icon' => $icon, 'sort_order' => $sort,
+            'is_active' => $existing?->is_active ?? true, 'is_visible' => $existing?->is_visible ?? true,
         ]);
     }
 }

@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\FinanceAccounting\Http\Controllers\FeeChallanController;
-use Modules\FinanceAccounting\Http\Controllers\FeePaymentController;
 use Modules\FinanceAccounting\Http\Controllers\BankController;
 use Modules\FinanceAccounting\Http\Controllers\StudentLedgerController;
 use Modules\FinanceAccounting\Http\Controllers\VendorController;
@@ -44,9 +43,4 @@ Route::middleware(['auth', 'active.user'])
         Route::resource('challans', FeeChallanController::class)
             ->only(['index', 'show', 'destroy']);
 
-        // 4. Fee Payments & Receipts
-        Route::get('payments/{payment}/receipt', [FeePaymentController::class, 'receipt'])
-            ->name('payments.receipt');
-        Route::resource('payments', FeePaymentController::class)
-            ->only(['index', 'create', 'store', 'show', 'destroy']);
     });

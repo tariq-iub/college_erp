@@ -57,7 +57,7 @@ class StudentRegistrationController extends Controller
         $registration->update($data); return redirect()->route('registrations.show', $registration)->with('success', 'Student registration updated successfully.');
     }
     public function destroy(ProgramEnrollment $registration) {
-        if ($registration->payments()->exists()) return back()->with('error', 'Cannot delete a registration that already has recorded fee payments.');
+        if ($registration->hasRecordedPayments()) return back()->with('error', 'Cannot delete a registration that already has recorded fee payments.');
         $registration->delete(); return redirect()->route('registrations.index')->with('success', 'Student registration deleted successfully.');
     }
     public function restore(int $id) { ProgramEnrollment::onlyTrashed()->findOrFail($id)->restore(); return back()->with('success', 'Student registration restored successfully.'); }

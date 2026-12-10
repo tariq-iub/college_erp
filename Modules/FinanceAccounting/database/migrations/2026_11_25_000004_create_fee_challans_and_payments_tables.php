@@ -33,26 +33,10 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('fee_payments', function (Blueprint $table) {
-            $table->id();
-            $table->string('receipt_no', 50)->unique();
-            $table->foreignId('fee_challan_id')->constrained('fee_challans')->cascadeOnDelete();
-            $table->foreignId('program_enrollment_id')->constrained('program_enrollments')->cascadeOnDelete();
-            $table->date('payment_date');
-            $table->decimal('amount', 12, 2);
-            $table->string('payment_method', 30)->default('bank'); // bank, cash, online
-            $table->string('bank_name')->nullable();
-            $table->string('reference_no')->nullable();
-            $table->foreignId('received_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->text('remarks')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('fee_payments');
         Schema::dropIfExists('fee_challan_items');
         Schema::dropIfExists('fee_challans');
     }

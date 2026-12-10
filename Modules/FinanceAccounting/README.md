@@ -1,6 +1,6 @@
 # Student Finance
 
-FinanceAccounting is enabled. Its service provider registers module migrations, views, and web routes. The implemented workflow covers banks, student ledgers, challans, and payments.
+FinanceAccounting is enabled. Its service provider registers module migrations, views, and web routes. The implemented workflow covers banks, student ledgers, challans, expenses, and expense payment vouchers.
 
 ## Banks
 
@@ -20,7 +20,7 @@ Add Fee Charge offers a manual entry or the registered program's fee template. T
 
 New ledger challans use a transactionally locked yearly number sequence in `YYYY0001` format, limited to 9,999 numbers per year. Existing challan numbers are retained, including in voucher previews and PDFs. The ledger migration must be applied before issuing new challans because it creates the sequence table.
 
-Posted entries and lines cannot be changed or deleted through the models; SQLite, MySQL, and PostgreSQL also have database triggers enforcing immutability. Corrections use `StudentLedgerService::postAdjustment`. This ledger starts with no imported historical charges or payments; existing fee packages, installment challans, and payments remain in the original workflow and are not included in these balances. Multiple unpaid ledger challans can be issued against the same balance, but a payment is rejected if the balance has since fallen below its amount. Assign Student Ledgers menu access to the appropriate roles after migration.
+Posted entries and lines cannot be changed or deleted through the models; SQLite, MySQL, and PostgreSQL also have database triggers enforcing immutability. Corrections use `StudentLedgerService::postAdjustment`. Historical fee packages, installment challans, and legacy payments are not automatically imported into Student Ledger balances. Multiple unpaid ledger challans can be issued against the same balance, but a payment is rejected if the balance has since fallen below its amount. Assign Student Ledgers menu access to the appropriate roles after migration.
 
 ## Workflow
 
@@ -28,7 +28,7 @@ Posted entries and lines cannot be changed or deleted through the models; SQLite
 2. Open Finance → Student Ledgers to post fees and discounts, generate a full or partial challan, and record payment.
 
 The original program-enrollment migration now defines nullable university registration and roll numbers and a required `college_roll_number`. Laravel does not rerun edited migrations on existing databases; existing installations need a separately planned schema change and a college roll number for every existing registration before using this version.
-Existing installment challans and schedules remain available for payment reconciliation. Recording or reversing a legacy payment continues to update its linked installments and package totals. New challans are generated from Student Ledgers; the standalone challan creation workflow has been removed.
+Existing installment challans and schedules are retained. The standalone Fee Payments collection and receipt workflow has been removed; new student-ledger challans are generated and paid from Student Ledgers. Legacy installment challans cannot be collected through the removed workflow.
 
 Challan preview at `/challans/{id}/print` provides three landscape A4 copies and a PDF download. The optional late-fine schedule is informational and does not change the stored fine or total. The voucher uses the current institution and the first active collection bank; missing configuration is indicated in the preview. Challan items currently represent installments rather than individual fee-head allocations, and neither semester nor residential status is stored on the enrollment, so those fields cannot be inferred and display a dash.
 
@@ -40,8 +40,8 @@ Enrollment statuses are active, completed, dropped, and frozen. Package and chal
 
 ## Routes and current boundaries
 
-Challan and payment routes use web, auth, and active-user middleware, but not menu-access middleware. Student Ledger and bank routes also use menu-access middleware. `MenuSeeder` no longer creates a fee-package menu; the cleanup migration removes the retired menu's grants and hides the entry for existing installations.
+Challan routes use web, auth, and active-user middleware, but not menu-access middleware. Student Ledger, expense management, and bank routes also use menu-access middleware. `MenuSeeder` no longer creates fee-package or Fee Payments menus; cleanup migrations remove their grants and hide the retired entries for existing installations.
 
-Legacy challan and payment controllers update historical fee records but do not post to the separate Student Ledger. Their simultaneous operations are not concurrency-safe. Challan creation filters selected installments by status but does not verify that every submitted installment belongs to the selected enrollment. Challan and payment directory searches use the student's first and last names. Payment allocation and reversal should be verified for fines and multiple payments before operational use.
+Existing installations retain historical `fee_payments` data; fresh installations no longer create that table. A read-only guard checks legacy records when present to prevent deletion of paid challans and registrations. No legacy payments are migrated or removed automatically.
 
-Module migrations create program_enrollments, student_fee_packages, student_fee_package_items, fee_installments, fee_challans, fee_challan_items, and fee_payments. Several records use soft deletion. Registration number and enrollment/session-program combinations have database uniqueness constraints that remain in effect for soft-deleted records.
+Module migrations create program_enrollments, student_fee_packages, student_fee_package_items, fee_installments, fee_challans, and fee_challan_items. Several records use soft deletion. Registration number and enrollment/session-program combinations have database uniqueness constraints that remain in effect for soft-deleted records.

@@ -47,13 +47,14 @@ class ProgramEnrollment extends Model
         return $this->hasMany(FeeChallan::class);
     }
 
-    public function payments()
-    {
-        return $this->hasMany(FeePayment::class);
-    }
-
     public function ledgerAccount()
     {
         return $this->hasOne(LedgerAccount::class, 'student_registration_id');
+    }
+
+    public function hasRecordedPayments(): bool
+    {
+        return $this->challans()->withTrashed()->where('paid_amount', '>', 0)->exists()
+            || app(\Modules\FinanceAccounting\Services\HistoricalPaymentGuard::class)->exists('program_enrollment_id', $this->id);
     }
 }

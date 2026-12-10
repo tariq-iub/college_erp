@@ -6,7 +6,9 @@ use Database\Seeders\MenuSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RoleMenuSeeder;
 use Database\Seeders\RoleSeeder;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
@@ -15,6 +17,55 @@ use Tests\TestCase;
 class MenuSeederTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_seeder_updates_existing_menus_and_finance_order_without_losing_grants(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $this->seed(MenuSeeder::class);
+        $role = Role::where('slug', 'finance-officer')->firstOrFail();
+        $bank = Menu::where('slug', 'banks')->firstOrFail();
+        $role->menus()->syncWithoutDetaching([$bank->id]);
+        $user = User::factory()->create();
+        $user->roles()->attach(Role::where('slug', 'super-admin')->firstOrFail());
+        $menuService = app(\Modules\IdentityAccess\Services\MenuService::class);
+        $menuService->forUser($user);
+        DB::table('menus')->where('id', $bank->id)->update(['name' => 'Old Banks', 'route_name' => 'old.route', 'route_pattern' => 'old.*', 'icon' => 'old-icon', 'parent_id' => null, 'sort_order' => 999]);
+        $this->seed(MenuSeeder::class);
+        $this->seed(RoleMenuSeeder::class);
+        $this->assertSame($bank->id, Menu::where('slug', 'banks')->firstOrFail()->id);
+        $this->assertTrue($role->menus()->whereKey($bank->id)->exists());
+        $this->assertDatabaseHas('menus', ['id' => $bank->id, 'name' => 'Banks', 'route_name' => 'finance.banks.index', 'route_pattern' => 'finance.banks.*', 'icon' => 'bi-bank', 'sort_order' => 20]);
+        $finance = Menu::where('slug', 'finance')->firstOrFail();
+        $expected = ['Finance Overview', 'Banks', 'Student Ledgers', 'Challan Directory', 'Vendors', 'Expense Management'];
+        $this->assertSame($expected, $finance->children()->pluck('name')->all());
+        $tree = $menuService->forUser($user);
+        $financeNode = $tree->firstWhere('slug', 'finance');
+        $this->assertSame($expected, array_column($financeNode['children'], 'name'));
+        foreach (['finance-overview', 'banks', 'student-ledgers', 'challans', 'vendors', 'expense-management'] as $slug) {
+            $this->assertTrue($role->menus()->where('slug', $slug)->exists(), $slug);
+        }
+        foreach (Menu::whereNotNull('route_name')->where('is_active', true)->get() as $menu) {
+            $route = Route::getRoutes()->getByName($menu->route_name);
+            $this->assertNotNull($route, $menu->slug);
+            $this->assertContains('GET', $route->methods(), $menu->slug);
+            $this->assertTrue($menu->matchesRoute($menu->route_name), $menu->slug);
+            $this->assertNotEmpty($menu->icon, $menu->slug);
+        }
+    }
+
+    public function test_retired_fee_payments_menu_is_removed_without_reseeding(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $role = Role::where('slug', 'report-viewer')->firstOrFail();
+        $menu = Menu::create(['slug' => 'payments', 'name' => 'Fee Payments', 'route_name' => 'payments.index', 'is_active' => true, 'is_visible' => true]);
+        $role->menus()->attach($menu);
+        $migration = require base_path('Modules/FinanceAccounting/database/migrations/2026_12_11_000002_remove_fee_payments_menu.php');
+        $migration->up();
+        $this->assertSoftDeleted('menus', ['id' => $menu->id]);
+        $this->assertDatabaseMissing('menu_role', ['menu_id' => $menu->id, 'role_id' => $role->id]);
+        $this->seed(MenuSeeder::class);
+        $this->assertFalse(Menu::where('slug', 'payments')->exists());
+    }
 
     public function test_retired_fee_package_menu_is_hidden_and_its_grants_are_removed(): void
     {
@@ -58,7 +109,7 @@ class MenuSeederTest extends TestCase
         $this->assertSame($count, Menu::withTrashed()->count());
         $this->assertSame($id, Menu::where('slug', 'academic-programs')->firstOrFail()->id);
         $this->assertTrue($role->menus()->whereKey($id)->exists());
-        foreach (['institutions', 'universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates', 'academic-programs', 'academic-sessions', 'session-programs', 'students', 'employees', 'designations', 'challans', 'payments', 'banks', 'users', 'roles', 'menus', 'activity-logs'] as $slug) {
+        foreach (['institutions', 'universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates', 'academic-programs', 'academic-sessions', 'session-programs', 'students', 'employees', 'designations', 'challans', 'banks', 'users', 'roles', 'menus', 'activity-logs'] as $slug) {
             $entry = Menu::where('slug', $slug)->firstOrFail();
             $this->assertTrue(Route::has($entry->route_name), $slug);
         }

@@ -56,7 +56,7 @@ class StudentLedgerTest extends TestCase
         $this->post(route('finance.ledgers.charges.store', $registration), ['amount' => 1000, 'entry_date' => now()->toDateString(), 'narration' => 'Fee'])->assertSessionHasNoErrors();
         $this->post(route('finance.ledgers.challans.store', $registration), ['amount' => 1001, 'due_date' => now()->addDay()->toDateString(), 'narration' => 'Excess'])->assertSessionHasErrors('amount');
         $challan = $service->generateChallan($registration, 600, now()->addDay()->toDateString(), 'Part fee');
-        $this->post(route('payments.store'), ['fee_challan_id' => $challan->id, 'payment_date' => now()->toDateString(), 'amount' => 600, 'payment_method' => 'cash'])->assertSessionHas('error');
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('payments.store'));
         $this->delete(route('challans.destroy', $challan))->assertSessionHas('error');
         $this->post(route('finance.ledgers.challans.cancel', [$registration, $challan]))->assertSessionHasNoErrors();
         $this->assertSame('cancelled', $challan->fresh()->status);
@@ -137,23 +137,28 @@ class StudentLedgerTest extends TestCase
         $this->travelTo(now()->setDate(2027, 1, 1));
         $this->assertSame('20270001', $service->generateChallan($registration, 100, '2027-01-10', 'New year')->challan_no);
     }
-    public function test_existing_installment_challans_and_payments_remain_usable(): void {
+    public function test_existing_paid_installment_challans_remain_protected(): void {
         $registration = $this->registration();
         $package = $registration->feePackage()->create(['gross_amount' => 1000, 'discount_amount' => 0, 'net_amount' => 1000, 'paid_amount' => 0, 'status' => 'unpaid']);
         $installment = $package->installments()->create(['installment_no' => 1, 'title' => 'Legacy Installment', 'due_date' => now()->addDays(10), 'amount' => 1000, 'paid_amount' => 0, 'status' => 'challan_generated']);
-        $challan = $registration->challans()->create(['challan_no' => 'LEGACY-001', 'issue_date' => now()->toDateString(), 'due_date' => now()->addDays(10)->toDateString(), 'subtotal' => 1000, 'total_amount' => 1000, 'status' => 'unpaid']);
+        $challan = $registration->challans()->create(['challan_no' => 'LEGACY-001', 'issue_date' => now()->toDateString(), 'due_date' => now()->addDays(10)->toDateString(), 'subtotal' => 1000, 'total_amount' => 1000, 'paid_amount' => 400, 'status' => 'partial']);
         $challan->items()->create(['fee_installment_id' => $installment->id, 'description' => 'Legacy Installment', 'amount' => 1000]);
         $this->assertFalse(\Illuminate\Support\Facades\Route::has('challans.create'));
         $this->assertFalse(\Illuminate\Support\Facades\Route::has('challans.store'));
-        $this->get(route('challans.index'))->assertOk()->assertDontSee('Generate Challan')->assertSee('bg-warning-subtle text-warning-emphasis', false);
-        $this->post(route('payments.store'), ['fee_challan_id' => $challan->id, 'payment_date' => now()->toDateString(), 'amount' => 400, 'payment_method' => 'cash'])->assertSessionHasNoErrors()->assertRedirect();
-        $this->assertEquals(400, $installment->fresh()->paid_amount);
-        $this->assertEquals(400, $package->fresh()->paid_amount);
-        $payment = $registration->payments()->firstOrFail();
-        $this->get(route('payments.receipt', $payment))->assertOk()->assertSee('Back to Payments');
-        $this->delete(route('payments.destroy', $payment))->assertSessionHasNoErrors();
-        $this->assertEquals(0, $installment->fresh()->paid_amount);
-        $this->assertEquals(0, $package->fresh()->paid_amount);
+        $this->get(route('challans.index'))->assertOk()->assertDontSee('Generate Challan')->assertSee('Partial');
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('payments.index'));
+        $this->get(route('challans.show', $challan))->assertOk()->assertDontSee('Record Payment');
+        $this->delete(route('challans.destroy', $challan))->assertSessionHas('error');
+        $this->delete(route('registrations.destroy', $registration))->assertSessionHas('error');
+    }
+    public function test_historical_payment_records_remain_protected_when_the_legacy_table_exists(): void {
+        $registration = $this->registration();
+        $challan = $registration->challans()->create(['challan_no'=>'OLD-RECEIPT','issue_date'=>now()->toDateString(),'due_date'=>now()->toDateString(),'total_amount'=>1000,'paid_amount'=>0,'status'=>'unpaid']);
+        \Illuminate\Support\Facades\Schema::create('fee_payments', function (\Illuminate\Database\Schema\Blueprint $table) { $table->id(); $table->unsignedBigInteger('fee_challan_id'); $table->unsignedBigInteger('program_enrollment_id'); $table->softDeletes(); });
+        \Illuminate\Support\Facades\DB::table('fee_payments')->insert(['fee_challan_id'=>$challan->id,'program_enrollment_id'=>$registration->id]);
+        $this->delete(route('challans.destroy',$challan))->assertSessionHas('error');
+        $this->delete(route('registrations.destroy',$registration))->assertSessionHas('error');
+        $this->assertDatabaseCount('fee_payments',1);
     }
     public function test_paginated_statement_carries_forward_prior_balance(): void {
         $registration = $this->registration(); $service = app(StudentLedgerService::class);

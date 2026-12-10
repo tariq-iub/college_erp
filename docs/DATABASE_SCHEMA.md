@@ -32,6 +32,6 @@ Foreign keys use database constraints; pivots enforce uniqueness.
 - student_admission_tests records a student's test marks for an academic session and optional session program. Its module migration is not automatically loaded by the current Students provider.
 - program_enrollments links a student to a session program and stores registration, roll number, and status.
 - Historical student_fee_packages, student_fee_package_items, and fee_installments are retained because existing installment challans and payments depend on them. Fee-package management is no longer exposed.
-- fee_challans and fee_challan_items represent billing against installments. fee_payments records challan payments and the receiving user.
+- fee_challans and fee_challan_items include historical installment challans and student-ledger challans. Existing installations may retain the retired fee_payments table as historical data; fresh installations do not create it.
 
 The FinanceAccounting provider loads its module migration directory. Refer to the migrations for foreign keys, unique constraints, and soft-delete columns.

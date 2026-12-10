@@ -65,7 +65,6 @@ class FeeChallanController extends Controller
             'enrollment.sessionProgram.academicSession',
             'enrollment.sessionProgram.program',
             'items.installment',
-            'payments.receiver',
         ]);
 
         return view('financeaccounting::challans.show', compact('challan'));
@@ -120,7 +119,7 @@ class FeeChallanController extends Controller
     public function destroy(FeeChallan $challan): RedirectResponse
     {
         if ($challan->ledger_amount !== null) return back()->with('error', 'Ledger challans must be cancelled from Student Ledgers.');
-        if ($challan->payments()->exists()) {
+        if ((float) $challan->paid_amount > 0 || app(\Modules\FinanceAccounting\Services\HistoricalPaymentGuard::class)->exists('fee_challan_id', $challan->id)) {
             return back()->with('error', 'Cannot cancel/delete a challan that already has payments.');
         }
 

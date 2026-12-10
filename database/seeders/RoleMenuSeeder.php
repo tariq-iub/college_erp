@@ -8,8 +8,9 @@ class RoleMenuSeeder extends Seeder {
   $all=Menu::pluck('id');
   Role::where('slug','super-admin')->first()?->menus()->syncWithoutDetaching($all);
   Role::where('slug','administrator')->first()?->menus()->syncWithoutDetaching($all);
-  $ids=Menu::whereIn('slug',['dashboard','finance','student-ledgers','expense-management','vendors'])->pluck('id');
+  $ids=Menu::whereIn('slug',['dashboard','finance','finance-overview','banks','student-ledgers','challans','vendors','expense-management'])->pluck('id');
   Role::where('slug','finance-officer')->first()?->menus()->syncWithoutDetaching($ids);
   Role::where('slug','auditor')->first()?->menus()->syncWithoutDetaching(Menu::whereIn('slug',['dashboard','reports','activity-logs','administration'])->pluck('id'));
   Role::where('slug','report-viewer')->first()?->menus()->syncWithoutDetaching(Menu::whereIn('slug',['dashboard','reports'])->pluck('id'));
+  app(\Modules\IdentityAccess\Services\RbacCacheService::class)->forgetAll();
  }}

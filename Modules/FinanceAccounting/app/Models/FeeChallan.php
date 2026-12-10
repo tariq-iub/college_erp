@@ -47,11 +47,6 @@ class FeeChallan extends Model
         return $this->hasMany(FeeChallanItem::class);
     }
 
-    public function payments()
-    {
-        return $this->hasMany(FeePayment::class);
-    }
-
     public function getBalanceAttribute(): float
     {
         return max(0, (float) $this->total_amount - (float) $this->paid_amount);

@@ -12,9 +12,6 @@
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ route('challans.print', $challan) }}" target="_blank" class="btn btn-outline-primary">Print 3-Copy Voucher</a>
-                @if ($challan->ledger_amount === null && $challan->status !== 'paid')
-                    <a href="{{ route('payments.create', ['challan_id' => $challan->id]) }}" class="btn btn-success">Record Payment</a>
-                @endif
                 <a href="{{ route('challans.index') }}" class="btn btn-outline-secondary">Back</a>
             </div>
         </div>

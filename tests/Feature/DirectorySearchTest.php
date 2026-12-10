@@ -10,7 +10,6 @@ use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
 use Modules\Academics\Models\SessionProgram;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
-use Modules\FinanceAccounting\Models\FeePayment;
 use Modules\Admissions\Models\Student;
 use Modules\DataLibrary\Models\Institution;
 use Tests\TestCase;
@@ -112,7 +111,7 @@ class DirectorySearchTest extends TestCase
         $user = User::factory()->create();
         $user->roles()->attach($role);
         $this->actingAs($user);
-        foreach (['facultyhr.index', 'designations.index', 'challans.index', 'payments.index'] as $name) {
+        foreach (['facultyhr.index', 'designations.index', 'challans.index'] as $name) {
             $this->get(route($name, ['search' => 'Example']))->assertOk()->assertSee('name="search"', false);
         }
     }
@@ -142,12 +141,8 @@ class DirectorySearchTest extends TestCase
         $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => SessionProgram::firstOrFail()->id, 'registration_no' => 'R-01', 'roll_no' => 'ROLL-01', 'college_roll_number' => 'COL-01', 'enrollment_date' => '2026-11-01', 'status' => 'active']);
         $enrollment->feePackage()->create(['gross_amount' => 100, 'discount_amount' => 0, 'net_amount' => 100, 'paid_amount' => 0, 'status' => 'unpaid']);
         $challan = $enrollment->challans()->create(['challan_no' => 'CH-01', 'issue_date' => '2026-11-01', 'due_date' => '2026-12-01']);
-        $payment = FeePayment::create(['fee_challan_id' => $challan->id, 'program_enrollment_id' => $enrollment->id, 'receipt_no' => 'RC-01', 'payment_date' => '2026-11-01', 'amount' => 10, 'payment_method' => 'cash']);
 
         $this->get(route('challans.index', ['search' => 'Ayesha Khan']))->assertOk()->assertSee('CH-01');
-        $this->get(route('payments.index', ['search' => 'Ayesha Khan']))->assertOk()->assertSee('RC-01');
-        $payment->delete();
-        $this->get(route('payments.index', ['show_deleted' => 1, 'search' => 'Ayesha Khan']))->assertOk()->assertSee('RC-01')->assertSee('Deleted')->assertSee('aria-checked="true"', false);
     }
 
     public function test_deleted_controls_on_hr_and_administration_directories(): void

@@ -35,13 +35,13 @@ Module enablement is controlled by [`modules_statuses.json`](modules_statuses.js
 | FacultyHR | Enabled | Employees and designations |
 | `AcademicsAssessment` | Disabled / planned | Manifest and placeholder README only |
 | `Payroll` | Disabled / planned | Manifest and placeholder README only |
-| FinanceAccounting | Enabled | Student ledgers, banks, challans and payments |
+| FinanceAccounting | Enabled | Student ledgers, banks, challans, expenses and payment vouchers |
 | `Expenses` | Disabled / planned | Manifest and placeholder README only |
 | `BankReconciliation` | Disabled / planned | Manifest and placeholder README only |
 | `ReportsAnalytics` | Disabled / planned | Manifest and placeholder README only |
 | `WorkflowVisualization` | Disabled / planned | Manifest and placeholder README only |
 
-The `/finance`, `/finance/payment-vouchers`, and `/reports` routes are authorization demonstrations in the core application. The student finance workflows use separate enrollment, challan, and payment routes.
+The `/finance` and `/reports` routes are authorization demonstrations in the core application. Student Ledger, challan, and expense-payment-voucher workflows have their own Finance module routes.
 
 See [Module roadmap](docs/MODULE_ROADMAP.md) and [Module dependencies](docs/MODULE_DEPENDENCIES.md) before implementing another domain module.
 
@@ -72,9 +72,9 @@ Important behavior:
 
 Configuration is in [`config/rbac.php`](config/rbac.php). The implementation is under [`Modules/IdentityAccess`](Modules/IdentityAccess).
 
-The default `DatabaseSeeder` calls `MenuSeeder` before assigning baseline role grants. To install or update the default menu records separately, run `php artisan db:seed --class=MenuSeeder`. It creates missing Data Library, Academics, Students, Faculty and HR, Finance, Reports, and Administration entries without replacing existing IDs or grants. Existing custom names, visibility, active status, and deleted state are retained. The seeder also corrects the documented Data Library and Academics placements and updates the legacy Students directory route. New menu entries must be assigned to existing roles in Administration; running `MenuSeeder` alone does not grant access.
+The default `DatabaseSeeder` calls `MenuSeeder` before assigning baseline role grants. To install or update the default menu records separately, run `php artisan db:seed --class=MenuSeeder`. It creates missing menus and synchronizes seeded titles, routes, icons, parents, and ordering while preserving existing IDs, grants, visibility, active status, and deleted state. Run `RoleMenuSeeder` to add baseline role grants, or assign other roles in Administration. Both seeders clear the relevant authorization and navigation caches.
 
-Challan and payment routes currently use authentication and active-user middleware but not menu-access middleware; assigning their menu entries controls sidebar visibility, not direct-route authorization. Student Ledger and bank routes use menu-access middleware.
+Challan routes currently use authentication and active-user middleware but not menu-access middleware; assigning their menu entries controls sidebar visibility, not direct-route authorization. Student Ledger, expense management, and bank routes use menu-access middleware.
 
 ## Technology stack
 

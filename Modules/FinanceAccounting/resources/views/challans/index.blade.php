@@ -53,9 +53,6 @@
                             <td class="text-end">
                                 @unless($challan->trashed())<div class="action-group"><a href="{{ route('challans.show', $challan) }}" class="action-btn" title="View Challan" aria-label="View Challan"><i class="ti ti-eye" aria-hidden="true"></i></a>
                                 <a href="{{ route('challans.print', $challan) }}" target="_blank" rel="noopener" class="action-btn" title="Print Challan" aria-label="Print Challan"><i class="ti ti-printer" aria-hidden="true"></i></a>
-                                @if ($challan->ledger_amount === null && $challan->status !== 'paid')
-                                    <a href="{{ route('payments.create', ['challan_id' => $challan->id]) }}" class="action-btn action-success" title="Collect Payment" aria-label="Collect Payment"><i class="ti ti-cash" aria-hidden="true"></i></a>
-                                @endif
                                 </div>@endunless
                             </td>
                         </tr>
