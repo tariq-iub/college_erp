@@ -3,6 +3,7 @@ namespace Modules\FinanceAccounting\Services;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\DataLibrary\Models\FeeTemplate;
 use Modules\FinanceAccounting\Models\FeeChallan;
 use Modules\FinanceAccounting\Models\JournalEntry;
 use Modules\FinanceAccounting\Models\LedgerAccount;
@@ -34,6 +35,40 @@ class StudentLedgerService
         return DB::transaction(function () use ($registration, $amount, $date, $narration, $userId) {
             $this->validateAmount($amount); $this->lockRegistration($registration);
             return $this->post($date, $narration, 'fee_charge', $this->ensureStudentAccount($registration), $this->system('FEE-REVENUE'), $amount, $userId);
+        });
+    }
+
+    public function templateFingerprint(?FeeTemplate $template): string
+    {
+        return hash('sha256', json_encode([$template?->id, $template?->heads->map(fn ($head) => [$head->id, $head->fee_head_id, $head->feeHead?->title, $head->amount])->all()], JSON_THROW_ON_ERROR));
+    }
+
+    public function templateCanPost(?FeeTemplate $template): bool
+    {
+        if (! $template || $template->heads->isEmpty()) return false;
+        foreach ($template->heads as $head) {
+            $amount = (string) $head->amount;
+            $name = $head->feeHead?->title;
+            if (! $name || trim($name) === '' || mb_strlen($name) > 255 || ! preg_match('/\A\d+(?:\.0+)?\z/', $amount) || (int) $amount < 1 || (int) $amount > self::MAX_AMOUNT) return false;
+        }
+        return true;
+    }
+
+    public function postTemplateCharges(ProgramEnrollment $registration, string $date, ?int $userId, string $fingerprint): void
+    {
+        DB::transaction(function () use ($registration, $date, $userId, $fingerprint) {
+            $registration = ProgramEnrollment::whereKey($registration->id)->lockForUpdate()->firstOrFail();
+            $registration->load('sessionProgram.program.feeTemplate.heads.feeHead');
+            $template = $registration->sessionProgram?->program?->feeTemplate;
+            if (! hash_equals($this->templateFingerprint($template), $fingerprint)) {
+                throw ValidationException::withMessages(['template' => 'The program fee template has changed. Reload the page and review it before posting.']);
+            }
+            if (! $this->templateCanPost($template)) {
+                throw ValidationException::withMessages(['template' => 'The program fee template must contain fee heads with positive whole amounts.']);
+            }
+            foreach ($template->heads as $head) {
+                $this->postFeeCharge($registration, (int) $head->amount, $date, $head->feeHead->title, $userId);
+            }
         });
     }
 

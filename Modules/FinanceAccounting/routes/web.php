@@ -10,6 +10,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('finance')->na
     Route::get('ledgers', [StudentLedgerController::class, 'index'])->name('ledgers.index');
     Route::get('ledgers/{registration}', [StudentLedgerController::class, 'show'])->name('ledgers.show');
     Route::post('ledgers/{registration}/charges', [StudentLedgerController::class, 'charge'])->name('ledgers.charges.store');
+    Route::post('ledgers/{registration}/charges/template', [StudentLedgerController::class, 'templateCharge'])->name('ledgers.charges.template');
     Route::post('ledgers/{registration}/discounts', [StudentLedgerController::class, 'discount'])->name('ledgers.discounts.store');
     Route::post('ledgers/{registration}/challans', [StudentLedgerController::class, 'challan'])->name('ledgers.challans.store');
     Route::post('ledgers/{registration}/challans/{challan}/pay', [StudentLedgerController::class, 'pay'])->name('ledgers.challans.pay');

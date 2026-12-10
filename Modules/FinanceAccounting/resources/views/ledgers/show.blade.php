@@ -30,9 +30,59 @@
         <tbody>@forelse($challans as $challan)<tr><td>{{ $challan->challan_no }}</td><td>{{ $challan->issue_date->format('d M Y') }}</td><td>{{ $challan->due_date->format('d M Y') }}</td><td class="text-end">{{ number_format($challan->ledger_amount) }}</td><td>@include('financeaccounting::challans.partials.status', ['status' => $challan->status])</td><td><div class="action-group"><a href="{{ route('challans.print', $challan) }}" target="_blank" rel="noopener" class="action-btn" title="Print Challan" aria-label="Print Challan"><i class="ti ti-printer" aria-hidden="true"></i></a><a href="{{ route('challans.download-pdf', $challan) }}" class="action-btn" title="Download PDF" aria-label="Download PDF"><i class="ti ti-download" aria-hidden="true"></i></a>@if($challan->status === 'unpaid')<form method="POST" action="{{ route('finance.ledgers.challans.pay', [$registration, $challan]) }}" data-confirm-delete="Mark this challan as paid and post its payment?" data-confirm-title="Confirm Payment" data-confirm-button="Mark as Paid">@csrf<button type="submit" class="action-btn action-success" title="Mark as Paid" aria-label="Mark as Paid"><i class="ti ti-cash" aria-hidden="true"></i></button></form><form method="POST" action="{{ route('finance.ledgers.challans.cancel', [$registration, $challan]) }}" data-confirm-delete="Cancel this unpaid challan?" data-confirm-title="Cancel Challan" data-confirm-button="Cancel Challan">@csrf<button type="submit" class="action-btn action-danger" title="Cancel Challan" aria-label="Cancel Challan"><i class="ti ti-circle-x" aria-hidden="true"></i></button></form>@endif</div></td></tr>@empty<x-directory-empty columns="6" title="No Challans Found" icon="ti-file-off" />@endforelse</tbody>
     </x-directory-table>
 </div>
-@foreach([['charge-modal', 'Add Fee Charge', route('finance.ledgers.charges.store', $registration), 'entry_date'], ['discount-modal', 'Apply Discount', route('finance.ledgers.discounts.store', $registration), 'entry_date'], ['challan-modal', 'Generate Challan', route('finance.ledgers.challans.store', $registration), 'due_date']] as [$modalId, $heading, $action, $dateField])
-<div class="modal fade" id="{{ $modalId }}" tabindex="-1" aria-labelledby="{{ $modalId }}-title" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" method="POST" action="{{ $action }}">@csrf<div class="modal-header"><h2 id="{{ $modalId }}-title" class="modal-title fs-18">{{ $heading }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body">
+<div class="modal fade" id="charge-modal" tabindex="-1" aria-labelledby="charge-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+        <div class="modal-header"><h2 id="charge-modal-title" class="modal-title fs-18">Add Fee Charge</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body">
+            <ul class="nav nav-tabs mb-4" role="tablist">
+                <li class="nav-item" role="presentation"><button class="nav-link active" id="template-charge-tab" data-bs-toggle="tab" data-bs-target="#template-charge-pane" type="button" role="tab" aria-controls="template-charge-pane" aria-selected="true">Program Fee Template</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" id="custom-charge-tab" data-bs-toggle="tab" data-bs-target="#custom-charge-pane" type="button" role="tab" aria-controls="custom-charge-pane" aria-selected="false">Custom Fee Charge</button></li>
+            </ul>
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="template-charge-pane" role="tabpanel" aria-labelledby="template-charge-tab" tabindex="0">
+                    <form id="template-charge-form" method="POST" action="{{ route('finance.ledgers.charges.template', $registration) }}">@csrf
+                        <input type="hidden" name="template_fingerprint" value="{{ $templateFingerprint }}">
+                        <div class="mb-3"><label class="form-label" for="template-charge-date">Date</label><input id="template-charge-date" name="entry_date" type="date" value="{{ old('entry_date', now()->toDateString()) }}" class="form-control" required></div>
+                        @if (! $feeTemplate || $feeTemplate->heads->isEmpty())
+                            <div class="alert alert-info mb-0" role="status">No fee template with fee heads is assigned to this program. Use the Custom Fee Charge tab.</div>
+                        @else
+                            <p class="text-secondary mb-3">{{ $feeTemplate->title }}</p>
+                            @unless ($templateCanPost)<div class="alert alert-warning" role="status">Each fee head must have a name and a positive whole amount before this template can be posted.</div>@endunless
+                            <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th scope="col">Fee Head</th><th scope="col" class="text-end">Amount</th></tr></thead><tbody>
+                                @foreach ($feeTemplate->heads as $head)<tr><td>{{ $head->feeHead?->title ?: '—' }}</td><td class="text-end">{{ $templateCanPost ? number_format((int) $head->amount) : number_format((float) $head->amount, 2) }}</td></tr>@endforeach
+                            </tbody><tfoot><tr><th scope="row">Total Amount</th><th class="text-end">{{ $templateCanPost ? number_format($feeTemplate->heads->sum(fn ($head) => (int) $head->amount)) : number_format($feeTemplate->heads->sum('amount'), 2) }}</th></tr></tfoot></table></div>
+                        @endif
+                    </form>
+                </div>
+                <div class="tab-pane fade" id="custom-charge-pane" role="tabpanel" aria-labelledby="custom-charge-tab" tabindex="0">
+                    <form id="custom-charge-form" method="POST" action="{{ route('finance.ledgers.charges.store', $registration) }}">@csrf
+                        <div class="mb-3"><label class="form-label" for="custom-charge-date">Date</label><input id="custom-charge-date" name="entry_date" type="date" value="{{ old('entry_date', now()->toDateString()) }}" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label" for="custom-charge-amount">Amount</label><input id="custom-charge-amount" name="amount" type="number" min="1" step="1" max="9999999999" value="{{ old('amount') }}" class="form-control" required></div>
+                        <div><label class="form-label" for="custom-charge-narration">Narration</label><input id="custom-charge-narration" name="narration" type="text" maxlength="255" value="{{ old('narration') }}" class="form-control" required></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer d-flex justify-content-end gap-2"><button id="charge-submit" type="submit" class="btn btn-primary" form="template-charge-form" @disabled(! $templateCanPost)>Add Fee Charge</button><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button></div>
+    </div></div>
+</div>
+@foreach([['discount-modal', 'Apply Discount', route('finance.ledgers.discounts.store', $registration), 'entry_date'], ['challan-modal', 'Generate Challan', route('finance.ledgers.challans.store', $registration), 'due_date']] as [$modalId, $heading, $action, $dateField])
+<div class="modal fade" id="{{ $modalId }}" tabindex="-1" aria-labelledby="{{ $modalId }}-title" aria-hidden="true"><div class="modal-dialog modal-lg"><form class="modal-content" method="POST" action="{{ $action }}">@csrf<div class="modal-header"><h2 id="{{ $modalId }}-title" class="modal-title fs-18">{{ $heading }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body">
+<div class="mb-3"><label class="form-label" for="{{ $modalId }}-date">{{ $dateField === 'due_date' ? 'Due Date' : 'Date' }}</label><input id="{{ $modalId }}-date" name="{{ $dateField }}" type="date" value="{{ $dateField === 'due_date' ? old('due_date', now()->addDays(7)->toDateString()) : now()->toDateString() }}" class="form-control" required></div>
 <div class="mb-3"><label class="form-label" for="{{ $modalId }}-amount">Amount</label><input id="{{ $modalId }}-amount" name="amount" type="number" min="1" step="1" max="{{ $dateField === 'due_date' ? max(0, min($balance, 9999999999)) : 9999999999 }}" value="{{ $dateField === 'due_date' ? max(0, $balance) : '' }}" class="form-control" required></div>
-<div class="mb-3"><label class="form-label" for="{{ $modalId }}-date">{{ $dateField === 'due_date' ? 'Due Date' : 'Date' }}</label><input id="{{ $modalId }}-date" name="{{ $dateField }}" type="date" value="{{ now()->toDateString() }}" class="form-control" required></div><div><label class="form-label" for="{{ $modalId }}-narration">Narration</label><input id="{{ $modalId }}-narration" name="narration" type="text" maxlength="255" class="form-control" required></div></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">{{ $heading }}</button></div></form></div></div>
+<div><label class="form-label" for="{{ $modalId }}-narration">Narration</label><input id="{{ $modalId }}-narration" name="narration" type="text" maxlength="255" class="form-control" required></div></div><div class="modal-footer d-flex justify-content-end gap-2"><button type="submit" class="btn btn-primary">{{ $heading }}</button><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button></div></form></div></div>
 @endforeach
 @endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('#charge-modal [data-bs-toggle="tab"]').forEach(function (tab) {
+        tab.addEventListener('shown.bs.tab', function (event) {
+            const manual = event.target.id === 'custom-charge-tab';
+            const submit = document.getElementById('charge-submit');
+            submit.setAttribute('form', manual ? 'custom-charge-form' : 'template-charge-form');
+            submit.disabled = !manual && @json(! $templateCanPost);
+        });
+    });
+</script>
+@endpush

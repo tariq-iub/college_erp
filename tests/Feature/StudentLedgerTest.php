@@ -8,6 +8,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Modules\Academics\Models\SessionProgram;
 use Modules\Admissions\Models\Student;
+use Modules\DataLibrary\Models\FeeHead;
+use Modules\DataLibrary\Models\FeeTemplate;
 use Modules\FinanceAccounting\Models\FeeChallan;
 use Modules\FinanceAccounting\Models\JournalEntry;
 use Modules\FinanceAccounting\Models\LedgerAccount;
@@ -60,6 +62,61 @@ class StudentLedgerTest extends TestCase
         $this->assertSame('cancelled', $challan->fresh()->status);
         $this->get(route('challans.index', ['status' => 'cancelled']))->assertOk()->assertSee('status-inactive', false)->assertSee('Cancelled');
         $this->post(route('finance.ledgers.challans.pay', [$registration, $challan]))->assertSessionHasErrors('challan');
+    }
+    public function test_challan_due_date_defaults_to_seven_days_and_retains_old_input(): void {
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-10 12:00:00'));
+        $registration = $this->registration();
+        $this->get(route('finance.ledgers.show', $registration))->assertOk()->assertSee('id="challan-modal-date" name="due_date" type="date" value="2026-12-17"', false);
+        $this->withSession(['_old_input' => ['due_date' => '2026-12-21']])->get(route('finance.ledgers.show', $registration))->assertOk()->assertSee('id="challan-modal-date" name="due_date" type="date" value="2026-12-21"', false);
+    }
+    public function test_program_template_posts_each_head_and_rejects_invalid_or_changed_templates(): void {
+        $registration = $this->registration();
+        $service = app(StudentLedgerService::class);
+        $template = FeeTemplate::create(['title' => 'Ledger Template', 'is_active' => true]);
+        $first = FeeHead::create(['title' => 'Ledger Admission Fee', 'is_active' => true]);
+        $second = FeeHead::create(['title' => 'Ledger Tuition Fee', 'is_active' => true]);
+        $template->heads()->create(['fee_head_id' => $first->id, 'amount' => 5000, 'sort_order' => 1]);
+        $head = $template->heads()->create(['fee_head_id' => $second->id, 'amount' => 35000, 'sort_order' => 2]);
+        $registration->sessionProgram->program->update(['fee_template_id' => $template->id]);
+        $template->load('heads.feeHead');
+        $fingerprint = $service->templateFingerprint($template);
+        $this->get(route('finance.ledgers.show', $registration))->assertOk()->assertSee('Program Fee Template')->assertSee('Custom Fee Charge')->assertSee('Ledger Admission Fee')->assertSee('40,000')->assertSee('modal-dialog modal-lg', false);
+        $this->post(route('finance.ledgers.charges.template', $registration), ['entry_date' => '2026-12-01', 'template_fingerprint' => $fingerprint])->assertSessionHasNoErrors();
+        $this->assertSame(40000, $service->balance($registration->ledgerAccount));
+        $this->assertDatabaseHas('journal_entries', ['narration' => 'Ledger Admission Fee', 'entry_date' => '2026-12-01 00:00:00']);
+        $this->assertDatabaseHas('journal_entries', ['narration' => 'Ledger Tuition Fee']);
+        $this->assertCount(2, JournalEntry::all());
+        $head->update(['amount' => '35000.50']);
+        $this->post(route('finance.ledgers.charges.template', $registration), ['entry_date' => '2026-12-01', 'template_fingerprint' => $fingerprint])->assertSessionHasErrors('template');
+        $template->load('heads.feeHead');
+        $this->post(route('finance.ledgers.charges.template', $registration), ['entry_date' => '2026-12-01', 'template_fingerprint' => $service->templateFingerprint($template)])->assertSessionHasErrors('template');
+        $this->assertCount(2, JournalEntry::all());
+        $this->get(route('finance.ledgers.show', $registration))->assertSee('positive whole amount')->assertSee('35,000.50');
+        $head->update(['amount' => 35000]);
+        $template->load('heads.feeHead');
+        $attempts = 0;
+        $failingService = \Mockery::mock(StudentLedgerService::class)->makePartial();
+        $failingService->shouldReceive('postFeeCharge')->twice()->andReturnUsing(function (...$arguments) use (&$attempts, $service) {
+            if (++$attempts === 2) throw new \RuntimeException('Simulated posting failure');
+            return $service->postFeeCharge(...$arguments);
+        });
+        try {
+            $failingService->postTemplateCharges($registration, '2026-12-01', auth()->id(), $service->templateFingerprint($template));
+            $this->fail('The second posting should fail.');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('Simulated posting failure', $exception->getMessage());
+        }
+        $this->assertCount(2, JournalEntry::all());
+        $this->assertSame(40000, $service->balance($registration->ledgerAccount));
+    }
+
+    public function test_missing_template_is_disabled_and_manual_charge_still_works(): void {
+        $registration = $this->registration();
+        $registration->sessionProgram->program->update(['fee_template_id' => null]);
+        $this->get(route('finance.ledgers.show', $registration))->assertOk()->assertSee('Use the Custom Fee Charge tab.')->assertSee('form="template-charge-form" disabled', false);
+        $this->post(route('finance.ledgers.charges.template', $registration), ['entry_date' => '2026-12-01', 'template_fingerprint' => app(StudentLedgerService::class)->templateFingerprint(null)])->assertSessionHasErrors('template');
+        $this->post(route('finance.ledgers.charges.store', $registration), ['entry_date' => '2026-12-01', 'amount' => 300, 'narration' => 'Manual charge'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('journal_entries', ['narration' => 'Manual charge']);
     }
     public function test_challan_numbers_follow_yearly_sequence_and_appear_on_the_voucher(): void {
         $this->travelTo(now()->setDate(2026, 12, 1));

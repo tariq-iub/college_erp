@@ -32,6 +32,7 @@ class FeeVoucherTest extends TestCase
         $this->actingAs(User::factory()->create());
         $print = $this->get(route('challans.print', $challan));
         $print->assertOk()->assertSee("Bank's Copy")->assertSee("College's Copy")->assertSee("Student's Copy")->assertSee('CH-TEST')->assertSee('Example College')->assertSee('Example Bank')->assertDontSee('Inactive Bank')->assertSee('AC-0123')->assertSee('Ayesha Khan')->assertSee('COL-0123')->assertSee('First Installment')->assertSee('10,500.00')->assertSee('data:image/png;base64,', false)->assertSee('id="include-fine"', false);
+        $print->assertDontSee('class="status-stamp ', false);
         $fine = $this->get(route('challans.print', ['challan' => $challan, 'include_fine' => 1]));
         $fine->assertOk()->assertSee('Late Payment Fine')->assertSee('Rs. 1,000');
         $pdf = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 1]));
@@ -44,6 +45,16 @@ class FeeVoucherTest extends TestCase
         foreach (range(2, 8) as $number) $challan->items()->create(['description' => 'Fee item '.$number, 'amount' => 0]);
         $longPdf = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 1]));
         $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $longPdf->getContent()));
+        foreach (['paid' => 'PAID', 'cancelled' => 'CANCELLED'] as $status => $label) {
+            $challan->update(['status' => $status]);
+            $html = $this->get(route('challans.print', ['challan' => $challan, 'include_fine' => 1]))->assertOk()->getContent();
+            $this->assertSame(3, substr_count($html, 'class="status-stamp '.$status.'"><span class="status-stamp-label">'.$label));
+            foreach ([0, 1] as $includeFine) {
+                $stampedPdf = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => $includeFine]));
+                $stampedPdf->assertOk()->assertHeader('content-type', 'application/pdf');
+                $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $stampedPdf->getContent()));
+            }
+        }
     }
 
     public function test_challan_routes_require_authentication(): void

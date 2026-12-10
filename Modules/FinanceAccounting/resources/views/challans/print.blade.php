@@ -13,6 +13,11 @@
         .actions label { display: inline-block; margin-right: 16px; }
         .copies { width: 100%; border-collapse: collapse; table-layout: fixed; }
         .copy-cell { width: 33.333%; height: 185mm; vertical-align: top; padding: 0 4mm; }
+        .copy-content { position: relative; min-height: 185mm; }
+        .status-stamp { position: absolute; top: 68mm; left: 50%; margin-left: -23mm; width: 46mm; height: 46mm; border: 2px solid; border-radius: 50%; text-align: center; font-family: DejaVu Sans, sans-serif; font-size: 15pt; font-weight: bold; opacity: 0.27; z-index: 2; pointer-events: none; }
+        .status-stamp-label { position: absolute; top: 19mm; left: 0; width: 100%; line-height: normal; }
+        .status-stamp.paid { color: #198754; }
+        .status-stamp.cancelled { color: #dc3545; font-size: 11pt; }
         .copy-divider { border-right: 1px dashed #000; }
         .copy-title { text-align: center; font-style: italic; font-weight: bold; font-size: 9pt; margin: 2mm 0 3mm; }
         .voucher-meta, .institute, .details, .fees, .fine-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -75,6 +80,8 @@
 <table class="copies" role="presentation"><tr>
 @foreach (["Bank's Copy", "College's Copy", "Student's Copy"] as $copy)
     <td class="copy-cell {{ !$loop->last ? 'copy-divider' : '' }}">
+        <div class="copy-content">
+        @if (in_array($challan->status, ['paid', 'cancelled'], true))<div class="status-stamp {{ $challan->status }}"><span class="status-stamp-label">{{ strtoupper($challan->status) }}</span></div>@endif
         <div class="copy-title">1. {{ $copy }}</div>
         <table class="voucher-meta"><tr><td>Voucher No.</td><td class="voucher-number">{{ $challan->challan_no }}</td><td class="date-label">Dated: {{ $printedAt->format('d-m-Y') }}</td></tr></table>
         <table class="institute" role="presentation"><tr>
@@ -117,6 +124,7 @@
         <div class="words">In words:<div class="words-line"></div><div class="words-line"></div></div>
         <div class="signature">Bankers Stamp &amp; Signature</div>
         <div class="note">Note: Fee once deposited is non Refundable/Non Transferable (CEO)</div>
+        </div>
     </td>
 @endforeach
 </tr></table>
