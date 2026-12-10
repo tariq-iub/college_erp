@@ -94,10 +94,16 @@ class FeeChallanController extends Controller
         $institution = Institution::with('media')->orderByDesc('is_active')->orderBy('id')->first();
         $bank = Bank::where('is_active', true)->where('is_collection_account', true)->orderBy('id')->first();
         $logo = null;
+        $logoWidth = $logoHeight = 52;
         $media = $institution?->media->first();
         if ($media && Storage::disk('media')->exists($media->file_name)) {
             $contents = Storage::disk('media')->get($media->file_name);
             $imageInfo = @getimagesizefromstring($contents);
+            if ($imageInfo && $imageInfo[0] > 0 && $imageInfo[1] > 0) {
+                $scale = min(52 / $imageInfo[0], 52 / $imageInfo[1]);
+                $logoWidth = max(1, (int) round($imageInfo[0] * $scale));
+                $logoHeight = max(1, (int) round($imageInfo[1] * $scale));
+            }
             if ($imageInfo && in_array($imageInfo['mime'], ['image/png', 'image/jpeg', 'image/gif'], true)) {
                 $logo = 'data:'.$imageInfo['mime'].';base64,'.base64_encode($contents);
             } elseif ($imageInfo && $imageInfo['mime'] === 'image/webp' && function_exists('imagecreatefromstring')) {
@@ -108,7 +114,7 @@ class FeeChallanController extends Controller
                 }
             }
         }
-        return compact('challan', 'institution', 'bank', 'logo', 'includeFine') + ['printedAt' => now()];
+        return compact('challan', 'institution', 'bank', 'logo', 'logoWidth', 'logoHeight', 'includeFine') + ['printedAt' => now()];
     }
 
     public function destroy(FeeChallan $challan): RedirectResponse

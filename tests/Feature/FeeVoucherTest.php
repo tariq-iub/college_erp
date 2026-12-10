@@ -42,6 +42,14 @@ class FeeVoucherTest extends TestCase
         $withoutFine = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 0]));
         $withoutFine->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $withoutFine->getContent()));
+        $student->update(['first_name' => 'Muhammad Abdullah Abdul Rahman', 'last_name' => 'Khan Siddiqui Qureshi']);
+        $program = $enrollment->sessionProgram->program;
+        $program->update(['title' => 'Bachelor of Science in Computer Science and Information Technology']);
+        $this->get(route('challans.print', $challan))->assertOk()->assertSee('Muhammad Abdullah Abdul Rahman Khan Siddiqui Qureshi')->assertSee('Bachelor of Science in Computer Science and Information Technology');
+        $longNames = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 1]));
+        $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $longNames->getContent()));
+        $student->update(['first_name' => 'Ayesha', 'last_name' => 'Khan']);
+        $program->update(['title' => 'Computer Science']);
         foreach (range(2, 8) as $number) $challan->items()->create(['description' => 'Fee item '.$number, 'amount' => 0]);
         $longPdf = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 1]));
         $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $longPdf->getContent()));

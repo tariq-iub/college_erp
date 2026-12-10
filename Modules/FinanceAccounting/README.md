@@ -26,6 +26,8 @@ Existing installment challans and schedules remain available for payment reconci
 
 Challan preview at `/challans/{id}/print` provides three landscape A4 copies and a PDF download. The optional late-fine schedule is informational and does not change the stored fine or total. The voucher uses the current institution and the first active collection bank; missing configuration is indicated in the preview. Challan items currently represent installments rather than individual fee-head allocations, and neither semester nor residential status is stored on the enrollment, so those fields cannot be inferred and display a dash.
 
+The print preview and DomPDF output share the `challans.partials.voucher-copies` layout and matching DejaVu Sans fonts. The logo is embedded as a data URI with aspect-ratio-preserving dimensions, and paid or cancelled vouchers show a status stamp on each copy. The compact layout is used for longer names or larger fee breakdowns.
+
 Finance → Challan Directory filters challans by number, student, CNIC, roll number, status, program, session, and due-date range. Its Show Deleted toggle and pagination retain the active filters.
 
 Enrollment statuses are active, completed, dropped, and frozen. Package and challan records track unpaid, partial, and paid states, and installments also use pending and challan-generated states.
