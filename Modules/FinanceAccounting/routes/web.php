@@ -5,8 +5,22 @@ use Modules\FinanceAccounting\Http\Controllers\FeeChallanController;
 use Modules\FinanceAccounting\Http\Controllers\FeePaymentController;
 use Modules\FinanceAccounting\Http\Controllers\BankController;
 use Modules\FinanceAccounting\Http\Controllers\StudentLedgerController;
+use Modules\FinanceAccounting\Http\Controllers\VendorController;
+use Modules\FinanceAccounting\Http\Controllers\ExpenseController;
+use Modules\FinanceAccounting\Http\Controllers\PaymentVoucherController;
 
 Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('finance')->name('finance.')->group(function () {
+    Route::post('vendors/{id}/restore', [VendorController::class, 'restore'])->name('vendors.restore');
+    Route::resource('vendors', VendorController::class)->except('show');
+    Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+    Route::get('expenses/create', [ExpenseController::class, 'create'])->name('expenses.create');
+    Route::post('expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+    Route::get('expenses/{expense}', [ExpenseController::class, 'show'])->name('expenses.show');
+    Route::post('expenses/{expense}/cancel', [ExpenseController::class, 'cancel'])->name('expenses.cancel');
+    Route::post('expenses/{expense}/vouchers', [PaymentVoucherController::class, 'store'])->name('expenses.vouchers.store');
+    Route::post('payment-vouchers/{voucher}/cancel', [PaymentVoucherController::class, 'cancel'])->name('expenses.vouchers.cancel');
+    Route::get('payment-vouchers/{voucher}/print', [PaymentVoucherController::class, 'print'])->name('expenses.vouchers.print');
+    Route::get('payment-vouchers/{voucher}/download-pdf', [PaymentVoucherController::class, 'download'])->name('expenses.vouchers.download-pdf');
     Route::get('ledgers', [StudentLedgerController::class, 'index'])->name('ledgers.index');
     Route::get('ledgers/{registration}', [StudentLedgerController::class, 'show'])->name('ledgers.show');
     Route::post('ledgers/{registration}/charges', [StudentLedgerController::class, 'charge'])->name('ledgers.charges.store');

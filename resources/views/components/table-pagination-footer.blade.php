@@ -14,7 +14,7 @@
         @if($records->lastPage() > 1)
             {{ $records->withQueryString()->onEachSide(1)->links('components.pagination-links') }}
         @else
-            <nav aria-label="Pagination"><ul class="pagination mb-0">
+            <nav aria-label="Pagination"><ul class="pagination pagination-sm gap-1 mb-0">
                 <li class="page-item disabled" aria-disabled="true"><span class="page-link">Previous</span></li>
                 <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
                 <li class="page-item disabled" aria-disabled="true"><span class="page-link">Next</span></li>

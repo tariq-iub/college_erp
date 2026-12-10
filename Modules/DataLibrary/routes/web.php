@@ -7,8 +7,11 @@ use Modules\DataLibrary\Http\Controllers\FeeTemplateController;
 use Modules\DataLibrary\Http\Controllers\InstitutionController;
 use Modules\DataLibrary\Http\Controllers\UniversityController;
 use Modules\DataLibrary\Http\Controllers\StudentDocumentTypeController;
+use Modules\DataLibrary\Http\Controllers\ExpenseHeadController;
 
 Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
+    Route::post('expense-heads/{id}/restore', [ExpenseHeadController::class, 'restore'])->name('expense-heads.restore');
+    Route::resource('expense-heads', ExpenseHeadController::class);
     Route::post('student-document-types/{id}/restore', [StudentDocumentTypeController::class, 'restore'])->name('student-document-types.restore');
     Route::resource('student-document-types', StudentDocumentTypeController::class)->except('show');
     Route::post('designations/{id}/restore', [DesignationController::class, 'restore'])->name('designations.restore');

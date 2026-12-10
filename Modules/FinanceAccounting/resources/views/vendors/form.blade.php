@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('title', $vendor->exists ? 'Edit Vendor' : 'Add Vendor')
+@section('content')
+<div class="content"><x-page-header :title="$vendor->exists ? 'Edit Vendor' : 'Add Vendor'"><x-slot:actions><a class="btn btn-outline-secondary" href="{{ route('finance.vendors.index') }}">Back to Vendors</a></x-slot:actions></x-page-header>@include('partials.alerts')
+<form method="POST" class="card" action="{{ $vendor->exists ? route('finance.vendors.update',$vendor) : route('finance.vendors.store') }}">@csrf @if($vendor->exists) @method('PUT') @endif
+<div class="card-header"><h2 class="fs-17 mb-0">Vendor Details</h2></div><div class="card-body"><div class="row g-3">
+@foreach(['code'=>'Code','name'=>'Name','phone'=>'Phone','email'=>'Email','ntn_cnic'=>'NTN / CNIC'] as $field=>$label)<div class="col-md-6"><label class="form-label" for="{{ $field }}">{{ $label }}</label><input id="{{ $field }}" name="{{ $field }}" type="{{ $field === 'phone' ? 'tel' : ($field === 'email' ? 'email' : 'text') }}" class="form-control @error($field) is-invalid @enderror" value="{{ old($field,$vendor->$field) }}" @required(in_array($field,['code','name']))>@error($field)<div class="invalid-feedback">{{ $message }}</div>@enderror</div>@endforeach
+<div class="col-md-6"><label class="form-label" for="is_active">Status</label><select id="is_active" name="is_active" class="form-select"><option value="1" @selected((string)old('is_active',$vendor->exists ? (int)$vendor->is_active : 1)==='1')>Active</option><option value="0" @selected((string)old('is_active',$vendor->exists ? (int)$vendor->is_active : 1)==='0')>Inactive</option></select></div>
+<div class="col-12"><label class="form-label" for="address">Address</label><textarea id="address" name="address" class="form-control">{{ old('address',$vendor->address) }}</textarea></div></div></div><div class="card-footer d-flex gap-2"><button class="btn btn-primary" type="submit">{{ $vendor->exists ? 'Update Vendor' : 'Save Vendor' }}</button><a class="btn btn-outline-secondary" href="{{ route('finance.vendors.index') }}">Cancel</a></div></form></div>
+@endsection

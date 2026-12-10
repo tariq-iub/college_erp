@@ -1,5 +1,5 @@
 <nav aria-label="Pagination">
-    <ul class="pagination mb-0">
+    <ul class="pagination pagination-sm gap-1 mb-0">
         @if ($paginator->onFirstPage())
             <li class="page-item disabled" aria-disabled="true"><span class="page-link">Previous</span></li>
         @else

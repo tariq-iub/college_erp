@@ -762,6 +762,13 @@ thead .attendance-sticky-column { z-index: 2; }
     color: var(--erp-primary-dark);
 }
 
+ul.pagination.pagination-sm .page-link {
+    min-width: 32px;
+    min-height: 32px;
+    margin-left: 0;
+    border-radius: var(--bs-border-radius-sm);
+}
+
 .pagination .active > .page-link {
     border-color: var(--erp-primary);
     background: var(--erp-primary);

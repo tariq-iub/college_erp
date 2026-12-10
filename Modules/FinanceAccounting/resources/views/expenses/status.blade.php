@@ -1,0 +1,1 @@
+@if($status === 'unpaid')<span class="status-badge bg-warning-subtle text-warning-emphasis">Unpaid</span>@elseif($status === 'partially_paid')<span class="status-badge bg-info-subtle text-info-emphasis">Partially Paid</span>@else<x-status-badge :active="$status === 'paid'" :label="$status === 'paid' ? 'Paid' : 'Cancelled'" />@endif

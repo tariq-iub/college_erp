@@ -36,6 +36,7 @@ class MenuSeeder extends Seeder
                 ['academic-fee-templates', 'Fee Templates', 'academics.fee-templates', 'bi-receipt'],
                 ['designations', 'Designations', 'designations', 'bi-person-badge'],
                 ['student-document-types', 'Student Documents', 'student-document-types', 'bi-file-earmark-text'],
+                ['expense-heads', 'Expense Heads', 'expense-heads', 'bi-wallet2'],
             ] as $index => [$slug, $name, $route, $icon]) {
                 $menu = $this->menu($slug, $name, "$route.index", "$route.*", $icon, ($index + 1) * 10, $library);
                 if (! $library->trashed() && $menu->parent_id !== $library->id) $menu->update(['parent_id' => $library->id]);
@@ -60,6 +61,8 @@ class MenuSeeder extends Seeder
             foreach ([
                 ['finance-overview', 'Finance Overview', 'finance.index', 'finance.index', 'bi-speedometer2', 5],
                 ['student-ledgers', 'Student Ledgers', 'finance.ledgers.index', 'finance.ledgers.*', 'bi-journal-text', 10],
+                ['expense-management', 'Expense Management', 'finance.expenses.index', 'finance.expenses.*', 'bi-receipt', 15],
+                ['vendors', 'Vendors', 'finance.vendors.index', 'finance.vendors.*', 'bi-building', 16],
                 ['challans', 'Challan Directory', 'challans.index', 'challans.*', 'bi-file-earmark-text', 30],
                 ['payments', 'Fee Payments', 'payments.index', 'payments.*', 'bi-cash-coin', 40],
                 ['banks', 'Banks', 'finance.banks.index', 'finance.banks.*', 'bi-bank', 50],

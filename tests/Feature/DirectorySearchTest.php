@@ -97,12 +97,12 @@ class DirectorySearchTest extends TestCase
     {
         $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
         $user = User::factory()->create(); $user->roles()->attach($role); $this->actingAs($user);
-        $this->get(route('finance.banks.index'))->assertOk()->assertSee('Showing 0 of 0 Results')->assertSee('Previous')->assertSee('Next')->assertSee('aria-current="page"', false);
+        $this->get(route('finance.banks.index'))->assertOk()->assertSee('Showing 0 of 0 Results')->assertSee('Previous')->assertSee('Next')->assertSee('aria-current="page"', false)->assertSee('pagination pagination-sm gap-1 mb-0', false);
         foreach (range(1, 21) as $number) {
             \Modules\FinanceAccounting\Models\Bank::create(['bank_name' => 'Search Bank', 'branch_code' => (string) $number, 'account_title' => 'College', 'account_number' => 'PAG-'.$number, 'is_active' => true, 'is_collection_account' => false]);
         }
         $this->get(route('finance.banks.index', ['search' => 'PAG-1']))->assertOk()->assertSee('Results')->assertSee('Previous')->assertSee('Next');
-        $this->get(route('finance.banks.index', ['search' => 'Search Bank', 'page' => 2]))->assertOk()->assertSee('Showing 21 to 21 of 21 Results')->assertSee('search=Search');
+        $this->get(route('finance.banks.index', ['search' => 'Search Bank', 'page' => 2]))->assertOk()->assertSee('Showing 21 to 21 of 21 Results')->assertSee('search=Search')->assertSee('pagination pagination-sm gap-1 mb-0', false);
         $this->get(route('admin.menus.index', ['search' => 'No Such Menu']))->assertOk()->assertSee('Showing 0 of 0 Results')->assertSee('aria-current="page"', false);
     }
 
