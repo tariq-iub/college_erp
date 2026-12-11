@@ -557,6 +557,10 @@ textarea.form-control {
     min-height: 112px;
 }
 
+.academic-row .remove-academic {
+    min-height: 44px;
+}
+
 .form-control::placeholder {
     color: #687684;
     opacity: 1;

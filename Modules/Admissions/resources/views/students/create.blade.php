@@ -227,44 +227,54 @@
                                                 name="academics[{{ $index }}][roll_no]" value="{{ $academic->roll_no }}" required>
                                         </div>
 
-                                        <div class="col-md-2">
-                                            <label class="form-label" for="academics-{{ $index }}-total_marks">Total Marks *</label>
-                                            <input id="academics-{{ $index }}-total_marks" type="number" step="0.01"
-                                                class="form-control total-marks" name="academics[{{ $index }}][total_marks]"
-                                                min="0.01" max="999999.99" value="{{ $academic->total_marks }}" required>
-                                        </div>
+                                        <div class="col-12">
+                                            <div class="row g-3 align-items-end">
+                                                <div class="col-6 col-sm-4 col-md-2">
+                                                    <label class="form-label" for="academics-{{ $index }}-total_marks">Total Marks *</label>
+                                                    <input id="academics-{{ $index }}-total_marks" type="number" step="0.01"
+                                                        class="form-control total-marks" name="academics[{{ $index }}][total_marks]"
+                                                        min="0.01" max="999999.99" value="{{ $academic->total_marks }}" required>
+                                                </div>
 
-                                        <div class="col-md-2">
-                                            <label class="form-label" for="academics-{{ $index }}-obtained_marks">Obtained Marks *</label>
-                                            <input id="academics-{{ $index }}-obtained_marks" type="number" step="0.01"
-                                                class="form-control obtained-marks" name="academics[{{ $index }}][obtained_marks]"
-                                                min="0" value="{{ $academic->obtained_marks }}" required>
-                                        </div>
+                                                <div class="col-6 col-sm-4 col-md-2">
+                                                    <label class="form-label" for="academics-{{ $index }}-obtained_marks">Obtained Marks *</label>
+                                                    <input id="academics-{{ $index }}-obtained_marks" type="number" step="0.01"
+                                                        class="form-control obtained-marks" name="academics[{{ $index }}][obtained_marks]"
+                                                        aria-describedby="academics-{{ $index }}-obtained_marks-warning"
+                                                        min="0" value="{{ $academic->obtained_marks }}" required>
+                                                </div>
 
-                                        <div class="col-md-2">
-                                            <label class="form-label" for="academics-{{ $index }}-percentage">Percentage *</label>
-                                            <input id="academics-{{ $index }}-percentage" type="number" step="0.01"
-                                                class="form-control percentage" name="academics[{{ $index }}][percentage]"
-                                                value="{{ $academic->percentage }}" readonly required>
-                                        </div>
+                                                <div class="col-12 col-sm-4 col-md-2">
+                                                    <label class="form-label" for="academics-{{ $index }}-percentage">Percentage</label>
+                                                    <input id="academics-{{ $index }}-percentage" type="number" step="0.01"
+                                                        class="form-control percentage bg-body-secondary" name="academics[{{ $index }}][percentage]"
+                                                        value="{{ $academic->percentage }}" title="Calculated automatically from the marks." readonly>
+                                                </div>
 
-                                        <div class="col-md-4">
-                                            <label class="form-label" for="academics-{{ $index }}-document">
-                                                Result Card / Document
-                                                @if($docUrl)
-                                                    <a href="{{ $docUrl }}" target="_blank" class="badge bg-info text-white ms-1 existing-doc-link">View Uploaded</a>
-                                                @endif
-                                            </label>
-                                            <input id="academics-{{ $index }}-document" type="file"
-                                                class="form-control" name="academics[{{ $index }}][document]"
-                                                accept=".pdf,image/jpeg,image/png">
-                                            <div class="form-text">PDF, JPG or PNG, up to 5 MB.</div>
-                                        </div>
+                                                <div class="col-7 col-sm-8 col-md-4">
+                                                    <label class="form-label" for="academics-{{ $index }}-document">
+                                                        Result Card / Document
+                                                        @if($docUrl)
+                                                            <a href="{{ $docUrl }}" target="_blank" class="badge bg-info text-white ms-1 existing-doc-link">View Uploaded</a>
+                                                        @endif
+                                                    </label>
+                                                    <input id="academics-{{ $index }}-document" type="file"
+                                                        class="form-control" name="academics[{{ $index }}][document]"
+                                                        accept=".pdf,image/jpeg,image/png">
+                                                </div>
 
-                                        <div class="col-md-2 d-flex align-items-end">
-                                            <button type="button" class="btn btn-outline-danger btn-sm w-100 remove-academic">
-                                                <i class="ti ti-trash me-1"></i> Remove
-                                            </button>
+                                                <div class="col-5 col-sm-4 col-md-2">
+                                                    <button type="button" class="btn btn-outline-danger btn-sm w-100 text-nowrap remove-academic">
+                                                        <i class="ti ti-trash me-1" aria-hidden="true"></i> Remove
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="row gx-3">
+                                                <div class="col-7 col-sm-8 col-md-4 offset-md-6">
+                                                    <div class="form-text">PDF, JPG or PNG, up to 5 MB.</div>
+                                                </div>
+                                            </div>
+                                            <div id="academics-{{ $index }}-obtained_marks-warning" class="academic-marks-warning small text-warning-emphasis mt-1" role="status"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -434,6 +444,12 @@
             }
         });
 
+        const obtained = row.querySelector('.obtained-marks');
+        const warning = row.querySelector('.academic-marks-warning');
+        warning.id = obtained.id + '-warning';
+        obtained.setAttribute('aria-describedby', warning.id);
+        updateAcademicMarks(row);
+
         rows.append(row);
         initializeSelects(row);
         academicIndex++;
@@ -466,19 +482,40 @@
         }
     });
 
-    // Auto-calculate percentage
-    rows.addEventListener('input', event => {
-        if (!event.target.matches('.total-marks, .obtained-marks')) return;
-
-        const row = event.target.closest('.academic-row');
-        const total = row.querySelector('.total-marks').valueAsNumber;
+    function updateAcademicMarks(row) {
+        const total = row.querySelector('.total-marks');
         const obtained = row.querySelector('.obtained-marks');
-        const marks = obtained.valueAsNumber;
-        obtained.setCustomValidity(marks > total ? 'Obtained marks cannot exceed total marks.' : '');
-        row.querySelector('.percentage').value = total > 0 && marks >= 0 && marks <= total
-            ? ((marks / total) * 100).toFixed(2)
+        const warning = row.querySelector('.academic-marks-warning');
+        const limit = total.valueAsNumber;
+        const hasTotal = total.validity.valid && limit > 0;
+
+        if (hasTotal) {
+            obtained.max = total.value;
+        } else {
+            obtained.removeAttribute('max');
+        }
+
+        if (hasTotal && obtained.valueAsNumber > limit) {
+            obtained.value = total.value;
+            warning.textContent = `Obtained marks cannot exceed total marks. Reduced to ${total.value}.`;
+        } else if (!hasTotal || obtained.valueAsNumber !== limit) {
+            // Keep the warning when keyup or change follows the input that clamped the value.
+            warning.textContent = '';
+        }
+
+        row.querySelector('.percentage').value = hasTotal && obtained.validity.valid
+            ? ((obtained.valueAsNumber / limit) * 100).toFixed(2)
             : '';
-    });
+    }
+
+    rows.querySelectorAll('.academic-row').forEach(updateAcademicMarks);
+    for (const type of ['input', 'keyup', 'change']) {
+        rows.addEventListener(type, event => {
+            if (event.target.matches('.total-marks, .obtained-marks')) {
+                updateAcademicMarks(event.target.closest('.academic-row'));
+            }
+        });
+    }
 
     // AJAX Form Submissions for Step 1, 2, 3
     for (const step of [1, 2, 3]) {
