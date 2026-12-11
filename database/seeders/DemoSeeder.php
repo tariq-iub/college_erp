@@ -16,6 +16,9 @@ class DemoSeeder extends Seeder
                 DemoDataLibrarySeeder::class,
                 DemoAcademicsSeeder::class,
                 DemoStudentsSeeder::class,
+                DemoEmployeesSeeder::class,
+                DemoBanksSeeder::class,
+                DemoVendorsSeeder::class,
             ]);
         });
     }

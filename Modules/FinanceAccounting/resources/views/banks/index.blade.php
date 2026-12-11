@@ -7,10 +7,10 @@
     @include('partials.alerts')
     <x-directory-table title="Bank Directory" :records="$banks" record-label="bank">
         <x-slot:tools><x-directory-search :action="route('finance.banks.index')" placeholder="Search banks or accounts" /></x-slot:tools>
-        <thead><tr><th scope="col">Bank Name</th><th scope="col">Branch Code</th><th scope="col">Address</th><th scope="col">Account Title</th><th scope="col">Account Number</th><th scope="col">Collection Account</th><th scope="col">Active</th><th scope="col" class="text-end">Created</th><th scope="col" class="text-end">Actions</th></tr></thead>
+        <thead><tr><th scope="col">Bank Name</th><th scope="col">Branch Code</th><th scope="col">Account Title</th><th scope="col">Account Number</th><th scope="col">Address</th><th scope="col">Collection Account</th><th scope="col">Active</th><th scope="col" class="text-end">Created</th><th scope="col" class="text-end">Actions</th></tr></thead>
         <tbody>@forelse($banks as $bank)
             <tr @class(['table-light' => $bank->trashed()])>
-                <td>{{ $bank->bank_name }}</td><td>{{ $bank->branch_code }}</td><td>{{ $bank->address ?: '—' }}</td><td>{{ $bank->account_title }}</td><td>{{ $bank->account_number }}</td>
+                <td>{{ $bank->bank_name }}</td><td>{{ $bank->branch_code }}</td><td>{{ $bank->account_title }}</td><td>{{ $bank->account_number }}</td><td>{{ $bank->address ?: '—' }}</td>
                 <td><x-status-badge :active="$bank->is_collection_account" :label="$bank->is_collection_account ? 'Yes' : 'No'" /></td>
                 <td>@if($bank->trashed())<x-status-badge label="Deleted" />@else
                     <div class="form-check form-switch"><input class="form-check-input bank-status-toggle" type="checkbox" role="switch" id="bank-status-{{ $bank->id }}" data-url="{{ route('finance.banks.status', $bank) }}" @checked($bank->is_active) aria-label="Active status for {{ $bank->bank_name }}"><label class="form-check-label" for="bank-status-{{ $bank->id }}">{{ $bank->is_active ? 'Active' : 'Inactive' }}</label></div>
