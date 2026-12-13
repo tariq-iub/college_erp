@@ -26,7 +26,7 @@
     <div class="card">
         <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-1"><h2 class="fs-17 mb-0">Menu Hierarchy</h2><span id="menu-result-count" class="meta-chip">{{ number_format($tree->total()) }} {{ Str::title(Str::plural('menu group', $tree->total())) }}</span></div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1"><h2 class="fs-17 mb-0">Menu Hierarchy</h2></div>
                 <p class="text-secondary small mb-0">Items are shown in configured sort order. Nested items inherit their visual placement from their parent.</p>
             </div>
             <form id="menu-search-form" method="GET" action="{{ route('admin.menus.index') }}" role="search">
@@ -83,7 +83,6 @@
                 const updated = page.getElementById('menu-search-results');
                 if (!updated) throw new Error('Search results unavailable');
                 results.innerHTML = updated.innerHTML;
-                document.getElementById('menu-result-count').textContent = page.getElementById('menu-result-count').textContent;
                 history.replaceState(null, '', url);
             } catch (error) {
                 if (error.name !== 'AbortError') form.submit();

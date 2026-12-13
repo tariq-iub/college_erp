@@ -11,6 +11,7 @@
 @if ($children->isNotEmpty())
     <li @class(['submenu', 'submenu-two' => $level > 0, 'active' => $active])>
         <a href="javascript:void(0);"
+           aria-label="{{ $item['name'] }}"
            @class(['subdrop' => $active, 'active' => $active])
            aria-expanded="{{ $active ? 'true' : 'false' }}"
            aria-controls="{{ $itemId }}">
@@ -31,6 +32,7 @@
 @elseif ($hasRoute)
     <li @class(['active' => $active])>
         <a href="{{ route($routeName, $item['route_parameters'] ?? []) }}"
+           aria-label="{{ $item['name'] }}"
            @class(['active' => $active])
            @if ($active) aria-current="page" @endif>
             <i class="bi {{ $icon }} fs-16 me-2" aria-hidden="true"></i>

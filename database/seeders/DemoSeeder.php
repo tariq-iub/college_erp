@@ -15,6 +15,7 @@ class DemoSeeder extends Seeder
                 ExampleFeeTemplateSeeder::class,
                 DemoDataLibrarySeeder::class,
                 DemoAcademicsSeeder::class,
+                DemoCourseSeeder::class,
                 DemoStudentsSeeder::class,
                 DemoEmployeesSeeder::class,
                 DemoBanksSeeder::class,

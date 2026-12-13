@@ -148,19 +148,21 @@ class AcademicSessionController extends Controller
     {
         $session = AcademicSession::onlyTrashed()->findOrFail($id);
 
-        $files = DB::transaction(function () use ($session) {
+        [$files, $outlines] = DB::transaction(function () use ($session) {
             $session = AcademicSession::onlyTrashed()->whereKey($session->id)->lockForUpdate()->firstOrFail();
             $files = [];
+            $outlines = DB::table('session_program_courses')->join('session_programs', 'session_programs.id', '=', 'session_program_courses.session_program_id')->where('session_programs.academic_session_id', $session->id)->whereNotNull('session_program_courses.outline_attachment')->pluck('session_program_courses.outline_attachment')->all();
             foreach ($session->sessionPrograms()->lockForUpdate()->get() as $program) {
                 $files = array_merge($files, $program->media()->pluck('file_name')->all());
                 $program->media()->delete();
             }
             $session->forceDelete();
-            return $files;
+            return [$files, $outlines];
         });
         foreach ($files as $file) {
             Storage::disk('media')->delete($file);
         }
+        foreach ($outlines as $outline) Storage::disk('local')->delete($outline);
 
         return back()->with('success', 'Academic session permanently deleted.');
     }

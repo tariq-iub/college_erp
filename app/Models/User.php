@@ -9,10 +9,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Traits\HasMedia;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, Notifiable, SoftDeletes, HasMedia;
+
+    public function avatarUrl(): string
+    {
+        return $this->media->sortByDesc('id')->first()?->url ?: asset('assets/img/user.jpg');
+    }
 
     protected $fillable = ['name', 'email', 'password', 'is_active'];
     protected $hidden = ['password', 'remember_token'];

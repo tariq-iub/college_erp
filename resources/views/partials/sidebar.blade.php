@@ -30,9 +30,6 @@
         <a href="{{ route('dashboard') }}" class="logo-small erp-brand-small" aria-label="{{ config('app.name') }} dashboard">
             <img src="{{ asset('assets/img/logo.png') }}" alt="">
         </a>
-        <a id="toggle_btn" href="javascript:void(0);" class="active" aria-label="Collapse Navigation Menu">
-            <i data-feather="chevrons-right" class="feather-16" aria-hidden="true"></i>
-        </a>
     </div>
 
     <div class="sidebar-inner">

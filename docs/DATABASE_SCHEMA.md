@@ -26,6 +26,7 @@ Foreign keys use database constraints; pivots enforce uniqueness.
 
 - institutions, universities, program_levels, faculties, programs, academic_sessions, and session_programs hold master and session data.
 - fee_heads, fee_templates, and fee_template_heads define fee templates. programs.fee_template_id may select one.
+- courses stores course catalog credits and prerequisites. session_program_courses maps each course once to an existing session_program, with semester, category, order, and optional private outline metadata.
 - expense_heads stores categorized, soft-deletable expense definitions. Each head owns a unique linked expense-type ledger_accounts record; journal history stays with that account when the head changes or is deleted.
 - vendors owns liability accounts. expenses records expense accruals and payment_vouchers records full or partial settlements; both reference immutable journal entries. Cancellations add adjustment entries rather than changing posted lines.
 - students, student_academics, and addresses store student registration data. media stores polymorphic file references on the public media disk.

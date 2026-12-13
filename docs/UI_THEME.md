@@ -13,6 +13,8 @@ Use `--erp-primary` (#4249bb) for primary actions, `--erp-nav` (#171f3b) for nav
 
 The shared Blade layouts, page header, alerts and standard Bootstrap markup provide the default appearance for administration and academic modules. Keep responsive wrappers around tables. Preserve labels and IDs on fields and use text alongside semantic status colors. The mobile drawer retains the existing sidebar markup and toggle hooks. It manages focus, closes on Escape, and resets when crossing the desktop breakpoint. Reduced-motion styles are provided by the existing ERP stylesheet.
 
+Paginated cards omit header count pills because the always-visible pagination footer reports the record range and total. The shared `x-directory-table` enforces this for paginator-backed listings. For a non-paginated card, a count pill may appear at the right of the header with a Title Case singular or plural label.
+
 The dashboard uses the existing five counts and audit records. The active-account percentage is calculated from the same account counts and has an empty state when there are no accounts. Account links retain their existing permission checks. The theme includes styles for Bootstrap components when they are used by the application.
 
 ## Verification

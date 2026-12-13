@@ -5,6 +5,8 @@ use Modules\DataLibrary\Http\Controllers\AcademicMasterController;
 use Modules\Academics\Http\Controllers\AcademicSessionController;
 use Modules\DataLibrary\Http\Controllers\FeeTemplateController;
 use Modules\Academics\Http\Controllers\SessionProgramController;
+use Modules\Academics\Http\Controllers\CourseController;
+use Modules\Academics\Http\Controllers\StudyPlanController;
 use Modules\DataLibrary\Http\Controllers\UniversityController;
 
 Route::middleware(['auth', 'active.user', 'menu.access'])
@@ -18,6 +20,19 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
 
 // Restore soft deleted session
 Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
+    Route::post('courses/{id}/restore', [CourseController::class, 'restore'])->name('courses.restore');
+    Route::resource('courses', CourseController::class);
+    Route::get('study-plans', [StudyPlanController::class, 'index'])->name('study-plans.index');
+    Route::get('study-plans/{sessionProgram}', [StudyPlanController::class, 'show'])->name('study-plans.show');
+    Route::get('study-plans/{sessionProgram}/state', [StudyPlanController::class, 'current'])->name('study-plans.state');
+    Route::post('study-plans/{sessionProgram}/courses', [StudyPlanController::class, 'store'])->name('study-plans.courses.store');
+    Route::put('study-plans/{sessionProgram}/order', [StudyPlanController::class, 'reorder'])->name('study-plans.order');
+    Route::put('study-plans/{sessionProgram}/courses/{mapping}', [StudyPlanController::class, 'update'])->name('study-plans.courses.update');
+    Route::delete('study-plans/{sessionProgram}/courses/{mapping}', [StudyPlanController::class, 'destroy'])->name('study-plans.courses.destroy');
+    Route::post('study-plans/{sessionProgram}/courses/{mapping}/outline', [StudyPlanController::class, 'upload'])->name('study-plans.outlines.upload');
+    Route::delete('study-plans/{sessionProgram}/courses/{mapping}/outline', [StudyPlanController::class, 'removeOutline'])->name('study-plans.outlines.destroy');
+    Route::get('study-plans/{sessionProgram}/courses/{mapping}/outline', [StudyPlanController::class, 'preview'])->name('study-plans.outlines.show');
+    Route::get('study-plans/{sessionProgram}/courses/{mapping}/outline/download', [StudyPlanController::class, 'download'])->name('study-plans.outlines.download');
     Route::post('/session-programs/{id}/restore', [SessionProgramController::class, 'restore'])->name('session-programs.restore');
     Route::post('/sessions/{id}/restore', [AcademicSessionController::class, 'restore'])->name('sessions.restore');
     Route::delete('/sessions/{id}/force-delete', [AcademicSessionController::class, 'forceDelete'])->name('sessions.force-delete');

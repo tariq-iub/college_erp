@@ -23,6 +23,7 @@
     @stack('css')
 </head>
 <body>
+<script>try { if (window.matchMedia('(min-width: 992px)').matches && localStorage.getItem('college-erp-sidebar') === 'collapsed') document.body.classList.add('mini-sidebar'); } catch (_) {}</script>
 <a class="skip-link" href="#main-content">Skip to Main Content</a>
 
 <div class="main-wrapper">
@@ -42,7 +43,8 @@
 <script src="{{ asset('assets/js/jquery-3.7.1.min.js') }}"></script>
 <script src="{{ asset('assets/js/feather.min.js') }}"></script>
 <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('assets/js/script.js') }}?v=phone-fields-6"></script>
+<script src="{{ asset('assets/js/script.js') }}?v=sidebar-flyout-1"></script>
+<script src="{{ asset('assets/js/sidebar-navigation.js') }}?v=1"></script>
 <script src="{{ asset('assets/plugins/sweetalert2/sweetalert2.all.min.js') }}"></script>
 <script src="{{ asset('assets/js/confirm-delete.js') }}"></script>
 @include('partials.success-alert', ['message' => session('success')])

@@ -8,7 +8,7 @@ Always show the shared pagination footer on paginated listings, including empty 
 
 Render directory table headings in uppercase using the shared directory-table styling, while retaining Title Case in the underlying labels.
 
-For directory pages, put a plus icon on the create/add action. Place the record-count pill beside the directory card title and align search and filter controls to the right. Include a search icon on search buttons. When a directory supports viewing deleted records, use the `show-deleted` option of `<x-page-header>` to place a highlighted/dimmed Show Deleted toggle immediately after Collapse Header. Preserve existing filters when toggling and preserve the toggle state when searching or paginating. Implement the filter and deleted-record handling on the server; never present a toggle that does not work.
+For directory pages, put a plus icon on the create/add action and align search and filter controls to the right. Do not show count pills in headers of paginated cards: the pagination footer already reports the total. Non-paginated cards may show a right-aligned count pill with a Title Case singular or plural label. Include a search icon on search buttons. When a directory supports viewing deleted records, use the `show-deleted` option of `<x-page-header>` to place a highlighted/dimmed Show Deleted toggle immediately after Collapse Header. Preserve existing filters when toggling and preserve the toggle state when searching or paginating. Implement the filter and deleted-record handling on the server; never present a toggle that does not work.
 
 Do not place search icons inside listing search inputs. Keep search icons on search buttons.
 

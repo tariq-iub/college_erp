@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Session Programs')
-@section('page-title', 'Session Programs')
+@section('title', 'Affiliated Programs')
+@section('page-title', 'Affiliated Programs')
 
 @section('content')
     <div class="content">
 
         <x-page-header
-                title="Session Programs"
+                title="Affiliated Programs"
                 subtitle="Manage academic programs offered under each academic session."
                 :show-deleted="true"
         >
@@ -20,7 +20,7 @@
 
         @include('partials.alerts')
 
-        <x-directory-table title="All Session Programs" :records="$sessionPrograms" record-label="assignment">
+        <x-directory-table title="Affiliated Programs Directory" :records="$sessionPrograms" record-label="assignment" count-position="header-right">
             <x-slot:tools>
                 <form method="GET" action="{{ route('session-programs.index') }}" class="d-flex flex-wrap justify-content-end gap-2 ms-auto">
                     <div>
@@ -41,31 +41,32 @@
             </x-slot:tools>
             <thead class="table-light">
             <tr>
-                <th scope="col">#</th>
-                <th scope="col">Academic Session</th>
-                <th scope="col">Session Code</th>
                 <th scope="col">Program</th>
                 <th scope="col">Affiliated University</th>
-                <th scope="col">Allowed Seats</th>
+                <th scope="col" class="text-center">Allowed Seats</th>
                 <th scope="col">Letter</th>
                 <th scope="col">Status</th>
                 <th scope="col" class="text-end">Actions</th>
             </tr>
             </thead>
             <tbody>
-            @forelse($sessionPrograms as $index => $item)
+            @forelse($sessionPrograms as $item)
                 <tr @class(['table-light' => $item->trashed()])>
-                    <td>{{ $sessionPrograms->firstItem() + $index }}</td>
-                    <td>{{ $item->academicSession->name ?? 'N/A' }}</td>
-                    <td>{{ $item->academicSession->code ?? '-' }}</td>
                     <td>
-                        {{ $item->program->title ?? 'N/A' }}
-                        @if(!empty($item->program->code))
-                            <span class="text-muted small">({{ $item->program->code }})</span>
+                        @if ($item->program && ! $item->program->trashed())
+                            <a class="fw-bold" href="{{ route('academics.programs.edit', $item->program_id) }}">{{ $item->program->title }}</a>
+                        @else
+                            <span class="fw-bold">{{ $item->program->title ?? 'N/A' }}</span>
+                        @endif
+                        <span class="d-block small text-muted">{{ $item->academicSession->code ?? '—' }} | {{ $item->academicSession->name ?? '—' }}</span>
+                    </td>
+                    <td>
+                        {{ $item->university->name ?? 'N/A' }}
+                        @if ($universityDetails = ($item->university?->address ?: $item->university?->website))
+                            <span class="d-block small text-muted">{{ $universityDetails }}</span>
                         @endif
                     </td>
-                    <td>{{ $item->university->name ?? 'N/A' }}</td>
-                    <td>{{ $item->allowed_seats }}</td>
+                    <td class="text-center">{{ $item->allowed_seats }}</td>
                     <td>
                         @if ($letter = $item->media->first())
                             <button type="button" class="p-0 border rounded bg-white"
@@ -104,7 +105,7 @@
                     </td>
                 </tr>
             @empty
-                <x-directory-empty columns="9" title="No Session Programs Found" icon="ti-list-search" />
+                <x-directory-empty columns="6" title="No Affiliated Programs Found" icon="ti-list-search" />
             @endforelse
             </tbody>
         </x-directory-table>

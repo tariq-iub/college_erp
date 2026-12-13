@@ -35,7 +35,7 @@ class DirectorySearchTest extends TestCase
             $this->get(route('challans.index', ['search' => $search]))->assertOk()->assertSee('FILTER-1');
         }
         $filters = ['search' => 'COL-FILTER-42', 'status' => 'unpaid', 'program_id' => $offering->program_id, 'session_id' => $offering->academic_session_id, 'due_from' => '2026-12-01', 'due_to' => '2026-12-15', 'page' => 2, 'show_deleted' => 1];
-        $this->get(route('challans.index', $filters))->assertOk()->assertSee('Challan Listing')->assertSee('16 Challans')->assertSee('Showing 16 to 16 of 16 Results')->assertSee('search=COL-FILTER-42')->assertSee('show_deleted=1')->assertDontSee('CANCEL-ONLY');
+        $this->get(route('challans.index', $filters))->assertOk()->assertSee('Challan Listing')->assertDontSee('16 Challans')->assertSee('Showing 16 to 16 of 16 Results')->assertSee('search=COL-FILTER-42')->assertSee('show_deleted=1')->assertDontSee('CANCEL-ONLY');
         $this->get(route('challans.index', ['status' => 'cancelled', 'due_to' => '2026-12-31', 'show_deleted' => 1]))->assertOk()->assertSee('CANCEL-ONLY')->assertSee('Deleted');
         $this->get(route('challans.index', ['status' => 'cancelled']))->assertOk()->assertDontSee('CANCEL-ONLY');
         $this->get(route('challans.index', ['due_from' => '2026-12-11']))->assertOk()->assertDontSee('FILTER-1');
@@ -88,7 +88,7 @@ class DirectorySearchTest extends TestCase
         $this->actingAs($user);
         for ($i = 0; $i < 12; $i++) Menu::create(['name' => 'Directory Test '.$i, 'slug' => 'directory-test-'.$i]);
 
-        $this->get(route('admin.menus.index', ['search' => 'Directory Test']))->assertOk()->assertSee('Menu Groups')->assertSee('search=Directory');
+        $this->get(route('admin.menus.index', ['search' => 'Directory Test']))->assertOk()->assertDontSee('Menu Groups')->assertSee('Showing')->assertSee('search=Directory');
         $this->get(route('admin.menus.index', ['search' => 'Directory Test', 'page' => 2]))->assertOk()->assertSee('Directory Test');
     }
 

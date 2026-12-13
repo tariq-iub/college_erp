@@ -5,14 +5,14 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Modules\IdentityAccess\Models\Menu;
 
-return new class extends Migration
-{
+return new class extends Migration {
     public function up(): void
     {
         DB::transaction(function () {
             app(AcademicsMenuSeeder::class)->run();
             $group = Menu::withTrashed()->where('slug', 'manage-programs')->first();
-            if (!$group) return;
+            if (!$group)
+                return;
 
             $parentId = Menu::where('slug', 'academics')->value('id');
             foreach (Menu::withTrashed()->where('parent_id', $group->id)->get() as $child) {
@@ -22,7 +22,5 @@ return new class extends Migration
         });
     }
 
-    public function down(): void
-    {
-    }
+    public function down(): void {}
 };

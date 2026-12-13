@@ -179,12 +179,12 @@ class StudentLedgerTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('finance.ledgers.index'))->assertForbidden();
         $this->post(route('finance.ledgers.charges.store', $registration), ['amount' => 1, 'entry_date' => now()->toDateString(), 'narration' => 'Unauthorized'])->assertForbidden();
     }
-    public function test_directory_count_is_in_header_and_pagination_is_preserved(): void {
+    public function test_directory_uses_footer_count_and_preserves_pagination(): void {
         $registration = $this->registration();
         $registration->update(['registration_no' => 'REG-123', 'roll_no' => 'UNI-456']);
         $notice = 'Balances include journal entries posted to Student Ledgers. Existing fee packages and payments are not automatically imported.';
         $response = $this->get(route('finance.ledgers.index'));
-        $response->assertOk()->assertSeeInOrder(['Student Ledger Directory', $notice, '1 Registration', 'card-footer', 'Showing 1 to 1 of 1 Results'], false)
+        $response->assertOk()->assertSeeInOrder(['Student Ledger Directory', $notice, 'card-footer', 'Showing 1 to 1 of 1 Results'], false)->assertDontSee('1 Registration')
             ->assertSee('class="text-info small mb-0"', false)->assertDontSee('alert alert-info', false)->assertSee('aria-current="page"', false)
             ->assertSeeInOrder(['L-01', 'Reg: REG-123', 'Uni Roll: UNI-456'])->assertSee('ti ti-file-text');
         foreach (range(1, 20) as $number) {
@@ -193,7 +193,7 @@ class StudentLedgerTest extends TestCase
         }
         $offering = $registration->sessionProgram;
         $this->get(route('finance.ledgers.index', ['page' => 2, 'program_id' => $offering->program_id, 'session_id' => $offering->academic_session_id, 'balance_status' => 'cleared']))
-            ->assertOk()->assertSee('21 Registrations')->assertSee('page=1')->assertSee('program_id='.$offering->program_id)->assertSee('session_id='.$offering->academic_session_id)->assertSee('balance_status=cleared');
+            ->assertOk()->assertSee('Showing 21 to 21 of 21 Results')->assertDontSee('21 Registrations')->assertSee('page=1')->assertSee('program_id='.$offering->program_id)->assertSee('session_id='.$offering->academic_session_id)->assertSee('balance_status=cleared');
     }
     public function test_directory_filters_by_identity_program_session_and_posted_balance(): void {
         $pending = $this->registration();

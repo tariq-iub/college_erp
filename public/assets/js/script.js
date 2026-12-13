@@ -540,17 +540,6 @@ $(document).ready(function(){
 
 	// Sidebar Initiate
 	init();
-	// Keep a collapsed sidebar expanded after it is hovered until the toggle is used.
-	var sidebarHoverArmed = true;
-	$(document).on('mouseenter', '.sidebar', function() {
-		if ($('body').hasClass('mini-sidebar') && sidebarHoverArmed) {
-			$('body').addClass('expand-menu');
-			$('.subdrop + ul').stop(true, true).slideDown(250);
-		}
-	});
-	$(document).on('mouseleave', '.sidebar', function() {
-		sidebarHoverArmed = true;
-	});
 
 
 	// Date Range Picker
@@ -579,33 +568,6 @@ $(document).ready(function(){
 		booking_range(start, end);
 	}
 
-	//toggle_btn
-	$(document).on('click', '#toggle_btn', function() {
-		$('body').removeClass('expand-menu');
-		if ($('body').hasClass('mini-sidebar')) {
-			$('body').removeClass('mini-sidebar');
-			$(this).addClass('active').attr('aria-label', 'Collapse navigation menu');
-			$('.subdrop + ul').stop(true, true).slideDown(250);
-			sidebarHoverArmed = true;
-			localStorage.setItem('screenModeNightTokenState', 'night');
-			setTimeout(function() {
-				$("body").removeClass("mini-sidebar expand-menu");
-				$(".sidebar-logo").addClass("active");
-			}, 100);
-		} else {
-			$('body').addClass('mini-sidebar');
-			$(this).removeClass('active').attr('aria-label', 'Expand navigation menu');
-			$('.subdrop + ul').stop(true, true).slideUp(200);
-			sidebarHoverArmed = false;
-			localStorage.removeItem('screenModeNightTokenState', 'night');
-			setTimeout(function() {
-				$("body").addClass("mini-sidebar");
-				$("body").removeClass("expand-menu");
-				$(".sidebar-logo").removeClass("active");
-			}, 100);
-		}
-		return false;
-	});
 
 	var myDiv = document.querySelector('.sticky-sidebar-one');
 

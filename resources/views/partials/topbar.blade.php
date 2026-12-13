@@ -1,8 +1,6 @@
 @php
     $currentUser = auth()->user();
-    $canViewProfile = $currentUser
-        && Route::has('admin.users.show')
-        && $currentUser->canAccessRoute('admin.users.show');
+    $avatarUrl = $currentUser->avatarUrl();
     $canMarkAttendance = $currentUser && Route::has('attendance.self')
         && \Illuminate\Support\Facades\Schema::hasColumn('employees', 'user_id')
         && \Modules\FacultyHR\Models\Employee::where('user_id', $currentUser->id)->where('status', 'active')->exists();
@@ -29,6 +27,7 @@
         </a>
 
         <nav class="topbar-context" aria-label="Breadcrumb">
+            <button type="button" id="sidebar-toggle" class="btn btn-outline-secondary btn-sm erp-sidebar-toggle" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse Navigation Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
             <a class="topbar-context-label" href="{{ route('dashboard') }}">Workspace</a>
             <i class="ti ti-chevron-right" aria-hidden="true"></i>
             <strong aria-current="page">@yield('page-title', 'Dashboard')</strong>
@@ -52,7 +51,7 @@
                 <a href="javascript:void(0);" class="nav-link userset topbar-profile" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open Account Menu">
                     <span class="user-info p-0">
                         <span class="user-letter">
-                            <img src="{{ asset('assets/img/user.jpg') }}" alt="" class="img-fluid">
+                            <img src="{{ $avatarUrl }}" alt="" class="img-fluid">
                         </span>
                     </span>
                     <span class="erp-account-name text-truncate">{{ $currentUser->name }}</span>
@@ -60,18 +59,16 @@
                 <div class="dropdown-menu dropdown-menu-end menu-drop-user">
                     <div class="profileset d-flex align-items-center">
                         <span class="user-img me-2">
-                            <img src="{{ asset('assets/img/user.jpg') }}" alt="" class="rounded-circle">
+                            <img src="{{ $avatarUrl }}" alt="" class="rounded-circle">
                         </span>
                         <div class="min-w-0">
                             <h6 class="fw-semibold text-truncate mb-1">{{ $currentUser->name }}</h6>
                             <p class="text-truncate mb-0">{{ $currentUser->email }}</p>
                         </div>
                     </div>
-                    @if ($canViewProfile)
-                        <a class="dropdown-item" href="{{ route('admin.users.show', $currentUser) }}">
+                        <a class="dropdown-item" href="{{ route('my-account.show') }}">
                             <i class="ti ti-user-circle me-2" aria-hidden="true"></i>My Account
                         </a>
-                    @endif
                     <a class="dropdown-item" href="{{ route('dashboard') }}">
                         <i class="ti ti-layout-dashboard me-2" aria-hidden="true"></i>Dashboard
                     </a>
@@ -94,9 +91,7 @@
                 @if ($canMarkAttendance)
                     <form method="POST" action="{{ route('attendance.self') }}">@csrf<button class="dropdown-item" name="action" value="in">Check In</button><button class="dropdown-item" name="action" value="out">Check Out</button></form>
                 @endif
-                @if ($canViewProfile)
-                    <a class="dropdown-item" href="{{ route('admin.users.show', $currentUser) }}">My Account</a>
-                @endif
+                <a class="dropdown-item" href="{{ route('my-account.show') }}">My Account</a>
                 <a class="dropdown-item" href="{{ route('dashboard') }}">Dashboard</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

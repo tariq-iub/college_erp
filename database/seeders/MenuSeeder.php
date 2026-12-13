@@ -39,7 +39,9 @@ class MenuSeeder extends Seeder
             foreach ([
                 ['academic-sessions', 'Sessions', 'sessions', 'bi-calendar3', 20],
                 ['academic-programs', 'Programs', 'academics.programs', 'bi-book', 40],
-                ['session-programs', 'Affiliated Programs', 'session-programs', 'bi-journal-check', 50],
+                ['courses', 'Courses', 'courses', 'bi-book', 50],
+                ['session-programs', 'Affiliated Programs', 'session-programs', 'bi-journal-check', 60],
+                ['study-plans', 'Study Plans', 'study-plans', 'bi-diagram-3', 70],
             ] as [$slug, $name, $route, $icon, $sort]) {
                 $this->menu($slug, $name, "$route.index", "$route.*", $icon, $sort, $academics);
             }
