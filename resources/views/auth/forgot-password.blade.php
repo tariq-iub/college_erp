@@ -14,9 +14,8 @@
                 <h1 id="auth-intro-title">College Administration</h1>
                 <p>Access your institution’s academic and administrative tools from one workspace.</p>
             </div>
-            <div class="auth-security-note">
-                <i class="ti ti-shield-lock" aria-hidden="true"></i>
-                <span>Role-based access with audited activity</span>
+            <div class="auth-security-note align-self-center justify-content-center text-center">
+                <span>Developed by Vision Technologies</span>
             </div>
         </section>
 
@@ -48,6 +47,7 @@
                 </button>
             </form>
             <div class="mt-3"><a href="{{ route('login') }}" class="small fw-semibold"><i class="ti ti-arrow-left me-1" aria-hidden="true"></i>Back to Login</a></div>
+            <div class="d-md-none text-center text-secondary small mt-4">Developed by Vision Technologies</div>
         </section>
     </div>
 </main>
