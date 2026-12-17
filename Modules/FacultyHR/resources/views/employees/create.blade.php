@@ -97,10 +97,10 @@
                                     <label for="cnic" class="form-label">CNIC</label>
                                     <input type="text"
                                            id="cnic"
-                                           name="cnic"
+                                           name="cnic" data-mask="cnic" maxlength="15" inputmode="numeric"
                                            value="{{ old('cnic') }}"
                                            class="form-control @error('cnic') is-invalid @enderror"
-                                           placeholder="31202-1234567-1">
+                                           placeholder="00000-0000000-0">
                                     @error('cnic')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -149,7 +149,7 @@
                                     <label for="phone" class="form-label">Phone Number</label>
                                     <input type="tel"
                                            id="phone"
-                                           name="phone"
+                                           name="phone" data-mask="phone" maxlength="12" inputmode="numeric"
                                            value="{{ old('phone') }}"
                                            class="form-control @error('phone') is-invalid @enderror"
                                            placeholder="0300-1234567">

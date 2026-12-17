@@ -50,7 +50,7 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="cnic">CNIC / B-Form *</label>
-                                <input id="cnic" type="text" class="form-control" name="cnic" placeholder="31202-xxxxxxx-x" required>
+                                <input id="cnic" type="text" class="form-control" name="cnic" data-mask="cnic" maxlength="15" inputmode="numeric" placeholder="00000-0000000-0" required>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="dob">Date of Birth *</label>
@@ -77,7 +77,7 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="phone">Phone Number *</label>
-                                <input id="phone" type="tel" class="form-control" name="phone" required>
+                                <input id="phone" type="tel" class="form-control" name="phone" data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567" required>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="email">Email Address</label>
@@ -187,7 +187,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="emergency_contact_phone">Emergency Phone *</label>
-                                <input id="emergency_contact_phone" type="tel" class="form-control" name="emergency_contact_phone" required>
+                                <input id="emergency_contact_phone" type="tel" class="form-control" name="emergency_contact_phone" data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567" required>
                             </div>
                         </div>
 

@@ -21,6 +21,7 @@ class MenuSeeder extends Seeder
             $hr = $this->menu('faculty-hr', 'Faculty and HR', null, null, 'bi-person-workspace', 25);
             $this->menu('reports', 'Reports', 'reports.index', 'reports.*', 'bi-bar-chart', 30);
             $admin = $this->menu('administration', 'Administration', null, null, 'bi-shield-lock', 90);
+            $this->call(StudentPortalMenuSeeder::class);
 
             foreach ([
                 ['institutions', 'Institutions', 'institutions', 'bi-building'],

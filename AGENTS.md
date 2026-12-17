@@ -20,6 +20,8 @@ For file uploads, use a native `<input type="file">` with the shared styling in 
 
 Use `type="tel"` for phone and mobile inputs and the shared phone-field styling in `college-erp.css`. Keep ordinary input padding when no phone icon or country selector is present; do not reserve empty icon space. In listing tables, place the Created column immediately before Actions and align its heading and values to the right.
 
+Use the shared `input-masks.js` for dedicated CNIC and Pakistani phone/mobile inputs: add `data-mask="cnic"` (15 characters, numeric input mode, `00000-0000000-0` placeholder) or `data-mask="phone"` (12 characters, numeric input mode, `0300-1234567` placeholder). Do not apply these masks to general search fields or mixed identifiers such as NTN / CNIC. Preserve existing international and other legacy values until the user edits them.
+
 When a listing includes a Created column, show the creation date with the time beneath it, using the existing Program Levels directory presentation and a dash when the timestamp is unavailable.
 
 All success notifications must use SweetAlert2. For redirect-based successes, flash the message as `success` and rely on the shared layout's `partials.success-alert` implementation; do not add inline Bootstrap success alerts or duplicate SweetAlert calls. Authentication status messages use the same shared notification through the authentication layout. For asynchronous success notifications, use SweetAlert2 and pass user-controlled content as text, never HTML. Preserve existing error and validation feedback unless the task explicitly changes it.

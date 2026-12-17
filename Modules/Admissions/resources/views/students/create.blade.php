@@ -71,8 +71,8 @@
 
                                     <div class="col-md-6">
                                         <label class="form-label" for="cnic">CNIC / B-Form *</label>
-                                        <input id="cnic" type="text" class="form-control" name="cnic"
-                                            value="{{ $student->cnic ?? '' }}" placeholder="31202-xxxxxxx-x" required>
+                                        <input id="cnic" type="text" class="form-control" name="cnic" data-mask="cnic" maxlength="15" inputmode="numeric"
+                                            value="{{ $student->cnic ?? '' }}" placeholder="00000-0000000-0" required>
                                     </div>
 
                                     <div class="col-md-6">
@@ -134,7 +134,7 @@
 
                                     <div class="col-md-6">
                                         <label class="form-label" for="phone">Phone Number *</label>
-                                        <input id="phone" type="tel" class="form-control" name="phone"
+                                        <input id="phone" type="tel" class="form-control" name="phone" data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567"
                                             value="{{ $student->contact_no ?? '' }}" required>
                                     </div>
 
@@ -349,7 +349,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="emergency_contact_phone">Emergency Phone *</label>
-                                <input id="emergency_contact_phone" type="tel" class="form-control"
+                                <input id="emergency_contact_phone" type="tel" class="form-control" data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567"
                                     name="emergency_contact_phone" value="{{ $student->emergency_contact_phone ?? '' }}" required>
                             </div>
                         </div>

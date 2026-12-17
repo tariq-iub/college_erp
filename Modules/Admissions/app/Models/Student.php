@@ -13,6 +13,9 @@ class Student extends Model
 
     protected $table = 'students';
 
+    public function user() { return $this->belongsTo(\App\Models\User::class); }
+    public function registrations() { return $this->hasMany(\Modules\FinanceAccounting\Models\ProgramEnrollment::class); }
+
     public function scopeWhereNameMatches($query, string $search)
     {
         foreach (preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY) as $part) {

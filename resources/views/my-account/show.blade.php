@@ -20,7 +20,7 @@
                     <h3 class="fs-18 mb-1">{{ $user->name }}</h3>
                     <p class="text-secondary text-break mb-3">{{ $user->email }}</p>
                     <x-status-badge :active="$user->is_active" />
-                    @if (Route::has('admin.activity-logs.index') && $user->canAccessRoute('admin.activity-logs.index'))
+                    @if (! $user->hasRole('student') && Route::has('admin.activity-logs.index') && $user->canAccessRoute('admin.activity-logs.index'))
                         <div class="mt-3"><a class="btn btn-outline-primary btn-sm" href="{{ route('admin.activity-logs.index', ['user_id' => $user->id]) }}"><i class="ti ti-history me-1" aria-hidden="true"></i>View User Activities</a></div>
                     @endif
                 </div>

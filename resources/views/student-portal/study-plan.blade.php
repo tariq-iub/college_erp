@@ -1,0 +1,6 @@
+@extends('layouts.app')
+@section('title','My Study Plan')
+@section('content')
+<div class="content"><x-page-header title="My Study Plan" :subtitle="$registration?->sessionProgram?->program?->title ?: 'Your registered program'" />
+@forelse($courses as $semester=>$items)<div class="card mb-4"><div class="card-header"><h2 class="fs-17 mb-0">Semester {{ $semester }}</h2></div><div class="card-body p-0"><div class="table-responsive"><table class="table erp-directory-table mb-0"><thead><tr><th scope="col">Course Code</th><th scope="col">Title</th><th scope="col">Credits</th><th scope="col">Category</th><th scope="col">Course Outline</th></tr></thead><tbody>@foreach($items as $item)<tr><td class="fw-bold">{{ $item->course?->course_code }}</td><td>{{ $item->course?->title }}</td><td>{{ $item->course?->formatted_credits }}</td><td><span class="badge bg-primary-subtle text-primary">{{ ucfirst($item->course_category) }}</span></td><td>@if($item->outline_attachment)<a href="{{ route('student.study-plan.outline',$item) }}" target="_blank" rel="noopener">View</a> · <a href="{{ route('student.study-plan.download',$item) }}">Download</a>@else — @endif</td></tr>@endforeach</tbody></table></div></div></div>@empty<div class="card"><div class="card-body text-secondary">No study plan is available yet.</div></div>@endforelse</div>
+@endsection

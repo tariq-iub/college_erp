@@ -23,11 +23,11 @@
         <button type="button" class="erp-drawer-close" aria-label="Close Navigation">
             <i class="ti ti-x" aria-hidden="true"></i>
         </button>
-        <a href="{{ route('dashboard') }}" class="logo logo-normal erp-brand" aria-label="{{ config('app.name') }} dashboard">
+        <a href="{{ route(auth()->user()->hasRole('student') ? 'student.dashboard' : 'dashboard') }}" class="logo logo-normal erp-brand" aria-label="{{ config('app.name') }} dashboard">
             <img src="{{ asset('assets/img/logo.png') }}" alt="">
             <span>{{ config('app.name') }}</span>
         </a>
-        <a href="{{ route('dashboard') }}" class="logo-small erp-brand-small" aria-label="{{ config('app.name') }} dashboard">
+        <a href="{{ route(auth()->user()->hasRole('student') ? 'student.dashboard' : 'dashboard') }}" class="logo-small erp-brand-small" aria-label="{{ config('app.name') }} dashboard">
             <img src="{{ asset('assets/img/logo.png') }}" alt="">
         </a>
     </div>

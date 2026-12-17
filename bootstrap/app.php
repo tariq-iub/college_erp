@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active.user' => EnsureActiveUser::class,
             'menu.access' => EnsureMenuAccess::class,
+            'student.portal' => \App\Http\Middleware\EnsureStudentPortal::class,
         ]);
 
         $middleware->web(append: [

@@ -34,6 +34,7 @@ class EmployeeController extends Controller
                     ->orWhere('cnic', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('department', 'like', "%{$search}%");
+                \App\Support\MaskedNumberSearch::addAlternatives($q, $search, ['cnic', 'phone']);
             });
         }
 
@@ -68,7 +69,7 @@ class EmployeeController extends Controller
             'name'            => ['required', 'string', 'max:255'],
             'father_name'     => ['nullable', 'string', 'max:255'],
             'photo'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'cnic'            => ['nullable', 'string', 'max:30', 'unique:employees,cnic'],
+            'cnic'            => ['nullable', 'string', 'max:30', 'unique:employees,cnic', new \App\Rules\UniqueNormalizedCnic('employees')],
             'gender'          => ['nullable', 'in:male,female,other'],
             'date_of_birth'   => ['nullable', 'date'],
             'email'           => ['required', 'email', 'max:255', 'unique:employees,email'],
@@ -129,7 +130,7 @@ class EmployeeController extends Controller
             'name'            => ['required', 'string', 'max:255'],
             'father_name'     => ['nullable', 'string', 'max:255'],
             'photo'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'cnic'            => ['nullable', 'string', 'max:30', Rule::unique('employees', 'cnic')->ignore($employee->id)],
+            'cnic'            => ['nullable', 'string', 'max:30', Rule::unique('employees', 'cnic')->ignore($employee->id), new \App\Rules\UniqueNormalizedCnic('employees', $employee->id)],
             'gender'          => ['nullable', 'in:male,female,other'],
             'date_of_birth'   => ['nullable', 'date'],
             'email'           => ['required', 'email', 'max:255', Rule::unique('employees', 'email')->ignore($employee->id)],

@@ -26,6 +26,10 @@ class AuthenticatedSessionController extends Controller
             throw ValidationException::withMessages(['email' => 'This account is inactive.']);
         }
 
+        if ($request->user()->hasRole('student')) {
+            $request->session()->forget('url.intended');
+            return redirect()->route('student.dashboard');
+        }
         return redirect()->intended(route('dashboard'));
     }
 

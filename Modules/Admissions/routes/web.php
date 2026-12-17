@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Admissions\Http\Controllers\StudentDirectoryController;
 use Modules\Admissions\Http\Controllers\StudentDocumentController;
 use Modules\Admissions\Http\Controllers\StudentRegistrationController;
+use Modules\Admissions\Http\Controllers\StudentPortalLoginController;
 
 Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::post('registrations/{id}/restore', [StudentRegistrationController::class, 'restore'])->name('registrations.restore');
@@ -18,6 +19,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
         // Route::get('/', [StudentDirectoryController::class, 'index'])->name('wizard.index');
         Route::get('/', [StudentDirectoryController::class, 'index'])->name('index');
         Route::get('/create', [StudentDirectoryController::class, 'create'])->name('wizard.create');
+        Route::post('/{student}/portal-login', [StudentPortalLoginController::class, 'store'])->name('portal-login.store');
         Route::get('/{student}/documents', [StudentDocumentController::class, 'index'])->name('documents.index');
         Route::post('/{student}/documents/{type}', [StudentDocumentController::class, 'store'])->name('documents.store');
         Route::get('/{student}/documents/file/{document}', [StudentDocumentController::class, 'show'])->name('documents.show');

@@ -40,7 +40,7 @@ class FeeChallanController extends Controller
                         $eq->where('registration_no', 'like', "%{$search}%")
                             ->orWhere('roll_no', 'like', "%{$search}%")
                             ->orWhere('college_roll_number', 'like', "%{$search}%")
-                            ->orWhereHas('student', fn ($sq) => $sq->where(fn ($student) => $student->whereNameMatches($search)->orWhere('cnic', 'like', "%{$search}%")));
+                            ->orWhereHas('student', fn ($sq) => $sq->where(function ($student) use ($search) { $student->whereNameMatches($search)->orWhere('cnic', 'like', "%{$search}%"); \App\Support\MaskedNumberSearch::addAlternatives($student, $search, ['cnic']); }));
                     });
             });
         }

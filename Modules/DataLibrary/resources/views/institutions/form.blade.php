@@ -22,7 +22,7 @@
                     <div class="col-md-6">
                         <label for="{{ $field }}"
                             class="form-label">{{ $label }}{{ in_array($field, ['code', 'name']) ? ' *' : '' }}</label>
-                        <input id="{{ $field }}" name="{{ $field }}" type="{{ $field === 'email' ? 'email' : ($field === 'phone' ? 'tel' : 'text') }}"
+                        <input id="{{ $field }}" name="{{ $field }}" type="{{ $field === 'email' ? 'email' : ($field === 'phone' ? 'tel' : 'text') }}" @if($field === 'phone') data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567" @endif
                             class="form-control @error($field) is-invalid @enderror"
                             value="{{ old($field, $institution->$field) }}" @required(in_array($field, ['code', 'name'
                             ]))>

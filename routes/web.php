@@ -7,6 +7,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\MyAccountController;
+use App\Http\Controllers\StudentPortal\PortalController;
+use App\Http\Controllers\StudentPortal\TicketController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function(){
@@ -20,11 +22,33 @@ Route::middleware('guest')->group(function(){
 
 Route::post('/logout',[AuthenticatedSessionController::class,'destroy'])->middleware('auth')->name('logout');
 
+Route::middleware(['auth', 'active.user'])->group(function () {
+ Route::get('/impersonate/take/{id}/{guardName?}', [\App\Http\Controllers\StudentPortal\ImpersonationController::class, 'take'])->name('impersonate');
+ Route::get('/impersonate/leave', [\Lab404\Impersonate\Controllers\ImpersonateController::class, 'leave'])->name('impersonate.leave');
+});
+
 Route::middleware(['auth', 'active.user'])->prefix('my-account')->name('my-account.')->group(function () {
  Route::get('/', [MyAccountController::class, 'show'])->name('show');
  Route::put('/profile', [MyAccountController::class, 'updateProfile'])->name('profile');
  Route::put('/avatar', [MyAccountController::class, 'updateAvatar'])->name('avatar');
  Route::put('/password', [MyAccountController::class, 'updatePassword'])->name('password');
+});
+
+Route::middleware(['auth', 'active.user', 'student.portal'])->prefix('student')->name('student.')->group(function () {
+ Route::get('/dashboard', [PortalController::class, 'dashboard'])->name('dashboard');
+ Route::get('/ledger', [PortalController::class, 'ledger'])->name('ledger');
+ Route::get('/study-plan', [PortalController::class, 'studyPlan'])->name('study-plan');
+ Route::get('/study-plan/outlines/{mapping}', [PortalController::class, 'outline'])->name('study-plan.outline');
+ Route::get('/study-plan/outlines/{mapping}/download', [PortalController::class, 'outlineDownload'])->name('study-plan.download');
+ Route::get('/results', [PortalController::class, 'results'])->name('results');
+ Route::get('/challans', [PortalController::class, 'challans'])->name('challans.index');
+ Route::get('/challans/{challan}/print', [PortalController::class, 'print'])->name('challans.print');
+ Route::get('/challans/{challan}/download', [PortalController::class, 'download'])->name('challans.download');
+ Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
+ Route::get('/tickets/create', [TicketController::class, 'create'])->name('tickets.create');
+ Route::post('/tickets', [TicketController::class, 'store'])->name('tickets.store');
+ Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+ Route::post('/tickets/{ticket}/replies', [TicketController::class, 'reply'])->name('tickets.reply');
 });
 
 Route::middleware(['auth','active.user','menu.access'])->group(function(){

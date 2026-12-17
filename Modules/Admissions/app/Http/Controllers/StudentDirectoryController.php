@@ -23,7 +23,7 @@ class StudentDirectoryController extends Controller
         $search = $request->query('search');
         $search = is_string($search) ? trim($search) : '';
         return view('admissions::students.index', [
-            'students' => Student::with('media')->when($request->boolean('show_deleted'), fn ($query) => $query->withTrashed())->when($search !== '', fn ($query) => $query->where(fn ($q) => $q->where(fn ($name) => $name->whereNameMatches($search))->orWhere('father_name', 'like', "%{$search}%")->orWhere('cnic', 'like', "%{$search}%")->orWhere('contact_no', 'like', "%{$search}%")))->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(20)->withQueryString(),
+            'students' => Student::with('media')->when($request->boolean('show_deleted'), fn ($query) => $query->withTrashed())->when($search !== '', fn ($query) => $query->where(function ($q) use ($search) { $q->where(fn ($name) => $name->whereNameMatches($search))->orWhere('father_name', 'like', "%{$search}%")->orWhere('cnic', 'like', "%{$search}%")->orWhere('contact_no', 'like', "%{$search}%"); \App\Support\MaskedNumberSearch::addAlternatives($q, $search, ['cnic', 'contact_no']); }))->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(20)->withQueryString(),
         ]);
     }
 
@@ -104,7 +104,7 @@ class StudentDirectoryController extends Controller
             'first_name' => 'required|string|max:255',
             'last_name' => 'nullable|string|max:255',
             'father_name' => 'required|string|max:255',
-            'cnic' => ['required', 'string', 'max:255', $cnicRule],
+            'cnic' => ['required', 'string', 'max:255', $cnicRule, new \App\Rules\UniqueNormalizedCnic('students', $student?->id)],
             'dob' => 'required|date_format:Y-m-d|before_or_equal:today',
             'gender' => 'required|in:Male,Female,Other',
             'domicile' => 'nullable|string|max:100',

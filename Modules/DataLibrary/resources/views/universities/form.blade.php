@@ -26,7 +26,7 @@
                 ] as $field => [$label, $type, $maxLength])
                     <div class="col-md-6">
                         <label class="form-label" for="{{ $field }}">{{ $label }}</label>
-                        <input class="form-control" id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" maxlength="{{ $maxLength }}" value="{{ old($field, $university->$field) }}" @required($field === 'name')>
+                        <input class="form-control" id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" maxlength="{{ $field === 'phone' ? 12 : $maxLength }}" @if($field === 'phone') data-mask="phone" inputmode="numeric" placeholder="0300-1234567" @endif value="{{ old($field, $university->$field) }}" @required($field === 'name')>
                     </div>
                 @endforeach
                 <div class="col-md-6">

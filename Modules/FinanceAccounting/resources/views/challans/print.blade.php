@@ -75,7 +75,7 @@
 @if(!$isPdf)
 <div class="actions no-print">
     <button type="button" onclick="window.print()">Print</button>
-    <a id="pdf-link" href="{{ route('challans.download-pdf', ['challan' => $challan, 'include_fine' => $includeFine ? 1 : 0]) }}">Download PDF</a>
+    <a id="pdf-link" href="{{ route(auth()->user()?->hasRole('student') ? 'student.challans.download' : 'challans.download-pdf', ['challan' => $challan, 'include_fine' => $includeFine ? 1 : 0]) }}">Download PDF</a>
     <label><input type="checkbox" id="include-fine" @checked($includeFine)> Include Late Payment Fine</label>
     <small>The fine schedule is informational and does not change the challan total.</small>
     @if(!$institution || !$bank)<p role="status">{{ !$institution ? 'No institution is configured. ' : '' }}{{ !$bank ? 'No active collection account is configured.' : '' }}</p>@endif

@@ -17,6 +17,23 @@ class StudentRegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_masked_contact_values_are_accepted_searchable_and_do_not_duplicate_legacy_cnic(): void
+    {
+        $this->seed(StudentSeeder::class);
+        $role = Role::create(['name' => 'Registrar', 'slug' => 'registrar', 'is_active' => true]);
+        $role->menus()->attach(Menu::where('slug', 'students')->firstOrFail());
+        $user = User::factory()->create(); $user->roles()->attach($role); $this->actingAs($user);
+        Student::create(['first_name'=>'Legacy', 'father_name'=>'Parent', 'cnic'=>'1234567890123', 'dob'=>'2000-01-01', 'gender'=>'Other', 'contact_no'=>'03001234567']);
+        $this->get(route('students.index',['search'=>'12345-6789012-3']))->assertOk()->assertSee('Legacy');
+        $this->get(route('students.index',['search'=>'0300-1234567']))->assertOk()->assertSee('Legacy');
+        $data=['first_name'=>'Masked','father_name'=>'Parent','cnic'=>'12345-6789012-3','dob'=>'2000-01-01','gender'=>'Other','phone'=>'0300-7654321'];
+        $this->postJson(route('students.wizard.step1'),$data)->assertUnprocessable()->assertJsonValidationErrors('cnic');
+        $data['cnic']='54321-1234567-1';
+        $this->postJson(route('students.wizard.step1'),$data)->assertOk();
+        $this->assertDatabaseHas('students',['first_name'=>'Masked','cnic'=>'54321-1234567-1','contact_no'=>'0300-7654321']);
+        $this->get(route('students.index',['search'=>'5432112345671']))->assertOk()->assertSee('Masked');
+    }
+
     public function test_admissions_move_preserves_menu_grants_and_student_media(): void
     {
         $this->seed(StudentSeeder::class);

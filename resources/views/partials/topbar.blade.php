@@ -1,7 +1,8 @@
 @php
     $currentUser = auth()->user();
+    $homeRoute = $currentUser->hasRole('student') ? 'student.dashboard' : 'dashboard';
     $avatarUrl = $currentUser->avatarUrl();
-    $canMarkAttendance = $currentUser && Route::has('attendance.self')
+    $canMarkAttendance = $currentUser && ! $currentUser->hasRole('student') && Route::has('attendance.self')
         && \Illuminate\Support\Facades\Schema::hasColumn('employees', 'user_id')
         && \Modules\FacultyHR\Models\Employee::where('user_id', $currentUser->id)->where('status', 'active')->exists();
 @endphp
@@ -9,11 +10,11 @@
 <header class="header" aria-label="Application Header">
     <div class="main-header">
         <div class="header-left active">
-            <a href="{{ route('dashboard') }}" class="logo logo-normal erp-brand" aria-label="{{ config('app.name') }} dashboard">
+            <a href="{{ route($homeRoute) }}" class="logo logo-normal erp-brand" aria-label="{{ config('app.name') }} dashboard">
                 <img src="{{ asset('assets/img/logo.png') }}" alt="">
                 <span>{{ config('app.name') }}</span>
             </a>
-            <a href="{{ route('dashboard') }}" class="logo-small erp-brand-small" aria-label="{{ config('app.name') }} dashboard">
+            <a href="{{ route($homeRoute) }}" class="logo-small erp-brand-small" aria-label="{{ config('app.name') }} dashboard">
                 <img src="{{ asset('assets/img/logo.png') }}" alt="">
             </a>
         </div>
@@ -28,7 +29,7 @@
 
         <nav class="topbar-context" aria-label="Breadcrumb">
             <button type="button" id="sidebar-toggle" class="btn btn-outline-secondary btn-sm erp-sidebar-toggle" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse Navigation Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
-            <a class="topbar-context-label" href="{{ route('dashboard') }}">Workspace</a>
+            <a class="topbar-context-label" href="{{ route($homeRoute) }}">Workspace</a>
             <i class="ti ti-chevron-right" aria-hidden="true"></i>
             <strong aria-current="page">@yield('page-title', 'Dashboard')</strong>
         </nav>
@@ -37,6 +38,10 @@
             <i class="ti ti-search" aria-hidden="true"></i>
             <span>Search Menus</span>
         </button>
+
+        @impersonating()
+            <a href="{{ route('impersonate.leave') }}" class="btn btn-warning btn-sm ms-2 text-nowrap" title="Return to Parent" aria-label="Return to Parent"><i class="ti ti-logout me-sm-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Return to Parent</span></a>
+        @endImpersonating
 
         <ul class="nav user-menu">
             @if ($canMarkAttendance)
@@ -69,7 +74,7 @@
                         <a class="dropdown-item" href="{{ route('my-account.show') }}">
                             <i class="ti ti-user-circle me-2" aria-hidden="true"></i>My Account
                         </a>
-                    <a class="dropdown-item" href="{{ route('dashboard') }}">
+                    <a class="dropdown-item" href="{{ route($homeRoute) }}">
                         <i class="ti ti-layout-dashboard me-2" aria-hidden="true"></i>Dashboard
                     </a>
                     <hr class="my-2">
@@ -92,7 +97,7 @@
                     <form method="POST" action="{{ route('attendance.self') }}">@csrf<button class="dropdown-item" name="action" value="in">Check In</button><button class="dropdown-item" name="action" value="out">Check Out</button></form>
                 @endif
                 <a class="dropdown-item" href="{{ route('my-account.show') }}">My Account</a>
-                <a class="dropdown-item" href="{{ route('dashboard') }}">Dashboard</a>
+                <a class="dropdown-item" href="{{ route($homeRoute) }}">Dashboard</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="dropdown-item text-danger">Sign Out</button>

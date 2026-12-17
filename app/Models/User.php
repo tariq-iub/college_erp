@@ -10,10 +10,30 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\HasMedia;
+use Lab404\Impersonate\Models\Impersonate;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, SoftDeletes, HasMedia;
+    use HasFactory, Notifiable, SoftDeletes, HasMedia, Impersonate;
+
+    public function student() { return $this->hasOne(\Modules\Admissions\Models\Student::class); }
+
+    public function canImpersonate(): bool
+    {
+        return $this->hasRole(config('rbac.super_admin_slug')) && ! app('impersonate')->isImpersonating();
+    }
+
+    public function canBeImpersonated(): bool
+    {
+        if (! $this->is_active || $this->trashed() || (auth()->check() && (string) auth()->id() === (string) $this->getKey())) {
+            return false;
+        }
+
+        $slug = config('rbac.super_admin_slug');
+        return $this->relationLoaded('roles')
+            ? ! $this->roles->contains('slug', $slug)
+            : ! $this->roles()->where('roles.slug', $slug)->exists();
+    }
 
     public function avatarUrl(): string
     {

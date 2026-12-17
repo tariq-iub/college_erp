@@ -69,6 +69,9 @@
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <li><a class="dropdown-item" href="{{ route('students.documents.index', $student->id) }}"><i class="ti ti-folder me-2" aria-hidden="true"></i>Student Documents</a></li>
                                         <li><a class="dropdown-item" href="{{ route('students.test-marks', $student->id) }}"><i class="ti ti-clipboard-text me-2" aria-hidden="true"></i>Admission Tests</a></li>
+                                        @if (!$student->user_id)
+                                            <li><a class="dropdown-item" href="#student-portal-login-{{ $student->id }}" data-bs-toggle="modal" data-bs-target="#student-portal-login-{{ $student->id }}"><i class="ti ti-user-plus me-2" aria-hidden="true"></i>Create Login</a></li>
+                                        @endif
                                     </ul>
                                 </div>
                                 <a href="{{ route('students.show', $student->id) }}" class="action-btn"
@@ -98,5 +101,16 @@
                 @endforelse
             </tbody>
         </x-directory-table>
+        @foreach ($students as $student)
+            @if (!$student->trashed() && !$student->user_id)
+                @include('admissions::students.partials.portal-login-modal', ['student' => $student])
+            @endif
+        @endforeach
     </div>
 @endsection
+
+@if ($errors->any() && old('_portal_student'))
+    @push('scripts')
+        <script>document.addEventListener('DOMContentLoaded', () => { const modal = document.getElementById(@json('student-portal-login-'.old('_portal_student'))); if (modal) bootstrap.Modal.getOrCreateInstance(modal).show(); });</script>
+    @endpush
+@endif

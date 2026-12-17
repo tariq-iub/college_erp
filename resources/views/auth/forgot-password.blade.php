@@ -4,34 +4,51 @@
 
 @section('content')
 <main class="auth-shell">
-    <section class="auth-single-card" aria-labelledby="reset-title">
-        <a href="{{ route('login') }}" class="auth-brand auth-brand-dark">
-            <img src="{{ asset('assets/img/logo.png') }}" alt="">
-            <span>{{ config('app.name') }}</span>
-        </a>
-        <div class="resource-tree-icon mx-auto mb-3" style="width: 56px; height: 56px;">
-            <i class="ti ti-mail-forward fs-24" aria-hidden="true"></i>
-        </div>
-        <h1 id="reset-title" class="fs-26 mb-2 text-center">Reset Your Password</h1>
-        <p class="text-secondary text-center mb-4">Enter your account email and we will send a secure reset link.</p>
-
-        @if ($errors->any())
-            <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
-        @endif
-
-        <form method="POST" action="{{ route('password.email') }}">
-            @csrf
-            <div class="mb-3">
-                <label for="email" class="form-label">Email address</label>
-                <input id="email" class="form-control" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required autofocus>
+    <div class="auth-card">
+        <section class="auth-intro" aria-labelledby="auth-intro-title">
+            <a href="{{ route('login') }}" class="auth-brand">
+                <img src="{{ asset('assets/img/logo.png') }}" alt="">
+                <span>{{ config('app.name') }}</span>
+            </a>
+            <div>
+                <h1 id="auth-intro-title">College Administration</h1>
+                <p>Access your institution’s academic and administrative tools from one workspace.</p>
             </div>
-            <button type="submit" class="btn btn-primary w-100">
-                <i class="ti ti-send me-2" aria-hidden="true"></i>Email Reset Link
-            </button>
-        </form>
-        <a class="btn btn-outline-secondary w-100 mt-3" href="{{ route('login') }}">
-            <i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Back to Sign In
-        </a>
-    </section>
+            <div class="auth-security-note">
+                <i class="ti ti-shield-lock" aria-hidden="true"></i>
+                <span>Role-based access with audited activity</span>
+            </div>
+        </section>
+
+        <section class="auth-form-panel" aria-labelledby="reset-title">
+            <div class="auth-mobile-brand">
+                <img src="{{ asset('assets/img/logo.png') }}" alt="">
+                <span>{{ config('app.name') }}</span>
+            </div>
+            <div class="mb-4">
+                <h2 id="reset-title" class="fs-26 mb-2">Forgot Password</h2>
+                <p class="text-secondary mb-0">Enter your account email and we will send a secure reset link.</p>
+            </div>
+
+            @if ($errors->any())
+                <div class="alert alert-danger" role="alert">
+                    <i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>{{ $errors->first() }}
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('password.email') }}">
+                @csrf
+                <div class="mb-4">
+                    <label for="email" class="form-label">Email address</label>
+                    <input id="email" class="form-control @error('email') is-invalid @enderror" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required autofocus @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                    @error('email') <div id="email-error" class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="ti ti-send me-2" aria-hidden="true"></i>Send Password Reset Link
+                </button>
+            </form>
+            <div class="mt-3"><a href="{{ route('login') }}" class="small fw-semibold"><i class="ti ti-arrow-left me-1" aria-hidden="true"></i>Back to Login</a></div>
+        </section>
+    </div>
 </main>
 @endsection

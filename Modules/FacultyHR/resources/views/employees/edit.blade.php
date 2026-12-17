@@ -109,7 +109,7 @@
                                     <label for="cnic" class="form-label">CNIC</label>
                                     <input type="text"
                                            id="cnic"
-                                           name="cnic"
+                                           name="cnic" data-mask="cnic" maxlength="15" inputmode="numeric" placeholder="00000-0000000-0"
                                            value="{{ old('cnic', $employee->cnic) }}"
                                            class="form-control @error('cnic') is-invalid @enderror">
                                     @error('cnic')
@@ -159,7 +159,7 @@
                                     <label for="phone" class="form-label">Phone Number</label>
                                     <input type="tel"
                                            id="phone"
-                                           name="phone"
+                                           name="phone" data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567"
                                            value="{{ old('phone', $employee->phone) }}"
                                            class="form-control @error('phone') is-invalid @enderror">
                                     @error('phone')

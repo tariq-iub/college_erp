@@ -87,6 +87,11 @@
                                     <a href="{{ route('admin.users.roles.edit', $user) }}" class="action-btn" title="Manage Roles" aria-label="Manage Roles for {{ $user->name }}">
                                         <i class="ti ti-shield-cog" aria-hidden="true"></i>
                                     </a>
+                                    @canImpersonate()
+                                        @canBeImpersonated($user)
+                                            <a href="{{ route('impersonate', $user->id) }}" class="action-btn text-warning" title="Impersonate" aria-label="Impersonate {{ $user->name }}"><i class="ti ti-lock-open" aria-hidden="true"></i></a>
+                                        @endCanBeImpersonated
+                                    @endCanImpersonate
                                     @if (auth()->id() !== $user->id)
                                         <form method="POST" action="{{ route('admin.users.destroy', $user) }}" data-confirm-delete="Delete this user account?">
                                             @csrf

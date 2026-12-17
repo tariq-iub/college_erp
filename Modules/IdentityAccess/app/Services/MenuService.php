@@ -18,14 +18,16 @@ class MenuService
     public function forUser(User $user): Collection
     {
         return collect($this->cache->remember($user->id, 'menu_tree', function () use ($user) {
-            $authorizedIds = $this->authorization->isSuperAdmin($user)
+            $student = $user->hasRole('student');
+            $authorizedIds = $student ? Menu::query()->where('slug', 'like', 'student-portal-%')->pluck('id')->all() : ($this->authorization->isSuperAdmin($user)
                 ? Menu::query()->where('is_active', true)->pluck('id')->all()
-                : $this->authorization->getEffectiveMenuIds($user);
+                : $this->authorization->getEffectiveMenuIds($user));
 
             $menus = Menu::query()
                 ->where('is_active', true)
                 ->where('is_visible', true)
                 ->whereIn('id', $authorizedIds)
+                ->when(! $student, fn ($query) => $query->where('slug', 'not like', 'student-portal-%'))
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get();

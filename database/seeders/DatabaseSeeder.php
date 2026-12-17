@@ -6,6 +6,7 @@ class DatabaseSeeder extends Seeder {
     [
         RoleSeeder::class,
         MenuSeeder::class,
+        StudentPortalSeeder::class,
         RoleMenuSeeder::class,
         ProgramLevelSeeder::class,
         MisCitiesSeeder::class,
