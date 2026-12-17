@@ -5,6 +5,7 @@ use Modules\Admissions\Http\Controllers\StudentDirectoryController;
 use Modules\Admissions\Http\Controllers\StudentDocumentController;
 use Modules\Admissions\Http\Controllers\StudentRegistrationController;
 use Modules\Admissions\Http\Controllers\StudentPortalLoginController;
+use Modules\Admissions\Http\Controllers\StudentAdmissionTestController;
 
 Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::post('registrations/{id}/restore', [StudentRegistrationController::class, 'restore'])->name('registrations.restore');
@@ -22,7 +23,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
         Route::post('/{student}/portal-login', [StudentPortalLoginController::class, 'store'])->name('portal-login.store');
         Route::get('/{student}/documents', [StudentDocumentController::class, 'index'])->name('documents.index');
         Route::post('/{student}/documents/{type}', [StudentDocumentController::class, 'store'])->name('documents.store');
-        Route::get('/{student}/documents/file/{document}', [StudentDocumentController::class, 'show'])->name('documents.show');
+        Route::get('/{student}/documents/file/{document}', [StudentDocumentController::class, 'show'])->withTrashed()->name('documents.show');
         Route::get('/{id}/edit', [StudentDirectoryController::class, 'edit'])->name('edit');
         Route::get('/{id}', [StudentDirectoryController::class, 'show'])->name('show');
         Route::delete('/{id}', [StudentDirectoryController::class, 'destroy'])->name('destroy');
@@ -37,7 +38,10 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
         Route::get('/test-marks/session-programs', [StudentDirectoryController::class, 'getSessionProgramsBySession'])
             ->name('test-marks.session-programs');
 
-        Route::get('/test-marks/{student}', [StudentDirectoryController::class, 'editTestMarks'])->name('test-marks');
+        Route::get('/test-marks/{student}', [StudentAdmissionTestController::class, 'index'])->name('test-marks');
 
-        Route::put('/test-marks/{student}', [StudentDirectoryController::class, 'updateTestMarks'])->name('test-marks.update');
+        Route::post('/test-marks/{student}', [StudentAdmissionTestController::class, 'store'])->name('test-marks.store');
+        Route::put('/test-marks/{student}', [StudentAdmissionTestController::class, 'store'])->name('test-marks.update');
+        Route::put('/test-marks/{student}/{test}', [StudentAdmissionTestController::class, 'update'])->name('test-marks.result.update');
+        Route::delete('/test-marks/{student}/{test}', [StudentAdmissionTestController::class, 'destroy'])->name('test-marks.result.destroy');
     });

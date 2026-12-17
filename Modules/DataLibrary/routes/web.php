@@ -13,6 +13,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::post('expense-heads/{id}/restore', [ExpenseHeadController::class, 'restore'])->name('expense-heads.restore');
     Route::resource('expense-heads', ExpenseHeadController::class);
     Route::post('student-document-types/{id}/restore', [StudentDocumentTypeController::class, 'restore'])->name('student-document-types.restore');
+    Route::post('student-document-types/reorder', [StudentDocumentTypeController::class, 'reorder'])->name('student-document-types.reorder');
     Route::resource('student-document-types', StudentDocumentTypeController::class)->except('show');
     Route::post('designations/{id}/restore', [DesignationController::class, 'restore'])->name('designations.restore');
     Route::resource('designations', DesignationController::class)->except(['show']);

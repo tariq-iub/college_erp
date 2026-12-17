@@ -36,8 +36,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            // Aik student ka aik session/program mein aik test record
-            $table->unique(['student_id', 'academic_session_id', 'session_program_id'], 'student_session_program_test_unique');
         });
     }
 

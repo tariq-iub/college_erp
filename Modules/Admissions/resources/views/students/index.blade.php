@@ -23,8 +23,9 @@
                 <tr>
                     <th scope="col">Student</th>
                     <th scope="col">Father Name</th>
-                    <th scope="col">CNIC / B-Form</th>
                     <th scope="col">Contact</th>
+                    <th scope="col">Documents</th>
+                    <th scope="col">Tests</th>
                     <th scope="col">Status</th>
                     <th scope="col" class="text-end">Created</th>
                     <th scope="col" class="text-end">Actions</th>
@@ -45,16 +46,33 @@
                                         <i class="ti ti-user"></i>
                                     </span>
                                 @endif
-                                @if($student->trashed())
-                                    <span>{{ trim($student->first_name . ' ' . $student->last_name) }}</span>
-                                @else
-                                    <a class="student-name-link" href="{{ route('students.show', $student->id) }}">{{ trim($student->first_name . ' ' . $student->last_name) }}</a>
-                                @endif
+                                <div>
+                                    @if($student->trashed())
+                                        <span class="text-uppercase">{{ trim($student->first_name . ' ' . $student->last_name) }}</span>
+                                    @else
+                                        <a class="student-name-link text-uppercase" href="{{ route('students.show', $student->id) }}">{{ trim($student->first_name . ' ' . $student->last_name) }}</a>
+                                    @endif
+                                    <div class="small text-info fw-normal">{{ $student->cnic ?: '—' }}</div>
+                                </div>
                             </div>
                         </td>
                         <td>{{ $student->father_name }}</td>
-                        <td>{{ $student->cnic }}</td>
                         <td>{{ $student->contact_no ?: '—' }}</td>
+                        <td>
+                            @if($student->documents->isNotEmpty())
+                                @foreach($student->documents as $document)
+                                    <a href="{{ route('students.documents.show', [$student->id, $document->id]) }}" data-fancybox="student-docs-{{ $student->id }}" data-caption="{{ e($document->documentType?->title ?? 'Document') }}" @if($document->mime_type === 'application/pdf') data-type="iframe" @else data-type="image" @endif @class(['badge bg-info-subtle text-info' => $loop->first, 'd-none' => ! $loop->first]) @if($loop->first) aria-label="View Documents for {{ trim($student->first_name . ' ' . $student->last_name) }}" @endif>@if($loop->first){{ $student->documents->count() }}/{{ $requiredDocumentCount }}@endif</a>
+                                @endforeach
+                            @else
+                                <span class="text-muted">0/{{ $requiredDocumentCount }}</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if($test = $student->directoryLatestTest)
+                                <span class="fw-semibold">{{ rtrim(rtrim($test->obtained_marks, '0'), '.') }}/{{ rtrim(rtrim($test->total_marks, '0'), '.') }}</span>
+                                <div class="small text-muted">{{ $test->program?->title ?? $student->latestRegistration?->sessionProgram?->program?->title ?? '—' }}</div>
+                            @else<span class="text-muted">—</span>@endif
+                        </td>
                         <td>
                             @if ($student->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$student->status === 'active' ? true : ($student->status === 'draft' ? null : false)" :label="ucfirst($student->status)" /> @endif
                         </td>
@@ -96,7 +114,7 @@
                         </td>
                     </tr>
                 @empty
-                    <x-directory-empty columns="7" title="No Students Found" icon="ti-users-off">Create a student to begin
+                    <x-directory-empty columns="8" title="No Students Found" icon="ti-users-off">Create a student to begin
                         registration.</x-directory-empty>
                 @endforelse
             </tbody>
@@ -108,6 +126,12 @@
         @endforeach
     </div>
 @endsection
+
+@push('css')<link rel="stylesheet" href="{{ asset('assets/plugins/fancyapps-ui/fancybox.css') }}">@endpush
+@push('scripts')
+    <script src="{{ asset('assets/plugins/fancyapps-ui/fancybox.umd.js') }}"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => { if (window.Fancybox) Fancybox.bind('[data-fancybox]', {}); });</script>
+@endpush
 
 @if ($errors->any() && old('_portal_student'))
     @push('scripts')

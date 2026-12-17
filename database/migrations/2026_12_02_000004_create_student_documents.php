@@ -13,6 +13,7 @@ return new class extends Migration {
         Schema::create('student_document_types', function (Blueprint $table) {
             $table->id();
             $table->string('title')->unique();
+            $table->unsignedInteger('sort_order')->default(0)->index();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();
@@ -27,8 +28,8 @@ return new class extends Migration {
             $table->timestamps();
             $table->unique(['student_id', 'student_document_type_id']);
         });
-        foreach (['CNIC Front', 'CNIC Back', 'Domicile', 'Affidavit', 'NOC'] as $title) {
-            DB::table('student_document_types')->insert(['title' => $title, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        foreach (['CNIC Front', 'CNIC Back', 'Domicile', 'Affidavit', 'NOC'] as $index => $title) {
+            DB::table('student_document_types')->insert(['title' => $title, 'sort_order' => $index + 1, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
         }
         $library = Menu::where('slug', 'data-library')->first();
         if ($library)

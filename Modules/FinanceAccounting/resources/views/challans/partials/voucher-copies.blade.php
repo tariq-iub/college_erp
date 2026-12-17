@@ -21,8 +21,8 @@
             <tr><td>Print Date</td><td>{{ $printedAt->format('d-m-Y') }}</td></tr>
             <tr><td>Due Date</td><td><strong>{{ $challan->due_date?->format('F j, Y') ?: '—' }}</strong></td></tr>
             <tr><td>Student's Name</td><td>{{ $studentName }}</td></tr>
+            <tr><td>CNIC No.</td><td>{{ $student?->cnic ?: '—' }}</td></tr>
             <tr><td>Father's Name</td><td>{{ $student?->father_name ?: '—' }}</td></tr>
-            <tr><td>Residential Status</td><td>—</td></tr>
             <tr><td>Student ID</td><td>{{ $rollNumber }}</td></tr>
             <tr><td>Degree / Course</td><td><strong>{{ $program }}</strong></td></tr>
             <tr><td>Class / Semester</td><td>—</td></tr>

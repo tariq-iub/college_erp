@@ -22,7 +22,7 @@
                         <label for="document-{{ $type->id }}" class="form-label">{{ $document ? 'Replace Document' : 'Upload Document' }}</label>
                         <input id="document-{{ $type->id }}" type="file" name="document" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
                         <div class="form-text">JPG, PNG, WebP or PDF; maximum 5 MB.</div>
-                        <button type="submit" class="btn btn-outline-primary mt-3"><i class="ti ti-upload me-2" aria-hidden="true"></i>{{ $document ? 'Replace Document' : 'Upload Document' }}</button>
+                        <div class="d-flex justify-content-end mt-3"><button type="submit" class="btn btn-outline-primary"><i class="ti ti-upload me-2" aria-hidden="true"></i>{{ $document ? 'Replace Document' : 'Upload Document' }}</button></div>
                     </form>
                     @else<span class="text-muted small">This document type is inactive.</span>@endif
                 </div>

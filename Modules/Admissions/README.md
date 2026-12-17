@@ -4,7 +4,7 @@ Admissions provides the Students directory at `/students`, with registration at 
 
 Student personal information, qualifications, addresses, emergency contacts, and uploaded files remain in their existing tables and storage. The module loads its admission-test migration. The migration moving Students into Admissions updates existing student media and activity-log model references without moving files.
 
-Admission-test marks support academic sessions, session programs, and optional result-card uploads. FinanceAccounting retains its enrollment and student fee workflows.
+Admission-test marks support multiple results per student and session/program, with individual editing and soft deletion. Each result retains its marks, calculated percentage, status, remarks, and optional result-card uploads. The workspace displays the student's latest registration context where available.
 
 Student Registration records a student, offered program, registration date, college roll number, optional university registration and roll numbers, status, and remarks. It uses the existing program enrollment records without requiring a fee package. Finance assigns packages separately. After a package exists, the student and program cannot be changed; registrations with payments cannot be deleted. Grant the Student Registration menu to the appropriate roles.
 

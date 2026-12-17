@@ -33,6 +33,8 @@ class FeeVoucherTest extends TestCase
         $print = $this->get(route('challans.print', $challan));
         $print->assertOk()->assertSee("Bank's Copy")->assertSee("College's Copy")->assertSee("Student's Copy")->assertSee('CH-TEST')->assertSee('Example College')->assertSee('Example Bank')->assertDontSee('Inactive Bank')->assertSee('AC-0123')->assertSee('Ayesha Khan')->assertSee('COL-0123')->assertSee('First Installment')->assertSee('10,500.00')->assertSee('data:image/png;base64,', false)->assertSee('id="include-fine"', false);
         $print->assertDontSee('class="status-stamp ', false);
+        $print->assertDontSee('Residential Status');
+        $this->assertSame(3, substr_count($print->getContent(), '<td>CNIC No.</td><td>DEMO-STUDENT-001</td>'));
         $fine = $this->get(route('challans.print', ['challan' => $challan, 'include_fine' => 1]));
         $fine->assertOk()->assertSee('Late Payment Fine')->assertSee('Rs. 1,000');
         $pdf = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 1]));

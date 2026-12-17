@@ -56,4 +56,15 @@ class StudentAdmissionTest extends Model
     {
         return $this->belongsTo(Student::class, 'student_id');
     }
+
+    public function program()
+    {
+        // The existing admission-test form stores the catalog program ID in this column.
+        return $this->belongsTo(\Modules\Academics\Models\CatalogProgram::class, 'session_program_id')->withTrashed();
+    }
+
+    public function academicSession()
+    {
+        return $this->belongsTo(\Modules\Academics\Models\AcademicSession::class, 'academic_session_id')->withTrashed();
+    }
 }

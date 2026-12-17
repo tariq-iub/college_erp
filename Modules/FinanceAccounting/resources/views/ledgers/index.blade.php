@@ -13,9 +13,9 @@
         <div class="card-body">
             <form method="GET" action="{{ route('finance.ledgers.index') }}" class="row g-3 align-items-end">
                 <div class="col-md-6 col-xl-3"><label for="search" class="form-label">Search</label><input id="search" name="search" type="text" class="form-control" value="{{ request('search') }}" placeholder="Student Name, CNIC, or College Roll Number"></div>
-                <div class="col-md-6 col-xl-3"><label for="program_id" class="form-label">Program</label><select id="program_id" name="program_id" class="form-select"><option value="">All Programs</option>@foreach($programs as $program)<option value="{{ $program->id }}" @selected((string) request('program_id') === (string) $program->id)>{{ $program->title }}</option>@endforeach</select></div>
-                <div class="col-md-6 col-xl-3"><label for="session_id" class="form-label">Academic Session</label><select id="session_id" name="session_id" class="form-select"><option value="">All Sessions</option>@foreach($sessions as $session)<option value="{{ $session->id }}" @selected((string) request('session_id') === (string) $session->id)>{{ $session->name }}</option>@endforeach</select></div>
-                <div class="col-md-6 col-xl-3"><label for="balance_status" class="form-label">Balance Status</label><select id="balance_status" name="balance_status" class="form-select"><option value="">All Balances</option><option value="pending" @selected(request('balance_status') === 'pending')>Pending</option><option value="cleared" @selected(request('balance_status') === 'cleared')>Cleared</option></select></div>
+                <div class="col-md-6 col-xl-3"><label for="program_id" class="form-label">Program</label><select id="program_id" name="program_id" class="form-select erp-select2"><option value="">All Programs</option>@foreach($programs as $program)<option value="{{ $program->id }}" @selected((string) request('program_id') === (string) $program->id)>{{ $program->title }}</option>@endforeach</select></div>
+                <div class="col-md-6 col-xl-3"><label for="session_id" class="form-label">Academic Session</label><select id="session_id" name="session_id" class="form-select erp-select2"><option value="">All Sessions</option>@foreach($sessions as $session)<option value="{{ $session->id }}" @selected((string) request('session_id') === (string) $session->id)>{{ $session->name }}</option>@endforeach</select></div>
+                <div class="col-md-6 col-xl-3"><label for="balance_status" class="form-label">Balance Status</label><select id="balance_status" name="balance_status" class="form-select erp-select2"><option value="">All Balances</option><option value="pending" @selected(request('balance_status') === 'pending')>Pending</option><option value="cleared" @selected(request('balance_status') === 'cleared')>Cleared</option></select></div>
                 <div class="col-12 col-xl-4 ms-xl-auto d-flex flex-wrap justify-content-xl-end gap-2 filter-actions"><a href="{{ route('finance.ledgers.index') }}" class="btn btn-outline-secondary">Clear Filters</a><button type="submit" class="btn btn-primary"><i class="ti ti-filter me-2" aria-hidden="true"></i>Apply Filters</button></div>
             </form>
         </div>
@@ -32,3 +32,11 @@
     </x-directory-table>
 </div>
 @endsection
+
+@push('css')
+<link rel="stylesheet" href="{{ asset('assets/plugins/select2/css/select2.min.css') }}">
+@endpush
+@push('js')
+<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
+<script>document.addEventListener('DOMContentLoaded', () => $('select.erp-select2').select2({width: '100%', selectionCssClass: 'form-select erp-select2-selection', dropdownCssClass: 'erp-select2-dropdown'}));</script>
+@endpush

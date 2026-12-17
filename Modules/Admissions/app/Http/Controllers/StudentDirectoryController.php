@@ -23,7 +23,8 @@ class StudentDirectoryController extends Controller
         $search = $request->query('search');
         $search = is_string($search) ? trim($search) : '';
         return view('admissions::students.index', [
-            'students' => Student::with('media')->when($request->boolean('show_deleted'), fn ($query) => $query->withTrashed())->when($search !== '', fn ($query) => $query->where(function ($q) use ($search) { $q->where(fn ($name) => $name->whereNameMatches($search))->orWhere('father_name', 'like', "%{$search}%")->orWhere('cnic', 'like', "%{$search}%")->orWhere('contact_no', 'like', "%{$search}%"); \App\Support\MaskedNumberSearch::addAlternatives($q, $search, ['cnic', 'contact_no']); }))->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(20)->withQueryString(),
+            'students' => Student::with(['media', 'documents.documentType', 'directoryLatestTest.program', 'latestRegistration.sessionProgram.program'])->when($request->boolean('show_deleted'), fn ($query) => $query->withTrashed())->when($search !== '', fn ($query) => $query->where(function ($q) use ($search) { $q->where(fn ($name) => $name->whereNameMatches($search))->orWhere('father_name', 'like', "%{$search}%")->orWhere('cnic', 'like', "%{$search}%")->orWhere('contact_no', 'like', "%{$search}%"); \App\Support\MaskedNumberSearch::addAlternatives($q, $search, ['cnic', 'contact_no']); }))->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(20)->withQueryString(),
+            'requiredDocumentCount' => \Modules\DataLibrary\Models\StudentDocumentType::where('is_active', true)->count(),
         ]);
     }
 
@@ -318,57 +319,6 @@ class StudentDirectoryController extends Controller
             (object) ['id' => 5, 'title' => 'Other'],
         ]);
     }
-    public function editTestMarks(Request $request, Student $student)
-    {
-        $academicSessionId = $request->query('academic_session_id');
-        $sessionProgramId = $request->query('session_program_id');
-
-        $testRecord = StudentAdmissionTest::query()
-            ->where('student_id', $student->id)
-            ->when($academicSessionId, fn($q) => $q->where('academic_session_id', $academicSessionId))
-            ->when($sessionProgramId, fn($q) => $q->where('session_program_id', $sessionProgramId))
-            ->latest('id')
-            ->first();
-
-        $selectedSessionId = old('academic_session_id', $testRecord->academic_session_id ?? $academicSessionId);
-        $selectedProgramId = old('session_program_id', $testRecord->session_program_id ?? $sessionProgramId);
-
-        $sessionsQuery = AcademicSession::query();
-        $sessionTable = (new AcademicSession())->getTable();
-
-        if (Schema::hasColumn($sessionTable, 'is_active')) {
-            $sessionsQuery->where('is_active', 1);
-        } elseif (Schema::hasColumn($sessionTable, 'status')) {
-            $sessionsQuery->where('status', 'active');
-        }
-
-        $sessions = $sessionsQuery->orderByDesc('id')->get();
-
-        $sessionPrograms = collect();
-        if ($selectedSessionId) {
-            $sessionPrograms = $this->querySessionPrograms((int) $selectedSessionId);
-        }
-
-        $attachments = collect();
-        if ($testRecord && Schema::hasTable('media')) {
-            $attachments = DB::table('media')
-                ->where('model_id', $testRecord->id)
-                ->whereIn('model_type', [
-                    StudentAdmissionTest::class,
-                    'Modules\\Students\\Models\\StudentAdmissionTest',
-                ])->latest('id')->get();
-        }
-
-        return view('admissions::test-marks.edit', compact(
-            'student',
-            'testRecord',
-            'sessions',
-            'sessionPrograms',
-            'selectedSessionId',
-            'selectedProgramId',
-            'attachments'
-        ));
-    }
     public function getSessionProgramsBySession(Request $request)
     {
         $sessionId = (int) $request->query('academic_session_id');
@@ -391,52 +341,6 @@ class StudentDirectoryController extends Controller
 
         return response()->json($programs);
     }
-    public function updateTestMarks(Request $request, Student $student)
-    {
-        $validated = $request->validate([
-            'academic_session_id' => ['required', 'integer'],
-            'session_program_id' => ['nullable', 'integer'],
-            'test_title' => ['required', 'string', 'max:150'],
-            'roll_no' => ['nullable', 'string', 'max:100'],
-            'test_date' => ['nullable', 'date'],
-            'obtained_marks' => ['required', 'numeric', 'min:0'],
-            'total_marks' => ['required', 'numeric', 'gt:0', 'gte:obtained_marks'],
-            'status' => ['nullable', 'in:pending,passed,failed'],
-            'remarks' => ['nullable', 'string', 'max:1000'],
-            'result_card' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
-        ]);
-
-        $StudentAdmissionTest = StudentAdmissionTest::updateOrCreate(
-            [
-                'student_id' => $student->id,
-                'academic_session_id' => $validated['academic_session_id'],
-                'session_program_id' => $validated['session_program_id'] ?? null,
-            ],
-            [
-                'test_title' => $validated['test_title'],
-                'roll_no' => $validated['roll_no'] ?? null,
-                'test_date' => $validated['test_date'] ?? null,
-                'obtained_marks' => $validated['obtained_marks'],
-                'total_marks' => $validated['total_marks'],
-                'status' => $validated['status'] ?? 'pending',
-                'remarks' => $validated['remarks'] ?? null,
-                'recorded_by' => auth()->id(),
-            ]
-        );
-
-        if ($request->hasFile('result_card') && Schema::hasTable('media')) {
-            $StudentAdmissionTest->addMedia($request->file('result_card'));
-        }
-
-        return redirect()
-            ->route('students.test-marks', [
-                'student' => $student->id,
-                'academic_session_id' => $StudentAdmissionTest->academic_session_id,
-                'session_program_id' => $StudentAdmissionTest->session_program_id,
-            ])
-            ->with('success', 'Admission test marks and result card saved successfully.');
-    }
-
     protected function querySessionPrograms(int $sessionId)
     {
         return DB::table('academic_sessions as s')

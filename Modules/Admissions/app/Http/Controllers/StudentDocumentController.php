@@ -11,7 +11,7 @@ use Modules\DataLibrary\Models\StudentDocumentType;
 class StudentDocumentController extends Controller {
     public function index(Student $student) {
         $documents = StudentDocument::where('student_id', $student->id)->get()->keyBy('student_document_type_id');
-        $types = StudentDocumentType::withTrashed()->where(fn ($query) => $query->where(fn ($active) => $active->where('is_active', true)->whereNull('deleted_at'))->orWhereIn('id', $documents->keys()))->orderBy('title')->get();
+        $types = StudentDocumentType::withTrashed()->where(fn ($query) => $query->where(fn ($active) => $active->where('is_active', true)->whereNull('deleted_at'))->orWhereIn('id', $documents->keys()))->orderBy('sort_order')->orderBy('id')->get();
         return view('admissions::students.documents', compact('student', 'types', 'documents'));
     }
     public function store(Request $request, Student $student, StudentDocumentType $type) {

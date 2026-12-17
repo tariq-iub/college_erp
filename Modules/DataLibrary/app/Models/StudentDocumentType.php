@@ -4,6 +4,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 class StudentDocumentType extends Model {
     use SoftDeletes;
-    protected $fillable = ['title', 'is_active'];
-    protected function casts(): array { return ['is_active' => 'boolean']; }
+    protected $fillable = ['title', 'is_active', 'sort_order'];
+    protected function casts(): array { return ['is_active' => 'boolean', 'sort_order' => 'integer']; }
 }

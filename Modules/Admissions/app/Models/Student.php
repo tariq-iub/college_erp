@@ -15,6 +15,9 @@ class Student extends Model
 
     public function user() { return $this->belongsTo(\App\Models\User::class); }
     public function registrations() { return $this->hasMany(\Modules\FinanceAccounting\Models\ProgramEnrollment::class); }
+    public function documents() { return $this->hasMany(StudentDocument::class); }
+    public function latestRegistration() { return $this->hasOne(\Modules\FinanceAccounting\Models\ProgramEnrollment::class)->latestOfMany(); }
+    public function directoryLatestTest() { return $this->hasOne(StudentAdmissionTest::class, 'student_id')->orderByDesc('test_date')->orderByDesc('id'); }
 
     public function scopeWhereNameMatches($query, string $search)
     {
