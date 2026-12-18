@@ -21,7 +21,7 @@
                     $label)
                     <div class="col-md-6">
                         <label for="{{ $field }}"
-                            class="form-label">{{ $label }}{{ in_array($field, ['code', 'name']) ? ' *' : '' }}</label>
+                            class="form-label">{{ $label }}@if (in_array($field, ['code', 'name'])) <span class="text-danger">*</span>@endif</label>
                         <input id="{{ $field }}" name="{{ $field }}" type="{{ $field === 'email' ? 'email' : ($field === 'phone' ? 'tel' : 'text') }}" @if($field === 'phone') data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567" @endif
                             class="form-control @error($field) is-invalid @enderror"
                             value="{{ old($field, $institution->$field) }}" @required(in_array($field, ['code', 'name'
@@ -57,7 +57,7 @@
                             class="form-control @error('address') is-invalid @enderror">{{ old('address', $institution->address) }}</textarea>@error('address')
                         <div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
-                    <div class="col-md-6"><label for="is_active" class="form-label">Status *</label><select
+                    <div class="col-md-6"><label for="is_active" class="form-label">Status <span class="text-danger">*</span></label><select
                             id="is_active" name="is_active" class="form-select @error('is_active') is-invalid @enderror"
                             required>
                             <option value="1" @selected((string) old('is_active', $institution->exists ? (int)
