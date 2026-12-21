@@ -17,7 +17,7 @@ class ExpenseHeadController extends Controller
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('code', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%")))
             ->when($filters['category'] ?? null, fn ($q, $category) => $q->where('category', $category))
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('is_active', $status === 'active'))
-            ->orderBy('name')->paginate(20)->withQueryString();
+            ->orderBy('name')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         $categories = ExpenseHead::withTrashed()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
         return view('data-library::expense-heads.index', compact('items', 'categories'));
     }

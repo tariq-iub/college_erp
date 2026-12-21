@@ -16,7 +16,7 @@ class StudentRegistrationController extends Controller
         $registrations = ProgramEnrollment::with(['student', 'sessionProgram.program', 'sessionProgram.academicSession'])
             ->when($request->boolean('show_deleted'), fn ($q) => $q->withTrashed())
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('college_roll_number', 'like', "%{$search}%")->orWhere('registration_no', 'like', "%{$search}%")->orWhere('roll_no', 'like', "%{$search}%")->orWhereHas('student', fn ($q) => $q->whereNameMatches($search))))
-            ->latest()->paginate(20)->withQueryString();
+            ->latest()->paginate((int) setting('rows_per_page', 15))->withQueryString();
         return view('admissions::registrations.index', compact('registrations'));
     }
     private function form(?ProgramEnrollment $registration = null) {

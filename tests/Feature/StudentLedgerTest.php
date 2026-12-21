@@ -164,7 +164,7 @@ class StudentLedgerTest extends TestCase
         $registration = $this->registration(); $service = app(StudentLedgerService::class);
         foreach (range(1, 22) as $number) $service->postFeeCharge($registration, 100, '2026-12-01', 'Fee '.$number, auth()->id());
         $response = $this->get(route('finance.ledgers.show', ['registration' => $registration, 'statement_page' => 2]));
-        $this->assertSame(2000, $response->viewData('opening'));
+        $this->assertSame(1500, $response->viewData('opening'));
         $response->assertOk()->assertSee('Fee 21')->assertSee('2,100')->assertSee('2,200');
     }
     public function test_outstanding_challans_cannot_overpay_and_permissions_are_enforced(): void {
@@ -193,7 +193,7 @@ class StudentLedgerTest extends TestCase
         }
         $offering = $registration->sessionProgram;
         $this->get(route('finance.ledgers.index', ['page' => 2, 'program_id' => $offering->program_id, 'session_id' => $offering->academic_session_id, 'balance_status' => 'cleared']))
-            ->assertOk()->assertSee('Showing 21 to 21 of 21 Results')->assertDontSee('21 Registrations')->assertSee('page=1')->assertSee('program_id='.$offering->program_id)->assertSee('session_id='.$offering->academic_session_id)->assertSee('balance_status=cleared');
+            ->assertOk()->assertSee('Showing 16 to 21 of 21 Results')->assertDontSee('21 Registrations')->assertSee('page=1')->assertSee('program_id='.$offering->program_id)->assertSee('session_id='.$offering->academic_session_id)->assertSee('balance_status=cleared');
     }
     public function test_directory_filters_by_identity_program_session_and_posted_balance(): void {
         $pending = $this->registration();

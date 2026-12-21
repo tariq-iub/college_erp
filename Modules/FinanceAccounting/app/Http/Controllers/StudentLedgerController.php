@@ -30,7 +30,7 @@ class StudentLedgerController extends Controller
             $query->whereRaw("$debits $operator $credits");
         }
 
-        $registrations = $query->orderBy('id')->paginate(20)->withQueryString();
+        $registrations = $query->orderBy('id')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         $programs = CatalogProgram::withTrashed()->orderBy('title')->get(['id', 'title']);
         $sessions = AcademicSession::withTrashed()->orderBy('name')->get(['id', 'name']);
         return view('financeaccounting::ledgers.index', compact('registrations', 'programs', 'sessions'));
@@ -43,14 +43,14 @@ class StudentLedgerController extends Controller
         $account = $service->ensureStudentAccount($registration);
         $totals = $account->lines()->whereHas('entry', fn ($q) => $q->whereNotNull('posted_at'))->selectRaw('COALESCE(SUM(debit), 0) as debit_total, COALESCE(SUM(credit), 0) as credit_total')->first();
         $debit = (int) $totals->debit_total; $credit = (int) $totals->credit_total; $balance = $debit - $credit;
-        $statement = JournalLine::query()->select('journal_lines.*')->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')->where('journal_lines.ledger_account_id', $account->id)->whereNotNull('journal_entries.posted_at')->with('entry')->orderBy('journal_entries.entry_date')->orderBy('journal_entries.id')->orderBy('journal_lines.id')->paginate(20, ['journal_lines.*'], 'statement_page')->withQueryString();
+        $statement = JournalLine::query()->select('journal_lines.*')->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')->where('journal_lines.ledger_account_id', $account->id)->whereNotNull('journal_entries.posted_at')->with('entry')->orderBy('journal_entries.entry_date')->orderBy('journal_entries.id')->orderBy('journal_lines.id')->paginate((int) setting('rows_per_page', 15), ['journal_lines.*'], 'statement_page')->withQueryString();
         $opening = 0;
         if ($statement->isNotEmpty()) {
             $first = $statement->first();
             $prior = JournalLine::query()->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')->where('journal_lines.ledger_account_id', $account->id)->whereNotNull('journal_entries.posted_at')->where(fn ($q) => $q->whereDate('journal_entries.entry_date', '<', $first->entry->entry_date->toDateString())->orWhere(fn ($q) => $q->whereDate('journal_entries.entry_date', '=', $first->entry->entry_date->toDateString())->where('journal_entries.id', '<', $first->journal_entry_id))->orWhere(fn ($q) => $q->where('journal_entries.id', $first->journal_entry_id)->where('journal_lines.id', '<', $first->id)))->selectRaw('COALESCE(SUM(journal_lines.debit), 0) AS debit_total, COALESCE(SUM(journal_lines.credit), 0) AS credit_total')->first();
             $opening = (int) $prior->debit_total - (int) $prior->credit_total;
         }
-        $challans = FeeChallan::where('program_enrollment_id', $registration->id)->whereNotNull('ledger_amount')->latest('id')->paginate(10, ['*'], 'challans_page')->withQueryString();
+        $challans = FeeChallan::where('program_enrollment_id', $registration->id)->whereNotNull('ledger_amount')->latest('id')->paginate((int) setting('rows_per_page', 15), ['*'], 'challans_page')->withQueryString();
         return view('financeaccounting::ledgers.show', compact('registration', 'debit', 'credit', 'balance', 'statement', 'opening', 'challans', 'feeTemplate', 'templateCanPost', 'templateFingerprint'));
     }
     public function charge(LedgerPostRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postFeeCharge($registration, (int) $d['amount'], $d['entry_date'], $d['narration'], $request->user()->id); return back()->with('success', 'Fee charge posted successfully.'); }

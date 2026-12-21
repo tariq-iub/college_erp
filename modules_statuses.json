@@ -1,6 +1,8 @@
 {
     "IdentityAccess": true,
     "DataLibrary": true,
+    "Settings": true,
+    "Correspondence": true,
     "Academics": true,
     "Admissions": true,
     "FacultyHR": true,

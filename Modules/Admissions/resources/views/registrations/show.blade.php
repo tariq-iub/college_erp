@@ -45,7 +45,7 @@
                             ['College Roll Number', $registration->college_roll_number, 'ti-id-badge-2'],
                             ['Registration Number', $registration->registration_no, 'ti-file-certificate'],
                             ['Roll Number', $registration->roll_no, 'ti-hash'],
-                            ['Registration Date', $registration->enrollment_date?->format('d M Y'), 'ti-calendar'],
+                            ['Registration Date', $registration->enrollment_date?->format(setting('date_format', 'd-m-Y')), 'ti-calendar'],
                         ] as [$label, $value, $icon])
                             <div class="col-sm-6">
                                 <div class="border rounded p-3 h-100 d-flex align-items-start gap-3">

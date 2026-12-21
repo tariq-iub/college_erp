@@ -63,7 +63,7 @@
                         </div>
                         <div class="detail-meta-item">
                             <dt>Created</dt>
-                            <dd>{{ $menu->created_at?->format('d M Y, H:i') ?? '—' }}</dd>
+                            <dd>{{ $menu->created_at?->format(setting('date_format', 'd-m-Y').', '.setting('time_format', 'H:i')) ?? '—' }}</dd>
                         </div>
                     </dl>
                 </div>

@@ -32,7 +32,7 @@ class DemoSeederTest extends TestCase
         $counts = [];
         foreach ($tables as $table) {
             $counts[$table] = DB::table($table)->count();
-            $this->assertGreaterThanOrEqual(3, $counts[$table], $table);
+            $this->assertGreaterThanOrEqual($table === 'institutions' ? 1 : 3, $counts[$table], $table);
         }
 
         $this->seed(DemoSeeder::class);

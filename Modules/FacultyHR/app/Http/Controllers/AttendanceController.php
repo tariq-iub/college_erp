@@ -19,7 +19,7 @@ class AttendanceController extends Controller
     {
         $data = $request->validate(['month' => 'nullable|integer|between:1,12', 'year' => 'nullable|integer|between:1900,2100', 'employee_id' => 'nullable|integer', 'department' => 'nullable|string|max:255']);
         $date = CarbonImmutable::create((int) ($data['year'] ?? now()->year), (int) ($data['month'] ?? now()->month), 1)->startOfDay();
-        $employees = Employee::query()->when($data['employee_id'] ?? null, fn ($q, $v) => $q->whereKey($v))->when($data['department'] ?? null, fn ($q, $v) => $q->where('department', $v))->orderBy('name')->orderBy('id')->paginate(20)->withQueryString();
+        $employees = Employee::query()->when($data['employee_id'] ?? null, fn ($q, $v) => $q->whereKey($v))->when($data['department'] ?? null, fn ($q, $v) => $q->where('department', $v))->orderBy('name')->orderBy('id')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         $records = Attendance::whereIn('employee_id', $employees->pluck('id'))->whereDate('date', '>=', $date->toDateString())->whereDate('date', '<=', $date->endOfMonth()->toDateString())->get()->groupBy('employee_id');
         $departments = Employee::whereNotNull('department')->distinct()->orderBy('department')->pluck('department');
         $employeeOptions = Employee::orderBy('name')->get(['id', 'name', 'employee_code']);

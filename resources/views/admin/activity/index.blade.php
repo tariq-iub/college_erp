@@ -85,8 +85,8 @@
                         @endphp
                         <tr>
                             <td class="text-nowrap">
-                                <span class="d-block">{{ $log->created_at?->format('d M Y') ?? '—' }}</span>
-                                <span class="text-secondary small">{{ $log->created_at?->format('H:i:s') }} · {{ $log->created_at?->diffForHumans() }}</span>
+                                <span class="d-block">{{ $log->created_at?->format(setting('date_format', 'd-m-Y')) ?? '—' }}</span>
+                                <span class="text-secondary small">{{ $log->created_at?->format(setting('time_format', 'H:i')) }} · {{ $log->created_at?->diffForHumans() }}</span>
                             </td>
                             <td style="min-width: 260px;">
                                 <span class="d-block text-gray-9">{{ $log->description }}</span>

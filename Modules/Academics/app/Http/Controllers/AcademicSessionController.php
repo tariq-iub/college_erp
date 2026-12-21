@@ -22,13 +22,13 @@ class AcademicSessionController extends Controller
                 });
             })
             ->latest()
-            ->paginate(10)
+            ->paginate((int) setting('rows_per_page', 15))
             ->withQueryString();
 
         $trashedSessions = AcademicSession::onlyTrashed()
             ->when($request->search, fn ($query, $search) => $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%")))
             ->latest('deleted_at')
-            ->paginate(10, ['*'], 'trashed_page')->withQueryString();
+            ->paginate((int) setting('rows_per_page', 15), ['*'], 'trashed_page')->withQueryString();
 
         return view('academics::academic-sessions.index', compact(
             'sessions',

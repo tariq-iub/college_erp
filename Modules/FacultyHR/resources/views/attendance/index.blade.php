@@ -24,7 +24,7 @@
         <thead><tr><th scope="col" class="attendance-sticky-column">Employee</th>@for($day=1;$day<=$date->daysInMonth;$day++)<th scope="col" class="text-center text-nowrap">{{ $date->day($day)->format('d') }}<br><small class="text-secondary">{{ $date->day($day)->format('D') }}</small></th>@endfor</tr></thead>
         <tbody>@forelse($employees as $employee)<tr><th scope="row" class="attendance-sticky-column text-nowrap">{{ $employee->name }}<br><small class="text-secondary">{{ $employee->employee_code }}</small></th>
             @for($day=1;$day<=$date->daysInMonth;$day++) @php($item = ($records->get($employee->id) ?? collect())->first(fn($record) => $record->date->format('Y-m-d') === $date->day($day)->format('Y-m-d')))
-                <td class="text-nowrap text-center">@if($item && ($item->check_in || $item->check_out))<small>In: {{ $item->check_in?->format('H:i') ?? '--' }}<br>Out: {{ $item->check_out?->format('H:i') ?? '--' }}</small>@else<span class="badge bg-light text-danger">A</span>@endif</td>
+                <td class="text-nowrap text-center">@if($item && ($item->check_in || $item->check_out))<small>In: {{ $item->check_in?->format(setting('time_format', 'H:i')) ?? '--' }}<br>Out: {{ $item->check_out?->format(setting('time_format', 'H:i')) ?? '--' }}</small>@else<span class="badge bg-light text-danger">A</span>@endif</td>
             @endfor</tr>@empty<x-directory-empty :columns="$date->daysInMonth + 1" title="No Employees Found" icon="ti-users-off" />@endforelse</tbody>
     </x-directory-table>
 </div>

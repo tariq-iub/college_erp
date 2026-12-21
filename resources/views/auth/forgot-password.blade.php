@@ -7,22 +7,22 @@
     <div class="auth-card">
         <section class="auth-intro" aria-labelledby="auth-intro-title">
             <a href="{{ route('login') }}" class="auth-brand">
-                <img src="{{ asset('assets/img/logo.png') }}" alt="">
-                <span>{{ config('app.name') }}</span>
+                <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}" alt="">
+                <span>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</span>
             </a>
             <div>
                 <h1 id="auth-intro-title">College Administration</h1>
-                <p>Access your institution’s academic and administrative tools from one workspace.</p>
+                <p>{{ setting('tagline') ?: 'Access your institution’s academic and administrative tools from one workspace.' }}</p>
             </div>
             <div class="auth-security-note align-self-center justify-content-center text-center">
-                <span>Developed by Vision Technologies</span>
+                <span>{{ setting('footer_text', 'Developed by Vision Technologies') }}</span>
             </div>
         </section>
 
         <section class="auth-form-panel" aria-labelledby="reset-title">
             <div class="auth-mobile-brand">
-                <img src="{{ asset('assets/img/logo.png') }}" alt="">
-                <span>{{ config('app.name') }}</span>
+                <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}" alt="">
+                <span>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</span>
             </div>
             <div class="mb-4">
                 <h2 id="reset-title" class="fs-26 mb-2">Forgot Password</h2>
@@ -47,7 +47,7 @@
                 </button>
             </form>
             <div class="mt-3"><a href="{{ route('login') }}" class="small fw-semibold"><i class="ti ti-arrow-left me-1" aria-hidden="true"></i>Back to Login</a></div>
-            <div class="d-md-none text-center text-secondary small mt-4">Developed by Vision Technologies</div>
+            <div class="d-md-none text-center text-secondary small mt-4">{{ setting('footer_text', 'Developed by Vision Technologies') }}</div>
         </section>
     </div>
 </main>

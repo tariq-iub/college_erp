@@ -13,6 +13,7 @@ return new class extends Migration
             $table->morphs('model');
             $table->string('file_name');
             $table->string('file_path');
+            $table->string('collection_name')->default('default')->index();
             $table->unsignedBigInteger('size')->default(0);
             $table->unsignedInteger('order_column')->default(0);
             $table->timestamps();

@@ -1,0 +1,1 @@
+{"name":"Correspondence","alias":"correspondence","description":"Official institutional correspondence","keywords":[],"priority":3,"providers":["Modules\\Correspondence\\Providers\\CorrespondenceServiceProvider"],"files":[]}

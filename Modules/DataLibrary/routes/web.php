@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use Modules\DataLibrary\Http\Controllers\AcademicMasterController;
 use Modules\DataLibrary\Http\Controllers\DesignationController;
 use Modules\DataLibrary\Http\Controllers\FeeTemplateController;
-use Modules\DataLibrary\Http\Controllers\InstitutionController;
 use Modules\DataLibrary\Http\Controllers\UniversityController;
 use Modules\DataLibrary\Http\Controllers\StudentDocumentTypeController;
 use Modules\DataLibrary\Http\Controllers\ExpenseHeadController;
@@ -17,8 +16,6 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::resource('student-document-types', StudentDocumentTypeController::class)->except('show');
     Route::post('designations/{id}/restore', [DesignationController::class, 'restore'])->name('designations.restore');
     Route::resource('designations', DesignationController::class)->except(['show']);
-    Route::resource('institutions', InstitutionController::class)->only(['index', 'create', 'store', 'edit', 'update']);
-    Route::post('institutions/{id}/restore', [InstitutionController::class, 'restore'])->name('institutions.restore');
     Route::resource('universities', UniversityController::class)->except('show');
     Route::post('universities/{id}/restore', [UniversityController::class, 'restore'])->name('universities.restore');
     Route::prefix('academics')->name('academics.')->group(function () {

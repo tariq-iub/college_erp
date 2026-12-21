@@ -76,7 +76,7 @@
                         <td>
                             @if ($student->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$student->status === 'active' ? true : ($student->status === 'draft' ? null : false)" :label="ucfirst($student->status)" /> @endif
                         </td>
-                        <td class="text-end text-nowrap">{{ $student->created_at?->format('d M Y') ?? '—' }}</td>
+                        <td class="text-end text-nowrap">{{ $student->created_at?->format(setting('date_format', 'd-m-Y')) ?? '—' }}</td>
                         <td class="text-end">
                             <div class="action-group">
                                 @if ($student->trashed())

@@ -10,7 +10,7 @@ use Modules\DataLibrary\Models\StudentDocumentType;
 class StudentDocumentTypeController extends Controller {
     public function index(Request $request) {
         $search = trim((string) $request->input('search', ''));
-        $items = StudentDocumentType::query()->when($request->boolean('show_deleted'), fn ($q) => $q->withTrashed())->when($search !== '', fn ($q) => $q->where('title', 'like', "%{$search}%"))->orderBy('sort_order')->orderBy('id')->paginate(20)->withQueryString();
+        $items = StudentDocumentType::query()->when($request->boolean('show_deleted'), fn ($q) => $q->withTrashed())->when($search !== '', fn ($q) => $q->where('title', 'like', "%{$search}%"))->orderBy('sort_order')->orderBy('id')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         $canReorder = $search === '' && ! $request->boolean('show_deleted');
         return view('data-library::student-document-types.index', compact('items', 'canReorder'));
     }
@@ -21,11 +21,12 @@ class StudentDocumentTypeController extends Controller {
     public function destroy(StudentDocumentType $studentDocumentType) { $studentDocumentType->delete(); return redirect()->route('student-document-types.index')->with('success', 'Student document deleted.'); }
     public function restore(int $id) { StudentDocumentType::onlyTrashed()->findOrFail($id)->restore(); return back()->with('success', 'Student document restored.'); }
     public function reorder(Request $request) {
-        $data = $request->validate(['page' => ['required', 'integer', 'min:1'], 'ids' => ['required', 'array', 'min:1', 'max:20'], 'ids.*' => ['required', 'integer', 'distinct'], 'expected_ids' => ['required', 'array', 'min:1', 'max:20'], 'expected_ids.*' => ['required', 'integer', 'distinct']]);
-        $result = DB::transaction(function () use ($data) {
+        $perPage = (int) setting('rows_per_page', 15);
+        $data = $request->validate(['page' => ['required', 'integer', 'min:1'], 'ids' => ['required', 'array', 'min:1', 'max:'.$perPage], 'ids.*' => ['required', 'integer', 'distinct'], 'expected_ids' => ['required', 'array', 'min:1', 'max:'.$perPage], 'expected_ids.*' => ['required', 'integer', 'distinct']]);
+        $result = DB::transaction(function () use ($data, $perPage) {
             $all = StudentDocumentType::query()->orderBy('sort_order')->orderBy('id')->lockForUpdate()->get(['id', 'sort_order']);
-            $offset = ((int) $data['page'] - 1) * 20;
-            $current = $all->slice($offset, 20)->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+            $offset = ((int) $data['page'] - 1) * $perPage;
+            $current = $all->slice($offset, $perPage)->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
             $expected = array_map('intval', $data['expected_ids']); $ids = array_map('intval', $data['ids']);
             $sortedCurrent = $current; $sortedIds = $ids; sort($sortedCurrent); sort($sortedIds);
             if ($current !== $expected || $sortedCurrent !== $sortedIds) throw ValidationException::withMessages(['ids' => 'The list changed. Refresh the page and try again.']);

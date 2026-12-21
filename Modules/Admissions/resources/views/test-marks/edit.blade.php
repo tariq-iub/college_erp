@@ -164,7 +164,7 @@
                                 @forelse($results as $result)<tr @class(['table-active'=> $testRecord?->id ===
                                     $result->id]) data-result-id="{{ $result->id }}"><td><span
                                             class="fw-semibold">{{ $result->test_title }}</span>
-                                        <div class="small text-muted">{{ $result->test_date?->format('d M Y') ?? '—' }}
+                                        <div class="small text-muted">{{ $result->test_date?->format(setting('date_format', 'd-m-Y')) ?? '—' }}
                                         </div>
                                     </td>
                                     <td>{{ $result->obtained_marks }} / {{ $result->total_marks }}<div

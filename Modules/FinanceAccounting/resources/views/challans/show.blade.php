@@ -19,10 +19,10 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <div class="row mb-3">
-                    <div class="col-md-3"><small class="text-muted d-block">Issue Date</small><strong>{{ $challan->issue_date->format('d M, Y') }}</strong></div>
-                    <div class="col-md-3"><small class="text-muted d-block">Due Date</small><strong>{{ $challan->due_date->format('d M, Y') }}</strong></div>
-                    <div class="col-md-3"><small class="text-muted d-block">Total Amount</small><strong>{{ number_format($challan->total_amount, 2) }}</strong></div>
-                    <div class="col-md-3"><small class="text-muted d-block">Remaining Balance</small><strong class="text-danger">{{ number_format($challan->balance, 2) }}</strong></div>
+                    <div class="col-md-3"><small class="text-muted d-block">Issue Date</small><strong>{{ $challan->issue_date->format(setting('date_format', 'd-m-Y')) }}</strong></div>
+                    <div class="col-md-3"><small class="text-muted d-block">Due Date</small><strong>{{ $challan->due_date->format(setting('date_format', 'd-m-Y')) }}</strong></div>
+                    <div class="col-md-3"><small class="text-muted d-block">Total Amount</small><strong>{{ format_currency($challan->total_amount) }}</strong></div>
+                    <div class="col-md-3"><small class="text-muted d-block">Remaining Balance</small><strong class="text-danger">{{ format_currency($challan->balance) }}</strong></div>
                 </div>
 
                 <table class="table table-bordered">
@@ -31,10 +31,10 @@
                     </thead>
                     <tbody>
                     @foreach ($challan->items as $item)
-                        <tr><td>{{ $item->description }}</td><td class="text-end">{{ number_format($item->amount, 2) }}</td></tr>
+                        <tr><td>{{ $item->description }}</td><td class="text-end">{{ format_currency($item->amount) }}</td></tr>
                     @endforeach
                     @if ($challan->fine_amount > 0)
-                        <tr><td>Late / Additional Fine</td><td class="text-end">{{ number_format($challan->fine_amount, 2) }}</td></tr>
+                        <tr><td>Late / Additional Fine</td><td class="text-end">{{ format_currency($challan->fine_amount) }}</td></tr>
                     @endif
                     </tbody>
                 </table>

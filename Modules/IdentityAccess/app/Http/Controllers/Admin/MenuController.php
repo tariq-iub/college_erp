@@ -12,7 +12,7 @@ use Modules\IdentityAccess\Services\MenuService;
 
 class MenuController extends Controller
 {
- public function index(Request $request, MenuService $service){$search=$request->query('search'); $search=is_string($search) ? trim($search) : ''; $tree=$service->fullTree($search, $request->boolean('show_deleted')); $page=max(1, (int) $request->query('page', 1)); $tree=new LengthAwarePaginator($tree->forPage($page, 10)->values(), $tree->count(), 10, $page, ['path'=>$request->url(), 'query'=>$request->query()]); return view('admin.menus.index',compact('tree','search'));}
+ public function index(Request $request, MenuService $service){$search=$request->query('search'); $search=is_string($search) ? trim($search) : ''; $tree=$service->fullTree($search, $request->boolean('show_deleted')); $page=max(1, (int) $request->query('page', 1)); $perPage=(int) setting('rows_per_page', 15); $tree=new LengthAwarePaginator($tree->forPage($page, $perPage)->values(), $tree->count(), $perPage, $page, ['path'=>$request->url(), 'query'=>$request->query()]); return view('admin.menus.index',compact('tree','search'));}
  public function restore(int $id, AuditService $audit){$menu=Menu::onlyTrashed()->findOrFail($id); $menu->restore(); $audit->log('menu_restored','Menu restored.',$menu); return back()->with('success','Menu restored.');}
  public function create(){return view('admin.menus.form',['menu'=>new Menu,'parents'=>Menu::orderBy('name')->get(),'icons'=>$this->bootstrapIcons()]);}
  public function store(StoreMenuRequest $r, AuditService $audit){$menu=Menu::create($r->validated());$audit->log('menu_created','Menu created.',$menu);return redirect()->route('admin.menus.index')->with('success','Menu created.');}

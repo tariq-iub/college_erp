@@ -34,7 +34,7 @@
                     <td>{{ $student->cnic }}</td>
                     <td>{{ $student->contact_no ?: '—' }}</td>
                     <td><x-status-badge :active="$student->status === 'active' ? true : ($student->status === 'draft' ? null : false)" :label="ucfirst($student->status)" /></td>
-                    <td class="text-end text-nowrap">{{ $student->created_at?->format('d M Y') ?? '—' }}</td>
+                    <td class="text-end text-nowrap">{{ $student->created_at?->format(setting('date_format', 'd-m-Y')) ?? '—' }}</td>
                 </tr>
             @empty
                 <x-directory-empty columns="6" title="No Students Found" icon="ti-users-off">Create a student to begin registration.</x-directory-empty>

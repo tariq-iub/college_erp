@@ -16,7 +16,7 @@ class UniversityController extends Controller
         $search = $request->query('search');
         $search = is_string($search) ? trim($search) : '';
         return view('data-library::universities.index', [
-            'universities' => University::query()->when($request->boolean('show_deleted'), fn ($q) => $q->withTrashed())->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%")->orWhere('city', 'like', "%{$search}%")->orWhere('country', 'like', "%{$search}%")))->orderBy('name')->orderBy('id')->paginate(20)->withQueryString(),
+            'universities' => University::query()->when($request->boolean('show_deleted'), fn ($q) => $q->withTrashed())->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%")->orWhere('city', 'like', "%{$search}%")->orWhere('country', 'like', "%{$search}%")))->orderBy('name')->orderBy('id')->paginate((int) setting('rows_per_page', 15))->withQueryString(),
         ]);
     }
 

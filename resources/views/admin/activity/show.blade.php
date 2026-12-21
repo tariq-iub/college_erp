@@ -34,7 +34,7 @@
                     <dl class="detail-meta mb-4">
                         <div class="detail-meta-item">
                             <dt>Date and time</dt>
-                            <dd>{{ $activity->created_at?->format('d M Y, H:i:s') ?? '—' }}</dd>
+                            <dd>{{ $activity->created_at?->format(setting('date_format', 'd-m-Y').', '.setting('time_format', 'H:i')) ?? '—' }}</dd>
                         </div>
                         <div class="detail-meta-item">
                             <dt>Relative time</dt>

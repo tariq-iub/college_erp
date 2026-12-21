@@ -59,15 +59,15 @@
                         </div>
                         <div class="detail-meta-item">
                             <dt>Email verification</dt>
-                            <dd>{{ $user->email_verified_at ? $user->email_verified_at->format('d M Y, H:i') : 'Not verified' }}</dd>
+                            <dd>{{ $user->email_verified_at ? $user->email_verified_at->format(setting('date_format', 'd-m-Y').', '.setting('time_format', 'H:i')) : 'Not verified' }}</dd>
                         </div>
                         <div class="detail-meta-item">
                             <dt>Created</dt>
-                            <dd>{{ $user->created_at?->format('d M Y, H:i') ?? '—' }}</dd>
+                            <dd>{{ $user->created_at?->format(setting('date_format', 'd-m-Y').', '.setting('time_format', 'H:i')) ?? '—' }}</dd>
                         </div>
                         <div class="detail-meta-item">
                             <dt>Last updated</dt>
-                            <dd>{{ $user->updated_at?->format('d M Y, H:i') ?? '—' }}</dd>
+                            <dd>{{ $user->updated_at?->format(setting('date_format', 'd-m-Y').', '.setting('time_format', 'H:i')) ?? '—' }}</dd>
                         </div>
                     </dl>
                 </div>

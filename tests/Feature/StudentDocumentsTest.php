@@ -75,9 +75,9 @@ class StudentDocumentsTest extends TestCase {
         $this->actingAs($this->admin());
         foreach (range(6, 23) as $number) StudentDocumentType::create(['title' => 'Document '.$number, 'sort_order' => $number, 'is_active' => true]);
         $original = StudentDocumentType::orderBy('sort_order')->orderBy('id')->pluck('id')->all();
-        $page = array_slice($original, 20);
+        $page = array_slice($original, 15);
         $this->postJson(route('student-document-types.reorder'), ['page' => 2, 'ids' => array_reverse($page), 'expected_ids' => $page])->assertOk();
-        $expected = array_merge(array_slice($original, 0, 20), array_reverse($page));
+        $expected = array_merge(array_slice($original, 0, 15), array_reverse($page));
         $this->assertSame($expected, StudentDocumentType::orderBy('sort_order')->orderBy('id')->pluck('id')->all());
         $this->postJson(route('student-document-types.reorder'), ['page' => 2, 'ids' => [999999], 'expected_ids' => [999999]])->assertUnprocessable();
     }

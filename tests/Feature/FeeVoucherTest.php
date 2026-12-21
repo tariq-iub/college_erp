@@ -36,7 +36,7 @@ class FeeVoucherTest extends TestCase
         $print->assertDontSee('Residential Status');
         $this->assertSame(3, substr_count($print->getContent(), '<td>CNIC No.</td><td>DEMO-STUDENT-001</td>'));
         $fine = $this->get(route('challans.print', ['challan' => $challan, 'include_fine' => 1]));
-        $fine->assertOk()->assertSee('Late Payment Fine')->assertSee('Rs. 1,000');
+        $fine->assertOk()->assertSee('Late Payment Fine')->assertSee('PKR 1,000.00');
         $pdf = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 1]));
         $pdf->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertStringStartsWith('%PDF-', $pdf->getContent());
@@ -44,6 +44,12 @@ class FeeVoucherTest extends TestCase
         $withoutFine = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 0]));
         $withoutFine->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $withoutFine->getContent()));
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" fill="#123456"/></svg>';
+        $institution->addMedia(UploadedFile::fake()->createWithContent('logo.svg', $svg), 'logo');
+        app(\Modules\Settings\Services\SettingsService::class)->forget();
+        $this->get(route('challans.print', $challan))->assertOk()->assertSee('data:image/svg+xml;base64,', false);
+        $svgPdf = $this->get(route('challans.download-pdf', $challan))->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $svgPdf->getContent()));
         $student->update(['first_name' => 'Muhammad Abdullah Abdul Rahman', 'last_name' => 'Khan Siddiqui Qureshi']);
         $program = $enrollment->sessionProgram->program;
         $program->update(['title' => 'Bachelor of Science in Computer Science and Information Technology']);

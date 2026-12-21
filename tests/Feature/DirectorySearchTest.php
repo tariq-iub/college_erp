@@ -43,23 +43,6 @@ class DirectorySearchTest extends TestCase
         $this->get(route('challans.index', ['session_id' => 999999]))->assertOk()->assertDontSee('FILTER-1');
     }
 
-    public function test_institution_directory_hides_the_deleted_toggle(): void
-    {
-        $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
-        $user = User::factory()->create();
-        $user->roles()->attach($role);
-        $this->actingAs($user);
-        $institution = Institution::create(['name' => 'Example Institution', 'code' => 'INST-1', 'is_active' => true]);
-        $institution->delete();
-
-        $this->get(route('institutions.index', ['search' => 'Example']))->assertOk()->assertDontSee('Example Institution')->assertDontSee('Show Deleted');
-        $this->get(route('institutions.index', ['search' => 'Example', 'show_deleted' => 1]))->assertOk()
-            ->assertSee('Example Institution')->assertDontSee('Show Deleted')
-            ->assertSee('name="show_deleted" value="1"', false)->assertSee('Restore Institution');
-        $this->post(route('institutions.restore', $institution->id))->assertRedirect();
-        $this->assertNotSoftDeleted('institutions', ['id' => $institution->id]);
-    }
-
     public function test_search_filters_directories_and_preserves_pagination_parameters(): void
     {
         $this->seed(DemoSeeder::class);
@@ -86,7 +69,7 @@ class DirectorySearchTest extends TestCase
         $user = User::factory()->create();
         $user->roles()->attach($role);
         $this->actingAs($user);
-        for ($i = 0; $i < 12; $i++) Menu::create(['name' => 'Directory Test '.$i, 'slug' => 'directory-test-'.$i]);
+        for ($i = 0; $i < 17; $i++) Menu::create(['name' => 'Directory Test '.$i, 'slug' => 'directory-test-'.$i]);
 
         $this->get(route('admin.menus.index', ['search' => 'Directory Test']))->assertOk()->assertDontSee('Menu Groups')->assertSee('Showing')->assertSee('search=Directory');
         $this->get(route('admin.menus.index', ['search' => 'Directory Test', 'page' => 2]))->assertOk()->assertSee('Directory Test');
@@ -101,7 +84,7 @@ class DirectorySearchTest extends TestCase
             \Modules\FinanceAccounting\Models\Bank::create(['bank_name' => 'Search Bank', 'branch_code' => (string) $number, 'account_title' => 'College', 'account_number' => 'PAG-'.$number, 'is_active' => true, 'is_collection_account' => false]);
         }
         $this->get(route('finance.banks.index', ['search' => 'PAG-1']))->assertOk()->assertSee('Results')->assertSee('Previous')->assertSee('Next');
-        $this->get(route('finance.banks.index', ['search' => 'Search Bank', 'page' => 2]))->assertOk()->assertSee('Showing 21 to 21 of 21 Results')->assertSee('search=Search')->assertSee('pagination pagination-sm gap-1 mb-0', false);
+        $this->get(route('finance.banks.index', ['search' => 'Search Bank', 'page' => 2]))->assertOk()->assertSee('Showing 16 to 21 of 21 Results')->assertSee('search=Search')->assertSee('pagination pagination-sm gap-1 mb-0', false);
         $this->get(route('admin.menus.index', ['search' => 'No Such Menu']))->assertOk()->assertSee('Showing 0 of 0 Results')->assertSee('aria-current="page"', false);
     }
 

@@ -40,14 +40,14 @@ class PortalController extends Controller
     }
     public function ledger(Request $request) {
         $student=$this->student($request); $summary=$this->summary($student);
-        $lines=$this->lines($student)->with('entry')->latest('id')->paginate(20)->withQueryString();
+        $lines=$this->lines($student)->with('entry')->latest('id')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         return view('student-portal.ledger',compact('summary','lines'));
     }
     public function challans(Request $request) {
         $data=$request->validate(['search'=>'nullable|string|max:255','status'=>'nullable|in:unpaid,partial,paid,cancelled']);
         $student=$this->student($request); $challans=$this->challanQuery($student)
             ->when($data['search'] ?? null,fn($q,$v)=>$q->where('challan_no','like','%'.trim($v).'%'))
-            ->when($data['status'] ?? null,fn($q,$v)=>$q->where('status',$v))->latest('id')->paginate(15)->withQueryString();
+            ->when($data['status'] ?? null,fn($q,$v)=>$q->where('status',$v))->latest('id')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         return view('student-portal.challans',compact('challans'));
     }
     private function ownedChallan(Request $request, FeeChallan $challan): void {

@@ -43,7 +43,7 @@
                             <td class="text-center"><span class="meta-chip">{{ $role->users_count }}</span></td>
                             <td class="text-center"><span class="meta-chip">{{ $role->menus_count }}</span></td>
                             <td class="text-end text-nowrap">
-                                <span class="d-block">{{ $role->created_at?->format('d M Y') ?? '—' }}</span>
+                                <span class="d-block">{{ $role->created_at?->format(setting('date_format', 'd-m-Y')) ?? '—' }}</span>
                                 <span class="text-secondary small">{{ $role->created_at?->diffForHumans() }}</span>
                             </td>
                             <td>
