@@ -10,7 +10,7 @@ class DemoCourseSeeder extends Seeder
     public function run(): void
     {
         // Prerequisites precede their dependants. Existing courses, including
-        // soft-deleted ones, are left intact when demo data is seeded again.
+        // soft-deleted ones, are left intact when seed data is run again.
         $courses = [
             ['CS-101', 'Programming Fundamentals', 3, 1, 'Introduction to algorithms, programming, and problem solving.', null],
             ['CS-102', 'Object-Oriented Programming', 3, 1, 'Classes, objects, inheritance, and object-oriented design.', 'CS-101'],
@@ -21,7 +21,7 @@ class DemoCourseSeeder extends Seeder
             ['ENG-101', 'English Composition', 3, 0, 'Academic reading, writing, and composition skills.', null],
             ['CS-203', 'Digital Logic Design', 3, 1, 'Boolean algebra, logic circuits, and digital system design.', null],
             ['CS-301', 'Operating Systems', 3, 1, 'Processes, memory management, file systems, and concurrency.', 'CS-201'],
-            ['SE-301', 'Software Engineering', 3, 0, 'Software requirements, design, testing, and project practices.', 'CS-102'],
+            ['SE-301', 'Software Engineering', 3, 0, 'Software requirements, design, quality assurance, and project practices.', 'CS-102'],
             ['MATH-102', 'Discrete Mathematics', 3, 0, 'Logic, sets, relations, graphs, and discrete structures.', null],
         ];
 

@@ -21,7 +21,7 @@ class EnrollmentIdentifiersTest extends TestCase
         $this->seed(DemoSeeder::class);
         $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
         $user = User::factory()->create(); $user->roles()->attach($role); $this->actingAs($user);
-        $student = Student::where('cnic', 'DEMO-STUDENT-001')->firstOrFail();
+        $student = Student::where('cnic', '35202-4587192-4')->firstOrFail();
         $session = SessionProgram::firstOrFail();
         $input = [
             'student_id' => $student->id, 'session_program_id' => $session->id,

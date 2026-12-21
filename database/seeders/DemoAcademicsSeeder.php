@@ -18,9 +18,9 @@ class DemoAcademicsSeeder extends Seeder
         $level = ProgramLevel::withTrashed()->where('name', "Undergraduate / Bachelor's")->firstOrFail();
         $programs = [];
         foreach ([
-            ['DEMO-BSCS', 'BS Computer Science', 'Computing', 'Demo Computing Fee Template'],
-            ['DEMO-BBA', 'Bachelor of Business Administration', 'Business Administration', 'Demo Business Fee Template'],
-            ['DEMO-BSBIO', 'BS Biology', 'Natural Sciences', 'Demo Science Fee Template'],
+            ['BSCS', 'BS Computer Science', 'Computing', 'Computing Fee Template'],
+            ['BBA', 'Bachelor of Business Administration', 'Business Administration', 'Business Administration Fee Template'],
+            ['BSBIO', 'BS Biology', 'Natural Sciences', 'Natural Sciences Fee Template'],
         ] as [$code, $title, $faculty, $template]) {
             $programs[] = CatalogProgram::withTrashed()->firstOrCreate(['code' => $code], [
                 'title' => $title, 'program_level_id' => $level->id,
@@ -31,9 +31,9 @@ class DemoAcademicsSeeder extends Seeder
         }
 
         foreach ([
-            ['DEMO-2025', 'Demo Academic Year 2025', '2025-09-01', '2026-06-30', 'University of the Punjab'],
-            ['DEMO-2026', 'Demo Academic Year 2026', '2026-09-01', '2027-06-30', 'The Islamia University of Bahawalpur'],
-            ['DEMO-2027', 'Demo Academic Year 2027', '2027-09-01', '2028-06-30', 'University of Karachi'],
+            ['FALL-2025', 'Fall 2025', '2025-09-01', '2026-06-30', 'University of the Punjab'],
+            ['FALL-2026', 'Fall 2026', '2026-09-01', '2027-06-30', 'The Islamia University of Bahawalpur'],
+            ['FALL-2027', 'Fall 2027', '2027-09-01', '2028-06-30', 'University of Karachi'],
         ] as $index => [$code, $name, $start, $end, $university]) {
             $session = AcademicSession::withTrashed()->firstOrCreate(['code' => $code], [
                 'name' => $name, 'start_date' => $start, 'end_date' => $end,
@@ -46,7 +46,7 @@ class DemoAcademicsSeeder extends Seeder
                 'program_id' => $programs[$index]->id,
             ], [
                 'university_id' => University::withTrashed()->where('name', $university)->firstOrFail()->id,
-                'allowed_seats' => 60, 'is_active' => true, 'remarks' => 'Demo offering.',
+                'allowed_seats' => 60, 'is_active' => true, 'remarks' => 'Regular intake for the academic session.',
             ]);
         }
     }

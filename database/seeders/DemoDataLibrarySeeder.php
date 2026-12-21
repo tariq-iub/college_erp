@@ -16,13 +16,13 @@ class DemoDataLibrarySeeder extends Seeder
     {
         DB::transaction(function () {
             DB::table('institution_creation_lock')->where('id', 1)->lockForUpdate()->first();
-            if (! Institution::withTrashed()->exists()) Institution::create(['code' => 'DEMO-CITY', 'name' => 'City College of Science', 'address' => 'Lahore', 'is_active' => true]);
+            if (! Institution::withTrashed()->exists()) Institution::create(['code' => 'CCS-LHR', 'name' => 'City College of Science', 'address' => 'Lahore', 'is_active' => true]);
         });
 
         foreach ([
-            ['DEMO-PU', 'University of the Punjab', 'Lahore', 'https://pu.edu.pk'],
-            ['DEMO-IUB', 'The Islamia University of Bahawalpur', 'Bahawalpur', 'https://iub.edu.pk'],
-            ['DEMO-KU', 'University of Karachi', 'Karachi', 'https://uok.edu.pk'],
+            ['PU', 'University of the Punjab', 'Lahore', 'https://pu.edu.pk'],
+            ['IUB', 'The Islamia University of Bahawalpur', 'Bahawalpur', 'https://iub.edu.pk'],
+            ['KU', 'University of Karachi', 'Karachi', 'https://uok.edu.pk'],
         ] as [$code, $name, $city, $website]) {
             University::withTrashed()->firstOrCreate(['name' => $name], [
                 'code' => $code, 'city' => $city, 'country' => 'Pakistan',
@@ -40,11 +40,14 @@ class DemoDataLibrarySeeder extends Seeder
         }
 
         foreach ([
-            ['Demo Computing Fee Template', '45000.00'],
-            ['Demo Business Fee Template', '40000.00'],
-            ['Demo Science Fee Template', '42000.00'],
+            ['Computing Fee Template', '45000.00'],
+            ['Business Administration Fee Template', '40000.00'],
+            ['Natural Sciences Fee Template', '42000.00'],
         ] as [$title, $tuition]) {
-            $template = FeeTemplate::withTrashed()->firstOrCreate(['title' => $title], ['is_active' => true, 'remarks' => 'Illustrative demo amounts.']);
+            $template = FeeTemplate::withTrashed()->firstOrCreate(['title' => $title], [
+                'is_active' => true,
+                'remarks' => 'Undergraduate program fee structure for the 2026 intake.',
+            ]);
             foreach (['Admission Fee' => '5000.00', 'Tuition Fee' => $tuition, 'Examination Fee' => '2000.00'] as $name => $amount) {
                 $template->heads()->firstOrCreate(['fee_head_id' => $heads[$name]->id], [
                     'amount' => $amount, 'sort_order' => array_search($name, array_keys($heads), true),

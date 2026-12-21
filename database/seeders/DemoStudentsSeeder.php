@@ -10,14 +10,14 @@ class DemoStudentsSeeder extends Seeder
     public function run(): void
     {
         foreach ([
-            ['DEMO-STUDENT-001', 'Ayesha', 'Khan', 'Ahmed Khan', '2004-04-12', 'Female'],
-            ['DEMO-STUDENT-002', 'Ali', 'Raza', 'Hassan Raza', '2003-08-20', 'Male'],
-            ['DEMO-STUDENT-003', 'Zainab', 'Malik', 'Imran Malik', '2004-01-15', 'Female'],
-        ] as [$cnic, $first, $last, $father, $dob, $gender]) {
+            ['35202-4587192-4', 'Ayesha', 'Khan', 'Ahmed Khan', '2004-04-12', 'Female', '0300-4587192', 'ayesha.khan@student.college.edu.pk', 'House 24, Street 7, Gulberg III, Lahore'],
+            ['35201-8374615-9', 'Ali', 'Raza', 'Hassan Raza', '2003-08-20', 'Male', '0321-8374615', 'ali.raza@student.college.edu.pk', 'Flat 12, Block B, Satellite Town, Rawalpindi'],
+            ['35202-6492831-6', 'Zainab', 'Malik', 'Imran Malik', '2004-01-15', 'Female', '0333-6492831', 'zainab.malik@student.college.edu.pk', 'House 9, Shah Rukn-e-Alam Colony, Multan'],
+        ] as [$cnic, $first, $last, $father, $dob, $gender, $contact, $email, $address]) {
             $student = Student::withTrashed()->firstOrCreate(['cnic' => $cnic], [
                 'first_name' => $first, 'last_name' => $last, 'father_name' => $father,
-                'dob' => $dob, 'gender' => $gender, 'contact_no' => '03000000000',
-                'status' => 'active', 'registration_step' => 3,
+                'dob' => $dob, 'gender' => $gender, 'contact_no' => $contact,
+                'email' => $email, 'status' => 'active', 'registration_step' => 3,
             ]);
 
             $student->academics()->firstOrCreate(
@@ -26,7 +26,7 @@ class DemoStudentsSeeder extends Seeder
             );
 
             foreach (['present', 'permanent'] as $type) {
-                $student->addresses()->firstOrCreate(['address_type' => $type], ['address_line' => 'Demo address, Lahore']);
+                $student->addresses()->firstOrCreate(['address_type' => $type], ['address_line' => $address]);
             }
         }
     }

@@ -41,7 +41,7 @@ class SoftDeleteDirectoryTest extends TestCase
         $user->roles()->attach($role);
         $this->actingAs($user);
 
-        $student = Student::where('cnic', 'DEMO-STUDENT-001')->firstOrFail();
+        $student = Student::where('cnic', '35202-4587192-4')->firstOrFail();
         $offering = SessionProgram::firstOrFail();
         $letter = $offering->addMedia(UploadedFile::fake()->image('letter.jpg'));
 

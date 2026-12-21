@@ -1,0 +1,9 @@
+## Context
+`/students/create` and the student edit page share `Modules/Admissions/resources/views/students/create.blade.php`. Percentage is already read-only but looks editable. The repeater currently rejects excessive marks instead of correcting them, and the Remove button can sit lower than the marks inputs because of the upload hint. `StudentDirectoryController::storeStep2()` already rejects over-limit submissions and recalculates the saved percentage, so the controller and schema can stay unchanged.
+
+## Implementation
+- In `students/create.blade.php`, keep Percentage `readonly` and give it a muted background and a calculation hint. Use one delegated handler for `input`, `keyup`, and `change`, so existing and newly added rows calculate the same way. When a valid total is exceeded, set Obtained Marks to that total, show a per-row inline warning, and recalculate to 100%. Do the same when Total Marks is lowered. Leave incomplete or invalid marks blank rather than treating them as zero, and reset warning and limit state when cloning a row.
+- Group Total Marks, Obtained Marks, Percentage, and Remove in a responsive Bootstrap row. Align the button with the number inputs and match their height using a scoped style in `public/assets/css/college-erp.css`. Keep the upload hint and warning from shifting the controls. Preserve native upload behavior, Select2, and the existing Remove confirmation.
+
+## Verification
+Extend `tests/Feature/StudentRegistrationTest.php` to check the rendered read-only field and the existing server-side limit on a dynamically indexed row. Run it in an isolated SQLite database. Check clamping, warning visibility, row cloning, and alignment in the browser if an authorized view is available without saving student changes.

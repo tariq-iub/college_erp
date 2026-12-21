@@ -11,10 +11,10 @@ class DemoEmployeesSeeder extends Seeder
     public function run(): void
     {
         foreach ([
-            'DEMO-EMP-001' => ['Assistant Professor', 18, [
+            'EMP-001' => ['Assistant Professor', 18, [
                 'name' => 'Sana Iqbal',
-                'email' => 'sana.iqbal@hr-demo.example.test',
-                'phone' => '+92 000 000 0101',
+                'email' => 'sana.iqbal@college.edu.pk',
+                'phone' => '+92 300 4587192',
                 'department' => 'Computer Science',
                 'qualification' => 'PhD in Computer Science',
                 'employment_type' => 'permanent',
@@ -22,10 +22,10 @@ class DemoEmployeesSeeder extends Seeder
                 'basic_salary' => '125000.00',
                 'status' => 'active',
             ]],
-            'DEMO-EMP-002' => ['Lecturer', 17, [
+            'EMP-002' => ['Lecturer', 17, [
                 'name' => 'Bilal Hussain',
-                'email' => 'bilal.hussain@hr-demo.example.test',
-                'phone' => '+92 000 000 0102',
+                'email' => 'bilal.hussain@college.edu.pk',
+                'phone' => '+92 321 8374615',
                 'department' => 'Mathematics',
                 'qualification' => 'MPhil in Mathematics',
                 'employment_type' => 'contract',
@@ -33,10 +33,10 @@ class DemoEmployeesSeeder extends Seeder
                 'basic_salary' => '78000.00',
                 'status' => 'on_leave',
             ]],
-            'DEMO-EMP-003' => ['HR Manager', 17, [
+            'EMP-003' => ['HR Manager', 17, [
                 'name' => 'Nadia Farooq',
-                'email' => 'nadia.farooq@hr-demo.example.test',
-                'phone' => '+92 000 000 0103',
+                'email' => 'nadia.farooq@college.edu.pk',
+                'phone' => '+92 333 6492831',
                 'department' => 'Administration',
                 'qualification' => 'MBA in Human Resource Management',
                 'employment_type' => 'permanent',

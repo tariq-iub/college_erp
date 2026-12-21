@@ -31,7 +31,7 @@
         const config = settings[input.dataset.mask];
         input.maxLength = config.length;
         input.inputMode = 'numeric';
-        input.placeholder = config.placeholder;
+        if (!input.placeholder) input.placeholder = config.placeholder;
         // Keep legacy international, alphanumeric, and over-length values intact until edited.
         if (/^[\d\s()-]*$/.test(input.value) && digits(input.value).length <= config.limit) input.value = format(input.value, config);
     }

@@ -7,7 +7,7 @@ class ExampleFeeTemplateSeeder extends Seeder
 {
     public function run(): void
     {
-        $template = FeeTemplate::withTrashed()->firstOrCreate(['title' => 'Example fee template'], ['is_active' => false]);
+        $template = FeeTemplate::withTrashed()->firstOrCreate(['title' => 'Standard Fee Template'], ['is_active' => false]);
         $data = [
             'Admission Fee' => '5000.00',
             'Registration Fee' => '2500.00',

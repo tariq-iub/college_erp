@@ -10,28 +10,28 @@ class DemoVendorsSeeder extends Seeder
     public function run(): void
     {
         foreach ([
-            'DEMO-VND-001' => [
-                'name' => 'Demo Campus IT & Computer Supplies',
-                'phone' => '+92 000 000 0201',
-                'email' => 'orders@campus-it.example.test',
-                'address' => 'Suite 4, 16 Demo Technology Park, Johar Town, Lahore 54782, Pakistan',
-                'ntn_cnic' => 'DEMO-NTN-0201',
+            'VND-001' => [
+                'name' => 'Al-Noor IT & Computer Supplies',
+                'phone' => '+92 42 35781201',
+                'email' => 'orders@alnooritsupplies.com.pk',
+                'address' => 'Suite 4, 16 Technology Park, Johar Town, Lahore 54782, Pakistan',
+                'ntn_cnic' => '9471023-6',
                 'is_active' => true,
             ],
-            'DEMO-VND-002' => [
-                'name' => 'Demo Campus Stationery & Books',
-                'phone' => '+92 000 000 0202',
-                'email' => 'sales@campus-books.example.test',
-                'address' => 'Shop 5, 28 Demo Booksellers Lane, Commercial Market, Rawalpindi 46300, Pakistan',
-                'ntn_cnic' => 'DEMO-NTN-0202',
+            'VND-002' => [
+                'name' => 'National Stationery & Books',
+                'phone' => '+92 51 5120202',
+                'email' => 'sales@nationalstationery.com.pk',
+                'address' => 'Shop 5, 28 Booksellers Lane, Commercial Market, Rawalpindi 46300, Pakistan',
+                'ntn_cnic' => '3820491-2',
                 'is_active' => true,
             ],
-            'DEMO-VND-003' => [
-                'name' => 'Demo Campus Furniture & Maintenance',
-                'phone' => '+92 000 000 0203',
-                'email' => 'service@campus-facilities.example.test',
-                'address' => 'Unit 7, 31 Demo Workshop Avenue, Multan Industrial Estate, Multan 60000, Pakistan',
-                'ntn_cnic' => 'DEMO-NTN-0203',
+            'VND-003' => [
+                'name' => 'Pak Furniture & Maintenance Services',
+                'phone' => '+92 61 6543203',
+                'email' => 'service@pakfurniture.com.pk',
+                'address' => 'Unit 7, 31 Workshop Avenue, Multan Industrial Estate, Multan 60000, Pakistan',
+                'ntn_cnic' => '6140587-5',
                 'is_active' => false,
             ],
         ] as $code => $vendor) {

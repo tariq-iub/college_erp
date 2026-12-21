@@ -25,7 +25,7 @@ class FeeVoucherTest extends TestCase
         $institution->addMedia(UploadedFile::fake()->image('logo.png', 64, 64));
         Bank::create(['bank_name' => 'Inactive Bank', 'branch_code' => '01', 'account_title' => 'Old', 'account_number' => 'NO-1', 'is_active' => false, 'is_collection_account' => true]);
         Bank::create(['bank_name' => 'Example Bank', 'branch_code' => '02', 'account_title' => 'College', 'account_number' => 'AC-0123', 'is_active' => true, 'is_collection_account' => true]);
-        $student = Student::where('cnic', 'DEMO-STUDENT-001')->firstOrFail();
+        $student = Student::where('cnic', '35202-4587192-4')->firstOrFail();
         $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => SessionProgram::firstOrFail()->id, 'college_roll_number' => 'COL-0123', 'enrollment_date' => '2026-12-01', 'status' => 'active']);
         $challan = $enrollment->challans()->create(['challan_no' => 'CH-TEST', 'issue_date' => '2026-12-01', 'due_date' => '2026-12-10', 'subtotal' => 10000, 'fine_amount' => 500, 'total_amount' => 10500, 'paid_amount' => 0, 'status' => 'unpaid']);
         $challan->items()->create(['description' => 'First Installment', 'amount' => 10000]);
@@ -34,7 +34,7 @@ class FeeVoucherTest extends TestCase
         $print->assertOk()->assertSee("Bank's Copy")->assertSee("College's Copy")->assertSee("Student's Copy")->assertSee('CH-TEST')->assertSee('Example College')->assertSee('Example Bank')->assertDontSee('Inactive Bank')->assertSee('AC-0123')->assertSee('Ayesha Khan')->assertSee('COL-0123')->assertSee('First Installment')->assertSee('10,500.00')->assertSee('data:image/png;base64,', false)->assertSee('id="include-fine"', false);
         $print->assertDontSee('class="status-stamp ', false);
         $print->assertDontSee('Residential Status');
-        $this->assertSame(3, substr_count($print->getContent(), '<td>CNIC No.</td><td>DEMO-STUDENT-001</td>'));
+        $this->assertSame(3, substr_count($print->getContent(), '<td>CNIC No.</td><td>35202-4587192-4</td>'));
         $fine = $this->get(route('challans.print', ['challan' => $challan, 'include_fine' => 1]));
         $fine->assertOk()->assertSee('Late Payment Fine')->assertSee('PKR 1,000.00');
         $pdf = $this->get(route('challans.download-pdf', ['challan' => $challan, 'include_fine' => 1]));

@@ -22,7 +22,7 @@ class DirectorySearchTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
         $this->actingAs(User::factory()->create());
-        $student = Student::where('cnic', 'DEMO-STUDENT-001')->firstOrFail();
+        $student = Student::where('cnic', '35202-4587192-4')->firstOrFail();
         $offering = SessionProgram::firstOrFail();
         $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => $offering->id, 'college_roll_number' => 'COL-FILTER-42', 'enrollment_date' => '2026-11-01', 'status' => 'active']);
         foreach (range(1, 16) as $number) {
@@ -31,7 +31,7 @@ class DirectorySearchTest extends TestCase
         $cancelled = $enrollment->challans()->create(['challan_no' => 'CANCEL-ONLY', 'issue_date' => '2026-11-01', 'due_date' => '2026-12-20', 'status' => 'cancelled']);
         $cancelled->delete();
 
-        foreach (['DEMO-STUDENT-001', 'COL-FILTER-42', 'Ayesha Khan', 'FILTER-1'] as $search) {
+        foreach (['35202-4587192-4', 'COL-FILTER-42', 'Ayesha Khan', 'FILTER-1'] as $search) {
             $this->get(route('challans.index', ['search' => $search]))->assertOk()->assertSee('FILTER-1');
         }
         $filters = ['search' => 'COL-FILTER-42', 'status' => 'unpaid', 'program_id' => $offering->program_id, 'session_id' => $offering->academic_session_id, 'due_from' => '2026-12-01', 'due_to' => '2026-12-15', 'page' => 2, 'show_deleted' => 1];
@@ -55,11 +55,11 @@ class DirectorySearchTest extends TestCase
         for ($i = 0; $i < 22; $i++) {
             Student::create(['first_name' => 'Searchable', 'last_name' => 'Student', 'father_name' => 'Parent', 'cnic' => 'FILTER-'.$i, 'dob' => '2000-01-01', 'gender' => 'Other']);
         }
-        $this->get(route('students.index', ['search' => 'Searchable']))->assertOk()->assertSee('FILTER-0')->assertDontSee('DEMO-STUDENT-001')->assertSee('search=Searchable');
+        $this->get(route('students.index', ['search' => 'Searchable']))->assertOk()->assertSee('FILTER-0')->assertDontSee('35202-4587192-4')->assertSee('search=Searchable');
         $this->get(route('students.index', ['search' => 'Searchable', 'page' => 2]))->assertOk()->assertSee('Searchable');
         $this->get(route('universities.index', ['search' => 'Bahawalpur']))->assertOk()->assertSee('The Islamia University of Bahawalpur')->assertDontSee('University of Karachi');
-        $this->get(route('academics.programs.index', ['search' => 'DEMO-BSCS']))->assertOk()->assertSee('BS Computer Science')->assertDontSee('BS Biology');
-        $this->get(route('academics.fee-templates.index', ['search' => 'Demo Business']))->assertOk()->assertSee('Demo Business Fee Template')->assertDontSee('Demo Science Fee Template');
+        $this->get(route('academics.programs.index', ['search' => 'BSCS']))->assertOk()->assertSee('BS Computer Science')->assertDontSee('BS Biology');
+        $this->get(route('academics.fee-templates.index', ['search' => 'Business Administration']))->assertOk()->assertSee('Business Administration Fee Template')->assertDontSee('Natural Sciences Fee Template');
         $this->get(route('admin.roles.index', ['search' => 'Super Admin']))->assertOk()->assertSee('Super Admin');
     }
 
@@ -120,7 +120,7 @@ class DirectorySearchTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
         $this->actingAs(User::factory()->create());
-        $student = Student::where('cnic', 'DEMO-STUDENT-001')->firstOrFail();
+        $student = Student::where('cnic', '35202-4587192-4')->firstOrFail();
         $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => SessionProgram::firstOrFail()->id, 'registration_no' => 'R-01', 'roll_no' => 'ROLL-01', 'college_roll_number' => 'COL-01', 'enrollment_date' => '2026-11-01', 'status' => 'active']);
         $enrollment->feePackage()->create(['gross_amount' => 100, 'discount_amount' => 0, 'net_amount' => 100, 'paid_amount' => 0, 'status' => 'unpaid']);
         $challan = $enrollment->challans()->create(['challan_no' => 'CH-01', 'issue_date' => '2026-11-01', 'due_date' => '2026-12-01']);

@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\MyAccountController;
+use App\Http\Controllers\Admin\SupportTicketController;
 use App\Http\Controllers\StudentPortal\PortalController;
 use App\Http\Controllers\StudentPortal\TicketController;
 use Illuminate\Support\Facades\Route;
@@ -55,5 +56,10 @@ Route::middleware(['auth','active.user','menu.access'])->group(function(){
  Route::get('/',DashboardController::class)->name('dashboard');
  Route::get('/finance',[FinanceController::class,'index'])->name('finance.index');
  Route::get('/reports',[ReportController::class,'index'])->name('reports.index');
+});
 
+Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('admin')->name('admin.')->group(function () {
+ Route::get('support-tickets', [SupportTicketController::class, 'index'])->name('support-tickets.index');
+ Route::get('support-tickets/{ticket}', [SupportTicketController::class, 'show'])->name('support-tickets.show');
+ Route::post('support-tickets/{ticket}/replies', [SupportTicketController::class, 'reply'])->name('support-tickets.reply');
 });

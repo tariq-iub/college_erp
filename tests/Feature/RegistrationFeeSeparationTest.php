@@ -38,13 +38,13 @@ class RegistrationFeeSeparationTest extends TestCase {
   Storage::fake('media'); $this->seed(DemoSeeder::class);
   $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
   $user = User::factory()->create(); $user->roles()->attach($role); $this->actingAs($user);
-  $student = Student::where('cnic', 'DEMO-STUDENT-001')->firstOrFail();
+  $student = Student::where('cnic', '35202-4587192-4')->firstOrFail();
   $religion = DB::table('religions')->insertGetId(['title' => 'Example Religion']);
   $student->update(['religion_id' => $religion, 'father_name' => 'Example Parent']);
   $photo = $student->addMedia(UploadedFile::fake()->image('profile.jpg'));
   $registration = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => SessionProgram::firstOrFail()->id, 'college_roll_number' => 'COL-99', 'enrollment_date' => '2026-12-01', 'status' => 'active']);
   foreach ([route('students.show', $student), route('registrations.show', $registration)] as $url) {
-   $this->get($url)->assertOk()->assertSee($photo->url)->assertSee('Example Parent')->assertSee('DEMO-STUDENT-001')->assertSee('Example Religion');
+   $this->get($url)->assertOk()->assertSee($photo->url)->assertSee('Example Parent')->assertSee('35202-4587192-4')->assertSee('Example Religion');
   }
   $this->get(route('registrations.show', $registration))->assertSee('Registration Details')->assertSee('COL-99')->assertDontSee('<dt class="col-md-3 mb-3">Student</dt>', false);
  }
