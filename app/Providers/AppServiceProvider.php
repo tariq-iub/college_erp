@@ -26,11 +26,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(AuditService::class);
         $this->app->singleton(SuperAdminGuard::class);
         $this->app->scoped(\Modules\Settings\Services\SettingsService::class);
-        $this->app->resolving('mail.manager', function () {
-            if ($encryptedPassword = setting('mail_password')) {
-                config(['mail.mailers.smtp.password' => \Illuminate\Support\Facades\Crypt::decryptString($encryptedPassword)]);
-            }
-        });
+        $this->app->resolving('mail.manager', fn () => app(\Modules\Settings\Services\MailSettingsService::class)->apply());
     }
 
     public function boot(): void

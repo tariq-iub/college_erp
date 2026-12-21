@@ -8,7 +8,7 @@
     --erp-muted: #52606d;
     --erp-focus: #0b6efd;
     --erp-header-height: 65px;
-    --erp-sidebar-width: 252px;
+    --erp-sidebar-width: 272px;
     --erp-sidebar-mini-width: 86px;
 }
 
@@ -19,6 +19,7 @@ html {
 body {
     background: var(--erp-canvas);
     color: var(--erp-text);
+    font-size: 13.5px;
 }
 
 .min-w-0 {
@@ -92,6 +93,18 @@ body {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+.erp-brand .erp-brand-text { display: flex; flex-direction: column; min-width: 0; }
+.erp-brand .erp-brand-text strong { font-size: 15px; }
+.erp-brand .erp-brand-text small { overflow: hidden; color: var(--erp-muted); font-size: 11px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.header .header-left { width: var(--erp-sidebar-width); flex: 0 0 var(--erp-sidebar-width); }
+.header .header-left .logo.erp-brand { width: 100%; }
+@media (min-width: 992px) { .page-wrapper, body.mini-sidebar.expand-menu .page-wrapper { margin-left: var(--erp-sidebar-width); } body.mini-sidebar:not(.expand-menu) .header .header-left { width: var(--erp-sidebar-mini-width); flex-basis: var(--erp-sidebar-mini-width); } }
+@media (max-width: 991.96px) { .header .header-left { width: 100%; flex-basis: auto; } }
+.sidebar .sidebar-menu a { font-size: 13px; }
+.table { font-size: 13px; }
+.table .badge, .table .meta-chip, .table .action-group { white-space: nowrap; }
+.form-label, .form-control, .form-select, .card-header h5 { font-size: 13.5px; }
 
 .erp-brand-small img,
 .logo-small.erp-brand-small img,

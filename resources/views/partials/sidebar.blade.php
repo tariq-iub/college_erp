@@ -23,12 +23,12 @@
         <button type="button" class="erp-drawer-close" aria-label="Close Navigation">
             <i class="ti ti-x" aria-hidden="true"></i>
         </button>
-        <a href="{{ route(auth()->user()->hasRole('student') ? 'student.dashboard' : 'dashboard') }}" class="logo logo-normal erp-brand" aria-label="{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }} dashboard">
-            <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}" alt="">
-            <span>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</span>
+        <a href="{{ route(auth()->user()->hasRole('student') ? 'student.dashboard' : 'dashboard') }}" class="logo logo-normal erp-brand" aria-label="College ERP dashboard">
+            <img src="{{ asset('assets/img/logo.png') }}" alt="">
+            <span class="erp-brand-text"><strong>College ERP</strong><small>{{ app(\Modules\Settings\Services\SettingsService::class)->institution()?->name }}</small></span>
         </a>
         <a href="{{ route(auth()->user()->hasRole('student') ? 'student.dashboard' : 'dashboard') }}" class="logo-small erp-brand-small" aria-label="{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }} dashboard">
-            <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}" alt="">
+            <img src="{{ asset('assets/img/logo.png') }}" alt="">
         </a>
     </div>
 

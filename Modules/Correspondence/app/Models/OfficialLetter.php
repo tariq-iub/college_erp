@@ -13,4 +13,6 @@ class OfficialLetter extends Model
     public function updater() { return $this->belongsTo(\App\Models\User::class, 'updated_by'); }
     public function logs() { return $this->hasMany(OfficialLetterLog::class)->latest('id'); }
     public function attachments() { return $this->hasMany(OfficialLetterAttachment::class); }
+    public function enclosures() { return $this->hasMany(OfficialLetterAttachment::class)->where('kind', 'enclosure'); }
+    public function attachedLetter() { return $this->hasOne(OfficialLetterAttachment::class)->where('kind', 'attached_letter'); }
 }

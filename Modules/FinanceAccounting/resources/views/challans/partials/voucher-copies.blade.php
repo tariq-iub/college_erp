@@ -13,7 +13,7 @@
         <div class="copy-title">{{ $copy }}</div>
         <table class="header" role="presentation"><colgroup><col style="width: 20%"><col style="width: 80%"></colgroup><tr>
             <td class="logo-cell" width="20%">@if($logo)<img class="logo" src="{{ $logo }}" width="{{ $logoWidth }}" height="{{ $logoHeight }}" alt="Institute Logo">@endif</td>
-            <td class="institute" width="80%"><div class="institute-name">{{ setting('business_name') ?: ($institution?->name ?: 'Institute') }}</div>@if(setting('tagline'))<div class="institute-detail">{{ setting('tagline') }}</div>@endif @if(setting('address') ?: $institution?->address)<div class="institute-detail">{{ setting('address') ?: $institution?->address }}</div>@endif @if((setting('contact_phone') ?: $institution?->phone) || (setting('contact_email') ?: $institution?->email))<div class="institute-detail">{{ setting('contact_phone') ?: $institution?->phone }} @if(setting('contact_email') ?: $institution?->email) {{ setting('contact_email') ?: $institution?->email }} @endif</div>@endif</td>
+            <td class="institute" width="80%"><div class="institute-name">{{ $institution?->name ?: 'Institute' }}</div>@if($institution?->address)<div class="institute-detail">{{ $institution->address }}</div>@endif @if($institution?->phone || $institution?->email)<div class="institute-detail">{{ $institution?->phone }} @if($institution?->email) {{ $institution->email }} @endif</div>@endif</td>
         </tr></table>
         <table class="bank"><tr><td class="bank-heading">Bank &amp; Collection Account</td></tr><tr><td>Bank: <strong>{{ $bank?->bank_name ?: '—' }}</strong> &nbsp; Account No.: <strong>{{ $bank?->account_number ?: '—' }}</strong></td></tr></table>
         <table class="details"><tbody>
