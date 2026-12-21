@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Media extends Model
 {
-    protected $fillable = ['file_name', 'file_path', 'size', 'order_column'];
+    protected $fillable = ['file_name', 'file_path', 'size', 'order_column', 'collection_name'];
 
     public function model(): MorphTo
     {

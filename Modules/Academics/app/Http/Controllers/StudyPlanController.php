@@ -17,7 +17,7 @@ class StudyPlanController extends Controller {
         $plans=SessionProgram::with(['academicSession'=>fn($q)=>$q->withTrashed(),'program','university'])->withCount('sessionProgramCourses')->withSum('courses as total_credits','credit_hours')
             ->when($search !== '',fn($q)=>$q->where(fn($q)=>$q->whereHas('program',fn($p)=>$p->where('title','like',"%{$search}%")->orWhere('code','like',"%{$search}%"))->orWhereHas('academicSession',fn($s)=>$s->withTrashed()->where('name','like',"%{$search}%"))))
             ->when($data['session_id'] ?? null,fn($q,$v)=>$q->where('academic_session_id',$v))->when($data['program_id'] ?? null,fn($q,$v)=>$q->where('program_id',$v))
-            ->orderByDesc('id')->paginate(20)->withQueryString();
+            ->orderByDesc('id')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         $sessions=AcademicSession::withTrashed()->orderBy('name')->get(['id','name']); $programs=CatalogProgram::withTrashed()->orderBy('title')->get(['id','title']);
         return view('academics::study-plans.index',compact('plans','sessions','programs'));
     }

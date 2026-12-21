@@ -46,7 +46,7 @@ class EmployeeController extends Controller
             $query->where('status', $request->status);
         }
 
-        $employees = $query->orderBy('name')->paginate(15)->withQueryString();
+        $employees = $query->orderBy('name')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         $designations = Designation::where('is_active', true)->orderBy('title')->get();
 
         return view('facultyhr::employees.index', compact('employees', 'designations'));

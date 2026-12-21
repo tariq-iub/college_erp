@@ -15,7 +15,7 @@
                     @if($document)
                         @if(str_starts_with($document->mime_type, 'image/'))<a href="{{ route('students.documents.show', [$student, $document]) }}" target="_blank" rel="noopener noreferrer" class="d-block text-center bg-light rounded p-2"><img src="{{ route('students.documents.show', [$student, $document]) }}" alt="{{ $type->title }}" class="img-fluid rounded" style="max-height: 220px; object-fit: contain;"></a>
                         @else<a href="{{ route('students.documents.show', [$student, $document]) }}" target="_blank" rel="noopener noreferrer" class="d-flex align-items-center gap-3 p-3 bg-light rounded"><i class="ti ti-file-type-pdf fs-1 text-danger" aria-hidden="true"></i><span class="text-break">{{ $document->original_name }}</span></a>@endif
-                        <small class="text-muted">Updated {{ $document->updated_at?->format('d M Y, h:i A') }}</small>
+                        <small class="text-muted">Updated {{ $document->updated_at?->format(setting('date_format', 'd-m-Y').', '.setting('time_format', 'H:i')) }}</small>
                     @else<div class="text-center bg-light rounded p-4 text-muted"><i class="ti ti-file-upload fs-1" aria-hidden="true"></i><p class="mb-0">No document uploaded yet.</p></div>@endif
                     @if($type->is_active && ! $type->trashed())
                     <form method="POST" action="{{ route('students.documents.store', [$student, $type]) }}" enctype="multipart/form-data" class="mt-auto">@csrf

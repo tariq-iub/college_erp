@@ -24,7 +24,6 @@ class MenuSeeder extends Seeder
             $this->call(StudentPortalMenuSeeder::class);
 
             foreach ([
-                ['institutions', 'Institutions', 'institutions', 'bi-building'],
                 ['universities', 'University Listing', 'universities', 'bi-building'],
                 ['academic-program-levels', 'Program Levels', 'academics.levels', 'bi-layers'],
                 ['academic-faculties', 'Faculties', 'academics.faculties', 'bi-diagram-3'],
@@ -34,7 +33,7 @@ class MenuSeeder extends Seeder
                 ['student-document-types', 'Student Documents', 'student-document-types', 'bi-file-earmark-text'],
                 ['expense-heads', 'Expense Heads', 'expense-heads', 'bi-wallet2'],
             ] as $index => [$slug, $name, $route, $icon]) {
-                $this->menu($slug, $name, "$route.index", "$route.*", $icon, ($index + 1) * 10, $library);
+                $this->menu($slug, $name, "$route.index", "$route.*", $icon, ($index + 2) * 10, $library);
             }
 
             foreach ([
@@ -66,9 +65,16 @@ class MenuSeeder extends Seeder
                 ['roles', 'Roles', 'admin.roles.index', 'admin.roles.*', 'bi-person-badge', 20],
                 ['menus', 'Menus', 'admin.menus.index', 'admin.menus.*', 'bi-list-nested', 30],
                 ['activity-logs', 'Activity Logs', 'admin.activity-logs.index', 'admin.activity-logs.*', 'bi-clock-history', 40],
+                ['settings', 'Settings', 'admin.settings.index', 'admin.settings.*', 'bi-gear', 50],
+                ['official-correspondence', 'Official Correspondence', 'official-correspondence.index', 'official-correspondence.*', 'bi-envelope-paper', 60],
             ] as [$slug, $name, $route, $pattern, $icon, $sort]) {
                 $this->menu($slug, $name, $route, $pattern, $icon, $sort, $admin);
             }
+            Menu::where('slug', 'institutions')->update(['is_active' => false, 'is_visible' => false, 'route_name' => null, 'route_pattern' => null]);
+            $settings = Menu::where('slug', 'settings')->first();
+            if ($settings) \Modules\IdentityAccess\Models\Role::whereIn('slug', [config('rbac.super_admin_slug'), 'administrator'])->get()->each(fn ($role) => $role->menus()->syncWithoutDetaching([$settings->id]));
+            $letters = Menu::where('slug', 'official-correspondence')->first();
+            if ($letters) \Modules\IdentityAccess\Models\Role::whereIn('slug', [config('rbac.super_admin_slug'), 'administrator'])->get()->each(fn ($role) => $role->menus()->syncWithoutDetaching([$letters->id]));
         });
         app(\Modules\IdentityAccess\Services\RbacCacheService::class)->forgetAll();
     }

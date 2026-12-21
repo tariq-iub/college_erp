@@ -109,11 +109,11 @@ class MenuSeederTest extends TestCase
         $this->assertSame($count, Menu::withTrashed()->count());
         $this->assertSame($id, Menu::where('slug', 'academic-programs')->firstOrFail()->id);
         $this->assertTrue($role->menus()->whereKey($id)->exists());
-        foreach (['institutions', 'universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates', 'academic-programs', 'academic-sessions', 'session-programs', 'students', 'employees', 'designations', 'challans', 'banks', 'users', 'roles', 'menus', 'activity-logs'] as $slug) {
+        foreach (['settings', 'universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates', 'academic-programs', 'academic-sessions', 'session-programs', 'students', 'employees', 'designations', 'challans', 'banks', 'users', 'roles', 'menus', 'activity-logs'] as $slug) {
             $entry = Menu::where('slug', $slug)->firstOrFail();
             $this->assertTrue(Route::has($entry->route_name), $slug);
         }
-        $this->assertSame('data-library', Menu::where('slug', 'institutions')->firstOrFail()->parent->slug);
+        $this->assertSame('administration', Menu::where('slug', 'settings')->firstOrFail()->parent->slug);
         $this->assertSame('data-library', Menu::where('slug', 'designations')->firstOrFail()->parent->slug);
         $this->assertSame('academics', Menu::where('slug', 'academic-programs')->firstOrFail()->parent->slug);
     }

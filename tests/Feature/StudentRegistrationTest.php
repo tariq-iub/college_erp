@@ -103,7 +103,7 @@ class StudentRegistrationTest extends TestCase
                 'cnic' => 'test-'.$number, 'dob' => '2000-01-01', 'gender' => 'Other',
             ]);
         }
-        $this->get('/students')->assertOk()->assertSee('Student 01')->assertDontSee('Student 21')->assertSee('Showing 1 to 20 of 21 Results');
+        $this->get('/students')->assertOk()->assertSee('Student 01')->assertDontSee('Student 21')->assertSee('Showing 1 to 15 of 21 Results');
         $this->get('/students?page=2')->assertOk()->assertSee('Student 21')->assertDontSee('Student 01');
         $this->get('/students/create')->assertOk()->assertSee('Student Registration');
     }

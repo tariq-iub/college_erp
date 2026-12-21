@@ -15,7 +15,7 @@ class CourseController extends Controller {
             ->when($filters['prerequisite'] ?? null,fn($q,$v)=>$q->where('prerequisite_course_id',$v))
             ->when($filters['status'] ?? null,fn($q,$v)=>$q->where('is_active',$v === 'active'))
             ->when($filters['credit_type'] ?? null,fn($q,$v)=>$q->where('lab_credits',$v === 'lab' ? '>' : '=',0))
-            ->orderBy('course_code')->paginate(20)->withQueryString();
+            ->orderBy('course_code')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         $prerequisites=Course::withTrashed()->orderBy('course_code')->get(['id','course_code','title']);
         return view('academics::courses.index',compact('courses','prerequisites'));
     }

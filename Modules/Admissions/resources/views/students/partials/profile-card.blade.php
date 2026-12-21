@@ -28,7 +28,7 @@
                         </li>
                         <li class="list-group-item d-flex justify-content-between">
                             <span class="text-muted">Date of Birth</span>
-                            <span class="fw-medium">{{ $student->dob?->format('d M Y') ?? '—' }}</span>
+                            <span class="fw-medium">{{ $student->dob?->format(setting('date_format', 'd-m-Y')) ?? '—' }}</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between">
                             <span class="text-muted">Domicile</span>

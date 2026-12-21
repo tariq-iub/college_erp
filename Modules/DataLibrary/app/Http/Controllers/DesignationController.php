@@ -32,7 +32,7 @@ class DesignationController extends Controller
             $query->where('is_active', $request->status === 'active');
         }
 
-        $designations = $query->orderBy('title')->paginate(15)->withQueryString();
+        $designations = $query->orderBy('title')->paginate((int) setting('rows_per_page', 15))->withQueryString();
 
         return view('data-library::designations.index', compact('designations'));
     }

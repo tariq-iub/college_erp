@@ -16,7 +16,6 @@ class DataLibraryMenuSeeder extends Seeder
         if ($library->trashed()) return;
 
         foreach ([
-            ['institutions', 'Institutions', 'institutions', 'bi-building'],
             ['universities', 'University Listing', 'universities', 'bi-building'],
             ['academic-program-levels', 'Program Levels', 'academics.levels', 'bi-layers'],
             ['academic-faculties', 'Faculties', 'academics.faculties', 'bi-diagram-3'],
@@ -26,7 +25,7 @@ class DataLibraryMenuSeeder extends Seeder
             $menu = Menu::withTrashed()->firstOrCreate(['slug' => $slug], [
                 'parent_id' => $library->id, 'name' => $name,
                 'route_name' => "$route.index", 'route_pattern' => "$route.*",
-                'icon' => $icon, 'sort_order' => ($index + 1) * 10,
+                'icon' => $icon, 'sort_order' => ($index + 2) * 10,
                 'is_active' => true, 'is_visible' => true,
             ]);
             if ($menu->parent_id !== $library->id) {

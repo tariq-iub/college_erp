@@ -13,13 +13,13 @@
         <div class="copy-title">{{ $copy }}</div>
         <table class="header" role="presentation"><colgroup><col style="width: 20%"><col style="width: 80%"></colgroup><tr>
             <td class="logo-cell" width="20%">@if($logo)<img class="logo" src="{{ $logo }}" width="{{ $logoWidth }}" height="{{ $logoHeight }}" alt="Institute Logo">@endif</td>
-            <td class="institute" width="80%"><div class="institute-name">{{ $institution?->name ?: 'Institute' }}</div>@if($institution?->address)<div class="institute-detail">{{ $institution->address }}</div>@endif @if($institution?->phone)<div class="institute-detail">{{ $institution->phone }}</div>@endif</td>
+            <td class="institute" width="80%"><div class="institute-name">{{ setting('business_name') ?: ($institution?->name ?: 'Institute') }}</div>@if(setting('tagline'))<div class="institute-detail">{{ setting('tagline') }}</div>@endif @if(setting('address') ?: $institution?->address)<div class="institute-detail">{{ setting('address') ?: $institution?->address }}</div>@endif @if((setting('contact_phone') ?: $institution?->phone) || (setting('contact_email') ?: $institution?->email))<div class="institute-detail">{{ setting('contact_phone') ?: $institution?->phone }} @if(setting('contact_email') ?: $institution?->email) {{ setting('contact_email') ?: $institution?->email }} @endif</div>@endif</td>
         </tr></table>
         <table class="bank"><tr><td class="bank-heading">Bank &amp; Collection Account</td></tr><tr><td>Bank: <strong>{{ $bank?->bank_name ?: '—' }}</strong> &nbsp; Account No.: <strong>{{ $bank?->account_number ?: '—' }}</strong></td></tr></table>
         <table class="details"><tbody>
             <tr><td class="label">Voucher No.</td><td class="value">{{ $challan->challan_no }}</td></tr>
-            <tr><td>Print Date</td><td>{{ $printedAt->format('d-m-Y') }}</td></tr>
-            <tr><td>Due Date</td><td><strong>{{ $challan->due_date?->format('F j, Y') ?: '—' }}</strong></td></tr>
+            <tr><td>Print Date</td><td>{{ $printedAt->format(setting('date_format', 'd-m-Y')) }}</td></tr>
+            <tr><td>Due Date</td><td><strong>{{ $challan->due_date?->format(setting('date_format', 'd-m-Y')) ?: '—' }}</strong></td></tr>
             <tr><td>Student's Name</td><td>{{ $studentName }}</td></tr>
             <tr><td>CNIC No.</td><td>{{ $student?->cnic ?: '—' }}</td></tr>
             <tr><td>Father's Name</td><td>{{ $student?->father_name ?: '—' }}</td></tr>
@@ -29,17 +29,17 @@
             <tr><td>On Account of</td><td>Fee Payment</td></tr>
             <tr><td>Comments</td><td>{{ $challan->remarks ?: '—' }}</td></tr>
         </tbody></table>
-        <table class="fees"><thead><tr><th>Fee Breakdown</th><th class="amount">Amount (Rs.)</th></tr></thead><tbody>
-            @forelse($challan->items as $item)<tr><td>{{ $item->description }}</td><td class="amount">{{ number_format((float) $item->amount, 2) }}</td></tr>@empty<tr><td>—</td><td class="amount">—</td></tr>@endforelse
-            @if((float) $challan->fine_amount > 0)<tr><td>Fine / Arrears</td><td class="amount">{{ number_format((float) $challan->fine_amount, 2) }}</td></tr>@endif
-            <tr class="total"><th>Total Amount</th><th class="amount">{{ number_format((float) $challan->total_amount, 2) }}</th></tr>
+        <table class="fees"><thead><tr><th>Fee Breakdown</th><th class="amount">Amount</th></tr></thead><tbody>
+            @forelse($challan->items as $item)<tr><td>{{ $item->description }}</td><td class="amount">{{ format_currency((float) $item->amount) }}</td></tr>@empty<tr><td>—</td><td class="amount">—</td></tr>@endforelse
+            @if((float) $challan->fine_amount > 0)<tr><td>Fine / Arrears</td><td class="amount">{{ format_currency((float) $challan->fine_amount) }}</td></tr>@endif
+            <tr class="total"><th>Total Amount</th><th class="amount">{{ format_currency((float) $challan->total_amount) }}</th></tr>
         </tbody></table>
         @if(!$isPdf || $includeFine)
         <div class="fine-block" @if(!$includeFine) style="display:none" @endif>
             <table class="fine-table"><thead><tr><th colspan="2">Late Payment Fine</th></tr></thead><tbody>
-                <tr><td>Up to 10th of the month</td><td class="amount">Rs. 0</td></tr>
-                <tr><td>11th to 15th</td><td class="amount">Rs. 500</td></tr>
-                <tr><td>16th to 20th &amp; onward</td><td class="amount">Rs. 1,000</td></tr>
+                <tr><td>Up to 10th of the month</td><td class="amount">{{ format_currency(0) }}</td></tr>
+                <tr><td>11th to 15th</td><td class="amount">{{ format_currency(500) }}</td></tr>
+                <tr><td>16th to 20th &amp; onward</td><td class="amount">{{ format_currency(1000) }}</td></tr>
             </tbody></table>
         </div>
         @endif

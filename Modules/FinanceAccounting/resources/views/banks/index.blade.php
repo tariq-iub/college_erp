@@ -15,7 +15,7 @@
                 <td>@if($bank->trashed())<x-status-badge label="Deleted" />@else
                     <div class="form-check form-switch"><input class="form-check-input bank-status-toggle" type="checkbox" role="switch" id="bank-status-{{ $bank->id }}" data-url="{{ route('finance.banks.status', $bank) }}" @checked($bank->is_active) aria-label="Active status for {{ $bank->bank_name }}"><label class="form-check-label" for="bank-status-{{ $bank->id }}">{{ $bank->is_active ? 'Active' : 'Inactive' }}</label></div>
                 @endif</td>
-                <td class="text-end text-nowrap">@if($bank->created_at)<span class="d-block">{{ $bank->created_at->format('d M Y') }}</span><span class="text-secondary small"><i class="ti ti-clock me-1" aria-hidden="true"></i>{{ $bank->created_at->format('h:i A') }}</span>@else<span class="text-secondary">—</span>@endif</td>
+                <td class="text-end text-nowrap">@if($bank->created_at)<span class="d-block">{{ $bank->created_at->format(setting('date_format', 'd-m-Y')) }}</span><span class="text-secondary small"><i class="ti ti-clock me-1" aria-hidden="true"></i>{{ $bank->created_at->format(setting('time_format', 'H:i')) }}</span>@else<span class="text-secondary">—</span>@endif</td>
                 <td><div class="action-group">@if($bank->trashed())
                     <form method="POST" action="{{ route('finance.banks.restore', $bank->id) }}" data-confirm-restore="Restore this bank?">@csrf<button type="submit" class="action-btn action-success" title="Restore Bank" aria-label="Restore {{ $bank->bank_name }}"><i class="ti ti-restore" aria-hidden="true"></i></button></form>
                 @else

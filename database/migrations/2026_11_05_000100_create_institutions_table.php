@@ -8,7 +8,7 @@ return new class extends Migration {
     {
         Schema::create('institutions', function (Blueprint $table) {
             $table->id();
-            $table->string('code', 50)->unique();
+            $table->string('code', 50)->nullable()->unique();
             $table->string('name', 200);
             $table->string('email')->nullable();
             $table->string('phone', 50)->nullable();

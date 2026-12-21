@@ -12,7 +12,7 @@ class BankController extends Controller
         $search = $request->query('search'); $search = is_string($search) ? trim($search) : '';
         $banks = Bank::query()->when($request->boolean('show_deleted'), fn ($q) => $q->withTrashed())
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('bank_name', 'like', "%{$search}%")->orWhere('branch_code', 'like', "%{$search}%")->orWhere('account_title', 'like', "%{$search}%")->orWhere('account_number', 'like', "%{$search}%")->orWhere('address', 'like', "%{$search}%")))
-            ->orderBy('bank_name')->orderBy('id')->paginate(20)->withQueryString();
+            ->orderBy('bank_name')->orderBy('id')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         return view('financeaccounting::banks.index', compact('banks'));
     }
     public function create() { return view('financeaccounting::banks.form', ['bank' => new Bank]); }

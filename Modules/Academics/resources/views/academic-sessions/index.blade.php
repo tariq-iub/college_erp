@@ -73,11 +73,11 @@
                             <td>{{ $session->code }}</td>
 
                             <td>
-                                {{ $session->start_date?->format('d M Y') ?? '-' }}
+                                {{ $session->start_date?->format(setting('date_format', 'd-m-Y')) ?? '-' }}
                             </td>
 
                             <td>
-                                {{ $session->end_date?->format('d M Y') ?? '-' }}
+                                {{ $session->end_date?->format(setting('date_format', 'd-m-Y')) ?? '-' }}
                             </td>
 
                             <td>
@@ -140,7 +140,7 @@
                         <tr>
                             <td>{{ $session->name }}</td>
                             <td>{{ $session->code }}</td>
-                            <td>{{ $session->deleted_at?->format('d M Y h:i A') }}</td>
+                            <td>{{ $session->deleted_at?->format(setting('date_format', 'd-m-Y').' '.setting('time_format', 'H:i')) }}</td>
 
                             <td class="text-end">
                                 <form method="POST"

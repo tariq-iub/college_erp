@@ -37,7 +37,7 @@ class SessionProgramController extends Controller
                 });
             })
             ->latest()
-            ->paginate(10)
+            ->paginate((int) setting('rows_per_page', 15))
             ->withQueryString();
 
         return view('academics::session-programs.index', compact('sessionPrograms', 'search'));

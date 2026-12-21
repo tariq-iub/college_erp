@@ -72,7 +72,7 @@
                                 </div>
                             </td>
                             <td class="text-end text-nowrap">
-                                <span class="d-block">{{ $user->created_at?->format('d M Y') ?? '—' }}</span>
+                                <span class="d-block">{{ $user->created_at?->format(setting('date_format', 'd-m-Y')) ?? '—' }}</span>
                                 <span class="text-secondary small">{{ $user->created_at?->diffForHumans() }}</span>
                             </td>
                             <td>

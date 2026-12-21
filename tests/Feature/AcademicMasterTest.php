@@ -29,7 +29,7 @@ class AcademicMasterTest extends TestCase
         $this->seed(\Database\Seeders\DataLibraryMenuSeeder::class);
         $this->assertSame($library->id, $menu->fresh()->parent_id);
         $this->assertDatabaseHas('menu_role', ['menu_id' => $menu->id, 'role_id' => $role->id]);
-        foreach (['institutions', 'universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates'] as $slug) {
+        foreach (['universities', 'academic-program-levels', 'academic-faculties', 'academic-fee-heads', 'academic-fee-templates'] as $slug) {
             $this->assertDatabaseHas('menus', ['slug' => $slug, 'parent_id' => $library->id]);
         }
     }

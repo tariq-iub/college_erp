@@ -72,11 +72,11 @@
                             </div>
                             <div class="d-flex justify-content-between py-1">
                                 <span class="text-muted">Joining Date:</span>
-                                <span class="fw-semibold">{{ $employee->joining_date ? $employee->joining_date->format('d M, Y') : '—' }}</span>
+                                <span class="fw-semibold">{{ $employee->joining_date ? $employee->joining_date->format(setting('date_format', 'd-m-Y')) : '—' }}</span>
                             </div>
                             <div class="d-flex justify-content-between py-1">
                                 <span class="text-muted">Basic Salary:</span>
-                                <span class="fw-semibold">{{ $employee->basic_salary ? number_format($employee->basic_salary, 2) : '—' }}</span>
+                                <span class="fw-semibold">{{ $employee->basic_salary ? format_currency($employee->basic_salary) : '—' }}</span>
                             </div>
                         </div>
                     </div>
@@ -107,7 +107,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="small text-muted d-block">Date of Birth</label>
-                                <div class="fw-semibold">{{ $employee->date_of_birth ? $employee->date_of_birth->format('d M, Y') : '—' }}</div>
+                                <div class="fw-semibold">{{ $employee->date_of_birth ? $employee->date_of_birth->format(setting('date_format', 'd-m-Y')) : '—' }}</div>
                             </div>
                             <div class="col-md-6">
                                 <label class="small text-muted d-block">Email Address</label>

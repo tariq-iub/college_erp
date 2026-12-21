@@ -24,7 +24,7 @@
                     @if($template->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$template->is_active" /> @endif
                 </td>
                 <td>{{ $template->heads_count }}</td>
-                <td class="text-end">{{ number_format((float) ($template->total_amount ?? 0), 2) }}</td>
+                <td class="text-end">{{ format_currency((float) ($template->total_amount ?? 0)) }}</td>
                 <td>
                     <div class="action-group">
                         @if($template->trashed())

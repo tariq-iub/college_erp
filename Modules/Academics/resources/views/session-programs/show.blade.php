@@ -60,12 +60,12 @@
 
                     <div class="col-md-6">
                         <label class="text-muted">Session Start Date</label>
-                        <h6>{{ $sessionProgram->academicSession?->start_date?->format('d F Y') ?? 'Not Set' }}</h6>
+                        <h6>{{ $sessionProgram->academicSession?->start_date?->format(setting('date_format', 'd-m-Y')) ?? 'Not Set' }}</h6>
                     </div>
 
                     <div class="col-md-6">
                         <label class="text-muted">Session End Date</label>
-                        <h6>{{ $sessionProgram->academicSession?->end_date?->format('d F Y') ?? 'Not Set' }}</h6>
+                        <h6>{{ $sessionProgram->academicSession?->end_date?->format(setting('date_format', 'd-m-Y')) ?? 'Not Set' }}</h6>
                     </div>
 
                     <div class="col-md-6">
@@ -81,12 +81,12 @@
 
                     <div class="col-md-6">
                         <label class="text-muted">Created At</label>
-                        <h6>{{ $sessionProgram->created_at?->format('d M Y, h:i A') }}</h6>
+                        <h6>{{ $sessionProgram->created_at?->format(setting('date_format', 'd-m-Y').', '.setting('time_format', 'H:i')) }}</h6>
                     </div>
 
                     <div class="col-md-6">
                         <label class="text-muted">Last Updated</label>
-                        <h6>{{ $sessionProgram->updated_at?->format('d M Y, h:i A') }}</h6>
+                        <h6>{{ $sessionProgram->updated_at?->format(setting('date_format', 'd-m-Y').', '.setting('time_format', 'H:i')) }}</h6>
                     </div>
 
                     <div class="col-12">

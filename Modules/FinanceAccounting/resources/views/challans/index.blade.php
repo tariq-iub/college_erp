@@ -44,9 +44,9 @@
                                 <small class="text-muted">{{ $challan->enrollment?->roll_no }}</small>
                             </td>
                             <td>{{ $challan->enrollment?->sessionProgram?->program?->title }}</td>
-                            <td>{{ $challan->due_date->format('d M, Y') }}</td>
-                            <td class="text-end">{{ number_format($challan->total_amount, 2) }}</td>
-                            <td class="text-end fw-semibold text-danger">{{ number_format($challan->balance, 2) }}</td>
+                            <td>{{ $challan->due_date->format(setting('date_format', 'd-m-Y')) }}</td>
+                            <td class="text-end">{{ format_currency($challan->total_amount) }}</td>
+                            <td class="text-end fw-semibold text-danger">{{ format_currency($challan->balance) }}</td>
                             <td>
                                 @if($challan->trashed()) <x-status-badge label="Deleted" /> @else @include('financeaccounting::challans.partials.status', ['status' => $challan->status]) @endif
                             </td>

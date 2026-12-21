@@ -15,7 +15,7 @@ class ActivityLogController extends Controller
    ->when($r->date_from,fn($q,$v)=>$q->whereDate('created_at','>=',$v))
    ->when($r->date_to,fn($q,$v)=>$q->whereDate('created_at','<=',$v))
    ->when($r->ip,fn($q,$v)=>$q->where('properties->request->ip',$v))
-   ->latest()->paginate(30)->withQueryString();
+   ->latest()->paginate((int) setting('rows_per_page', 15))->withQueryString();
   return view('admin.activity.index',['logs'=>$logs,'users'=>User::orderBy('name')->get()]);
  }
  public function show(Activity $activity){return view('admin.activity.show',compact('activity'));}

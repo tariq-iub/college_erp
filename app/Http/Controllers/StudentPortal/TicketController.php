@@ -12,7 +12,7 @@ class TicketController extends Controller
     public function index(Request $request) {
         $data=$request->validate(['search'=>'nullable|string|max:255','status'=>'nullable|in:open,in_progress,resolved,closed']);
         $tickets=$this->owned($request)->when($data['search'] ?? null,fn($q,$v)=>$q->where(fn($q)=>$q->where('ticket_number','like','%'.trim($v).'%')->orWhere('subject','like','%'.trim($v).'%')))
-            ->when($data['status'] ?? null,fn($q,$v)=>$q->where('status',$v))->latest()->paginate(15)->withQueryString();
+            ->when($data['status'] ?? null,fn($q,$v)=>$q->where('status',$v))->latest()->paginate((int) setting('rows_per_page', 15))->withQueryString();
         return view('student-portal.tickets.index',compact('tickets'));
     }
     public function create() { return view('student-portal.tickets.create'); }

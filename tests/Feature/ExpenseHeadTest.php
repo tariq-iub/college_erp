@@ -97,7 +97,7 @@ class ExpenseHeadTest extends TestCase
         $user = User::factory()->create();
         $user->roles()->attach($role);
         $this->actingAs($user)->get(route('expense-heads.index', ['search' => 'EXP-', 'status' => 'active', 'page' => 2]))
-            ->assertOk()->assertSee('34 Expense Heads')->assertSee('Showing 21 to 34 of 34 Results')->assertSee('status=active')->assertSee('search=EXP-');
+            ->assertOk()->assertDontSee('34 Expense Heads')->assertSee('Showing 16 to 30 of 34 Results')->assertSee('status=active')->assertSee('search=EXP-');
         $this->get(route('expense-heads.create'))->assertOk();
     }
 }

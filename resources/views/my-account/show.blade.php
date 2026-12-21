@@ -34,7 +34,7 @@
                     <div class="col-md-6"><label for="account-name" class="form-label">Full Name <span class="text-danger">*</span></label><input id="account-name" name="name" class="form-control @if($errors->profile->has('name')) is-invalid @endif" value="{{ old('name', $user->name) }}" required maxlength="255" autocomplete="name">@if($errors->profile->has('name'))<div class="invalid-feedback">{{ $errors->profile->first('name') }}</div>@endif</div>
                     <div class="col-md-6"><label for="account-email" class="form-label">Email Address</label><input id="account-email" type="email" class="form-control" value="{{ $user->email }}" readonly><div class="form-text">Contact an administrator to change your email address.</div></div>
                     <div class="col-md-6"><span class="form-label d-block">Roles</span><span>{{ $user->roles->pluck('name')->join(', ') ?: '—' }}</span></div>
-                    <div class="col-md-6"><span class="form-label d-block">Member Since</span><span>{{ $user->created_at?->format('d M Y') ?? '—' }}</span></div>
+                    <div class="col-md-6"><span class="form-label d-block">Member Since</span><span>{{ $user->created_at?->format(setting('date_format', 'd-m-Y')) ?? '—' }}</span></div>
                 </div></div>
                 <div class="card-footer"><button type="submit" class="btn btn-primary">Save Changes</button></div>
             </form>

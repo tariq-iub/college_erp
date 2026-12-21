@@ -21,7 +21,7 @@ class FeeTemplateController extends Controller
             ->withSum('heads as total_amount', 'amount')
             ->when($search !== '', fn ($q) => $q->where('title', 'like', "%{$search}%"))
             ->orderBy('title')
-            ->orderBy('id')->paginate(20)->withQueryString();
+            ->orderBy('id')->paginate((int) setting('rows_per_page', 15))->withQueryString();
 
         return view('data-library::fees.index', ['templates' => $templates]);
     }

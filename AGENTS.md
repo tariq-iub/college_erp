@@ -29,3 +29,13 @@ All success notifications must use SweetAlert2. For redirect-based successes, fl
 Use the shared SweetAlert2 confirmation for delete forms: add `data-confirm-delete` with a clear message, retaining CSRF and method spoofing. For permanent deletion, also use `data-confirm-title` and `data-confirm-button` to distinguish the irreversible action. Do not use inline native `confirm()` for deletion.
 
 Use the shared SweetAlert2 confirmation for restore forms: add `data-confirm-restore` with a clear message and retain the existing CSRF protection. Do not use inline native `confirm()` for restoration.
+
+Use a single current institution, resolved through `Modules\Settings\Services\SettingsService::institution()`. Do not add multi-institution CRUD or selectors. Keep historical institution records and their foreign keys intact.
+
+Manage the institution logo from Settings → Institution using the project's existing `HasMedia` `logo` collection; resolve its URL and PDF data through the Settings service so every header, voucher, and letter uses the same file. Validate SVGs with `InstitutionLogoService` before storage. The institution code is optional; retain existing values.
+
+Administration → Settings owns the Institution, General, and System & Display preferences. Use `setting($key, $default)`, `format_currency($amount)`, `format_date($date)`, and `format_time($time)` for shared values and presentation. Use `setting('rows_per_page', 15)` for listing page sizes and preserve query strings. Use the centralized business name, institution logo, currency position, date/time formats, and footer text instead of hardcoded branding or display values. Keep machine-readable date values in the format required by their inputs and APIs.
+
+Administration → Settings also provides the Letter Format tab. Define correspondence placeholders in `Modules\Correspondence\Services\LetterTemplateService`; validate required `{{to}}`, `{{subject}}`, `{{content}}`, and `{{from}}` tokens, escape text, sanitize HTML, and keep preview and PDF rendering isolated from external resources.
+
+Official Correspondence belongs to the Correspondence module under Administration. Protect all actions with the existing menu authorization and CSRF rules, store enclosures on the private local disk, and scope attachment access to its letter. Generate yearly reference numbers under a database lock, render print and PDF with the shared template service, and audit email dispatches without storing secrets. Never dispatch email without an explicit user action.

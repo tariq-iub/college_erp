@@ -10,12 +10,12 @@
 <header class="header" aria-label="Application Header">
     <div class="main-header">
         <div class="header-left active">
-            <a href="{{ route($homeRoute) }}" class="logo logo-normal erp-brand" aria-label="{{ config('app.name') }} dashboard">
-                <img src="{{ asset('assets/img/logo.png') }}" alt="">
-                <span>{{ config('app.name') }}</span>
+            <a href="{{ route($homeRoute) }}" class="logo logo-normal erp-brand" aria-label="{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }} dashboard">
+                <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}" alt="">
+                <span>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</span>
             </a>
-            <a href="{{ route($homeRoute) }}" class="logo-small erp-brand-small" aria-label="{{ config('app.name') }} dashboard">
-                <img src="{{ asset('assets/img/logo.png') }}" alt="">
+            <a href="{{ route($homeRoute) }}" class="logo-small erp-brand-small" aria-label="{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }} dashboard">
+                <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}" alt="">
             </a>
         </div>
 

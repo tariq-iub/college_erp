@@ -7,7 +7,7 @@ use Modules\FinanceAccounting\Models\Vendor;
 class VendorController extends Controller {
     public function index(Request $request) {
         $search = trim((string) $request->input('search', ''));
-        $vendors = Vendor::query()->when($request->boolean('show_deleted'), fn ($q) => $q->withTrashed())->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('code','like',"%{$search}%")->orWhere('name','like',"%{$search}%")))->orderBy('name')->paginate(20)->withQueryString();
+        $vendors = Vendor::query()->when($request->boolean('show_deleted'), fn ($q) => $q->withTrashed())->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('code','like',"%{$search}%")->orWhere('name','like',"%{$search}%")))->orderBy('name')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         return view('financeaccounting::vendors.index', compact('vendors'));
     }
     public function create() { return view('financeaccounting::vendors.form', ['vendor'=>new Vendor]); }

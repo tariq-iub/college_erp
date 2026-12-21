@@ -42,7 +42,7 @@ class AcademicMasterController extends Controller
             if ($kind === 'programs') $query->orWhere('code', 'like', "%{$search}%");
         });
         if ($kind === 'programs') $query->with(['level', 'faculty', 'feeTemplate']);
-        return view('data-library::masters.index', compact('kind', 'title') + ['items' => $query->orderBy($column)->orderBy('id')->paginate(20)->withQueryString()]);
+        return view('data-library::masters.index', compact('kind', 'title') + ['items' => $query->orderBy($column)->orderBy('id')->paginate((int) setting('rows_per_page', 15))->withQueryString()]);
     }
 
     public function restore(Request $request, int $id, AuditService $audit)

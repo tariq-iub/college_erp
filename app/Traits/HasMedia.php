@@ -17,24 +17,55 @@ trait HasMedia
         return $this->morphMany(Media::class, 'model');
     }
 
-    public function getFirstMediaUrl(): string
+    public function getFirstMediaUrl(?string $collection = null): string
     {
-        return $this->media->first()?->url ?? '';
+        return $this->getFirstMedia($collection)?->url ?? '';
     }
 
-    public function addMedia(UploadedFile $file): Media
+    public function getFirstMediaPath(?string $collection = null): string
+    {
+        $media = $this->getFirstMedia($collection);
+        return $media ? Storage::disk('media')->path($media->file_name) : '';
+    }
+
+    public function getFirstMedia(?string $collection = null): ?Media
+    {
+        $collection ??= $this->defaultMediaCollection ?? 'default';
+        if (! $this->relationLoaded('media')) $this->load('media');
+        return $this->media->firstWhere('collection_name', $collection);
+    }
+
+    public function addMedia(UploadedFile $file, ?string $collection = null): Media
     {
         $disk = Storage::disk('media');
+        $collection ??= $this->defaultMediaCollection ?? 'default';
         $filename = $file->hashName();
         $size = $file->getSize();
         $file->storeAs('', $filename, 'media');
 
         try {
-            return $this->media()->create([
-                'file_name' => $filename,
-                'file_path' => $disk->url($filename),
-                'size' => $size,
-            ]);
+            $media = DB::transaction(function () use ($disk, $filename, $size, $collection) {
+                $single = in_array($collection, $this->singleMediaCollections ?? [], true);
+                $old = collect();
+                if ($single) {
+                    static::whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+                    $old = $this->media()->where('collection_name', $collection)->get();
+                }
+                $media = $this->media()->create([
+                    'file_name' => $filename,
+                    'file_path' => $disk->url($filename),
+                    'size' => $size,
+                    'collection_name' => $collection,
+                ]);
+                if ($single && $old->isNotEmpty()) {
+                    $this->media()->whereIn('id', $old->modelKeys())->delete();
+                    $files = $old->pluck('file_name')->all();
+                    DB::afterCommit(fn () => $disk->delete($files));
+                }
+                return $media;
+            });
+            $this->unsetRelation('media');
+            return $media;
         } catch (Throwable $exception) {
             $disk->delete($filename);
             throw $exception;

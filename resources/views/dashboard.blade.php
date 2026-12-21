@@ -70,7 +70,7 @@
                     @forelse ($activities as $activity)
                         <tr>
                             <td>
-                                <span class="d-block text-nowrap">{{ $activity->created_at?->format('d M Y, H:i') }}</span>
+                                <span class="d-block text-nowrap">{{ $activity->created_at?->format(setting('date_format', 'd-m-Y').', '.setting('time_format', 'H:i')) }}</span>
                                 <span class="text-secondary small">{{ $activity->created_at?->diffForHumans() }}</span>
                             </td>
                             <td><span class="role-chip">{{ $activity->event ?: 'event' }}</span></td>
