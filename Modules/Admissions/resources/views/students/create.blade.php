@@ -58,7 +58,7 @@
                             <div class="col-md-8">
                                 <div class="row g-3">
                                     <div class="col-md-6">
-                                        <label class="form-label" for="first_name">First Name *</label>
+                                        <label class="form-label" for="first_name">First Name <span class="text-danger">*</span></label>
                                         <input id="first_name" type="text" class="form-control" name="first_name"
                                             value="{{ $student->first_name ?? '' }}" required>
                                     </div>
@@ -70,25 +70,25 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="form-label" for="cnic">CNIC / B-Form *</label>
+                                        <label class="form-label" for="cnic">CNIC / B-Form <span class="text-danger">*</span></label>
                                         <input id="cnic" type="text" class="form-control" name="cnic" data-mask="cnic" maxlength="15" inputmode="numeric"
                                             value="{{ $student->cnic ?? '' }}" placeholder="00000-0000000-0" required>
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="form-label" for="father_name">Father Name *</label>
+                                        <label class="form-label" for="father_name">Father Name <span class="text-danger">*</span></label>
                                         <input id="father_name" type="text" class="form-control" name="father_name"
                                             value="{{ $student->father_name ?? '' }}" required>
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="form-label" for="dob">Date of Birth *</label>
+                                        <label class="form-label" for="dob">Date of Birth <span class="text-danger">*</span></label>
                                         <input id="dob" type="date" class="form-control" name="dob"
                                             value="{{ isset($student->dob) ? $student->dob->format('Y-m-d') : '' }}" required>
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="form-label" for="gender">Gender *</label>
+                                        <label class="form-label" for="gender">Gender <span class="text-danger">*</span></label>
                                         <select id="gender" class="form-select erp-select2" name="gender" required>
                                             <option value="">Select Gender</option>
                                             @foreach(['Male', 'Female', 'Other'] as $g)
@@ -133,7 +133,7 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label class="form-label" for="phone">Phone Number *</label>
+                                        <label class="form-label" for="phone">Phone Number <span class="text-danger">*</span></label>
                                         <input id="phone" type="tel" class="form-control" name="phone" data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567"
                                             value="{{ $student->contact_no ?? '' }}" required>
                                     </div>
@@ -197,7 +197,7 @@
 
                                     <div class="row g-3">
                                         <div class="col-md-3">
-                                            <label class="form-label" for="academics-{{ $index }}-degree_level">Degree Level *</label>
+                                            <label class="form-label" for="academics-{{ $index }}-degree_level">Degree Level <span class="text-danger">*</span></label>
                                             <select id="academics-{{ $index }}-degree_level" class="form-select erp-select2"
                                                 name="academics[{{ $index }}][degree_level]" required>
                                                 <option value="Matric" {{ $academic->degree_level === 'Matric' ? 'selected' : '' }}>Matric / O-Level</option>
@@ -208,21 +208,21 @@
                                         </div>
 
                                         <div class="col-md-3">
-                                            <label class="form-label" for="academics-{{ $index }}-board_university">Board / University *</label>
+                                            <label class="form-label" for="academics-{{ $index }}-board_university">Board / University <span class="text-danger">*</span></label>
                                             <input id="academics-{{ $index }}-board_university" type="text" class="form-control"
                                                 name="academics[{{ $index }}][board_university]"
                                                 value="{{ $academic->board_university }}" placeholder="e.g. BISE Bahawalpur" required>
                                         </div>
 
                                         <div class="col-md-3">
-                                            <label class="form-label" for="academics-{{ $index }}-passing_year">Passing Year *</label>
+                                            <label class="form-label" for="academics-{{ $index }}-passing_year">Passing Year <span class="text-danger">*</span></label>
                                             <input id="academics-{{ $index }}-passing_year" type="number" class="form-control"
                                                 name="academics[{{ $index }}][passing_year]" min="1901" max="{{ now()->year }}"
                                                 value="{{ $academic->passing_year }}" placeholder="2023" required>
                                         </div>
 
                                         <div class="col-md-3">
-                                            <label class="form-label" for="academics-{{ $index }}-roll_no">Roll No *</label>
+                                            <label class="form-label" for="academics-{{ $index }}-roll_no">Roll No <span class="text-danger">*</span></label>
                                             <input id="academics-{{ $index }}-roll_no" type="text" class="form-control"
                                                 name="academics[{{ $index }}][roll_no]" value="{{ $academic->roll_no }}" required>
                                         </div>
@@ -230,14 +230,14 @@
                                         <div class="col-12">
                                             <div class="row g-3 align-items-end">
                                                 <div class="col-6 col-sm-4 col-md-2">
-                                                    <label class="form-label" for="academics-{{ $index }}-total_marks">Total Marks *</label>
+                                                    <label class="form-label" for="academics-{{ $index }}-total_marks">Total Marks <span class="text-danger">*</span></label>
                                                     <input id="academics-{{ $index }}-total_marks" type="number" step="0.01"
                                                         class="form-control total-marks" name="academics[{{ $index }}][total_marks]"
                                                         min="0.01" max="999999.99" value="{{ $academic->total_marks }}" required>
                                                 </div>
 
                                                 <div class="col-6 col-sm-4 col-md-2">
-                                                    <label class="form-label" for="academics-{{ $index }}-obtained_marks">Obtained Marks *</label>
+                                                    <label class="form-label" for="academics-{{ $index }}-obtained_marks">Obtained Marks <span class="text-danger">*</span></label>
                                                     <input id="academics-{{ $index }}-obtained_marks" type="number" step="0.01"
                                                         class="form-control obtained-marks" name="academics[{{ $index }}][obtained_marks]"
                                                         aria-describedby="academics-{{ $index }}-obtained_marks-warning"
@@ -303,7 +303,7 @@
                         <h5 class="mb-3">Present Address</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-md-8">
-                                <label class="form-label" for="present_address_line">Address Line *</label>
+                                <label class="form-label" for="present_address_line">Address Line <span class="text-danger">*</span></label>
                                 <textarea id="present_address_line" class="form-control" name="present_address_line"
                                     rows="2" required>{{ $presentAddress->address_line ?? '' }}</textarea>
                             </div>
@@ -323,7 +323,7 @@
                         <h5 class="mb-3">Permanent Address</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-md-8">
-                                <label class="form-label" for="permanent_address_line">Address Line *</label>
+                                <label class="form-label" for="permanent_address_line">Address Line <span class="text-danger">*</span></label>
                                 <textarea id="permanent_address_line" class="form-control" name="permanent_address_line"
                                     rows="2" required>{{ $permanentAddress->address_line ?? '' }}</textarea>
                             </div>
@@ -343,12 +343,12 @@
                         <h5 class="mb-3">Emergency Contact</h5>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label" for="emergency_contact_name">Contact Person Name *</label>
+                                <label class="form-label" for="emergency_contact_name">Contact Person Name <span class="text-danger">*</span></label>
                                 <input id="emergency_contact_name" type="text" class="form-control"
                                     name="emergency_contact_name" value="{{ $student->emergency_contact_name ?? '' }}" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="emergency_contact_phone">Emergency Phone *</label>
+                                <label class="form-label" for="emergency_contact_phone">Emergency Phone <span class="text-danger">*</span></label>
                                 <input id="emergency_contact_phone" type="tel" class="form-control" data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567"
                                     name="emergency_contact_phone" value="{{ $student->emergency_contact_phone ?? '' }}" required>
                             </div>

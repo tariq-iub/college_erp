@@ -37,7 +37,7 @@
                         @csrf
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label" for="first_name">First Name *</label>
+                                <label class="form-label" for="first_name">First Name <span class="text-danger">*</span></label>
                                 <input id="first_name" type="text" class="form-control" name="first_name" required>
                             </div>
                             <div class="col-md-4">
@@ -45,19 +45,19 @@
                                 <input id="last_name" type="text" class="form-control" name="last_name">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label" for="father_name">Father Name *</label>
+                                <label class="form-label" for="father_name">Father Name <span class="text-danger">*</span></label>
                                 <input id="father_name" type="text" class="form-control" name="father_name" required>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label" for="cnic">CNIC / B-Form *</label>
+                                <label class="form-label" for="cnic">CNIC / B-Form <span class="text-danger">*</span></label>
                                 <input id="cnic" type="text" class="form-control" name="cnic" data-mask="cnic" maxlength="15" inputmode="numeric" placeholder="00000-0000000-0" required>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label" for="dob">Date of Birth *</label>
+                                <label class="form-label" for="dob">Date of Birth <span class="text-danger">*</span></label>
                                 <input id="dob" type="date" class="form-control" name="dob" required>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label" for="gender">Gender *</label>
+                                <label class="form-label" for="gender">Gender <span class="text-danger">*</span></label>
                                 <select id="gender" class="form-select" name="gender" required>
                                     <option value="">Select Gender</option>
                                     <option value="Male">Male</option>
@@ -76,7 +76,7 @@
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label" for="phone">Phone Number *</label>
+                                <label class="form-label" for="phone">Phone Number <span class="text-danger">*</span></label>
                                 <input id="phone" type="tel" class="form-control" name="phone" data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567" required>
                             </div>
                             <div class="col-md-4">
@@ -98,34 +98,34 @@
                             <div class="card mb-3 academic-row p-3 border">
                                 <div class="row g-3">
                                     <div class="col-md-3">
-                                        <label class="form-label" for="academics-0-degree_level">Degree Level *</label>
+                                        <label class="form-label" for="academics-0-degree_level">Degree Level <span class="text-danger">*</span></label>
                                         <select id="academics-0-degree_level" class="form-select" name="academics[0][degree_level]" required>
                                             <option value="Matric">Matric / O-Level</option>
                                             <option value="Intermediate">FSc / HSSC / Equivalent</option>
                                         </select>
                                     </div>
                                     <div class="col-md-3">
-                                        <label class="form-label" for="academics-0-board_university">Board / University *</label>
+                                        <label class="form-label" for="academics-0-board_university">Board / University <span class="text-danger">*</span></label>
                                         <input id="academics-0-board_university" type="text" class="form-control" name="academics[0][board_university]" placeholder="e.g. BISE Bahawalpur" required>
                                     </div>
                                     <div class="col-md-2">
-                                        <label class="form-label" for="academics-0-passing_year">Passing Year *</label>
+                                        <label class="form-label" for="academics-0-passing_year">Passing Year <span class="text-danger">*</span></label>
                                         <input id="academics-0-passing_year" type="number" class="form-control" name="academics[0][passing_year]" min="1901" max="{{ now()->year }}" placeholder="2023" required>
                                     </div>
                                     <div class="col-md-2">
-                                        <label class="form-label" for="academics-0-roll_no">Roll No *</label>
+                                        <label class="form-label" for="academics-0-roll_no">Roll No <span class="text-danger">*</span></label>
                                         <input id="academics-0-roll_no" type="text" class="form-control" name="academics[0][roll_no]" required>
                                     </div>
                                     <div class="col-md-2">
-                                        <label class="form-label" for="academics-0-total_marks">Total Marks *</label>
+                                        <label class="form-label" for="academics-0-total_marks">Total Marks <span class="text-danger">*</span></label>
                                         <input id="academics-0-total_marks" type="number" step="0.01" class="form-control total-marks" name="academics[0][total_marks]" min="0.01" max="999999.99" required>
                                     </div>
                                     <div class="col-md-2">
-                                        <label class="form-label" for="academics-0-obtained_marks">Obtained Marks *</label>
+                                        <label class="form-label" for="academics-0-obtained_marks">Obtained Marks <span class="text-danger">*</span></label>
                                         <input id="academics-0-obtained_marks" type="number" step="0.01" class="form-control obtained-marks" name="academics[0][obtained_marks]" min="0" required>
                                     </div>
                                     <div class="col-md-2">
-                                        <label class="form-label" for="academics-0-percentage">Percentage *</label>
+                                        <label class="form-label" for="academics-0-percentage">Percentage <span class="text-danger">*</span></label>
                                         <input id="academics-0-percentage" type="number" step="0.01" class="form-control percentage" name="academics[0][percentage]" readonly required>
                                     </div>
                                 </div>
@@ -148,7 +148,7 @@
                         <h5 class="mb-3">Present Address</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-md-8">
-                                <label class="form-label" for="present_address_line">Address Line *</label>
+                                <label class="form-label" for="present_address_line">Address Line <span class="text-danger">*</span></label>
                                 <textarea id="present_address_line" class="form-control" name="present_address_line" rows="2" required></textarea>
                             </div>
                             <div class="col-md-4">
@@ -165,7 +165,7 @@
                         <h5 class="mb-3">Permanent Address</h5>
                         <div class="row g-3 mb-4">
                             <div class="col-md-8">
-                                <label class="form-label" for="permanent_address_line">Address Line *</label>
+                                <label class="form-label" for="permanent_address_line">Address Line <span class="text-danger">*</span></label>
                                 <textarea id="permanent_address_line" class="form-control" name="permanent_address_line" rows="2" required></textarea>
                             </div>
                             <div class="col-md-4">
@@ -182,11 +182,11 @@
                         <h5 class="mb-3">Emergency Contact</h5>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label" for="emergency_contact_name">Contact Person Name *</label>
+                                <label class="form-label" for="emergency_contact_name">Contact Person Name <span class="text-danger">*</span></label>
                                 <input id="emergency_contact_name" type="text" class="form-control" name="emergency_contact_name" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="emergency_contact_phone">Emergency Phone *</label>
+                                <label class="form-label" for="emergency_contact_phone">Emergency Phone <span class="text-danger">*</span></label>
                                 <input id="emergency_contact_phone" type="tel" class="form-control" name="emergency_contact_phone" data-mask="phone" maxlength="12" inputmode="numeric" placeholder="0300-1234567" required>
                             </div>
                         </div>
