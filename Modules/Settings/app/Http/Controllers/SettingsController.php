@@ -16,7 +16,8 @@ class SettingsController extends Controller
     public function index(Request $request, SettingsService $settings)
     {
         $institution = $settings->institution();
-        $tab = in_array($request->query('tab'), ['institution', 'general', 'system', 'letter'], true) ? $request->query('tab') : 'institution';
+        $tab = in_array($request->query('tab'), ['institution', 'email', 'general', 'system', 'letter'], true) ? $request->query('tab') : 'institution';
+        if ($tab === 'general') $tab = 'email';
         return view('settings::index', compact('institution', 'tab'));
     }
 
@@ -49,36 +50,26 @@ class SettingsController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'institution'])->with('success', 'Institution settings saved.');
     }
 
-    public function general(Request $request, SettingsService $settings)
+    public function email(Request $request, SettingsService $settings)
     {
         $data = $request->validate([
-            'business_name' => ['nullable', 'string', 'max:200'], 'tagline' => ['nullable', 'string', 'max:255'],
-            'contact_phone' => ['nullable', 'string', 'max:50'], 'contact_email' => ['nullable', 'email', 'max:255'],
-            'mail_password' => ['nullable', 'string', 'max:1000'], 'address' => ['nullable', 'string', 'max:1000'],
-            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'], 'remove_logo' => ['nullable', 'boolean'],
+            'mail_mailer' => ['required', Rule::in(['smtp', 'sendmail', 'log'])],
+            'mail_host' => ['nullable', 'string', 'max:255'], 'mail_port' => ['nullable', 'integer', 'between:1,65535'],
+            'mail_encryption' => ['nullable', Rule::in(['ssl', 'tls', 'none'])],
+            'mail_username' => ['nullable', 'string', 'max:255'], 'mail_password' => ['nullable', 'string', 'max:1000'],
+            'mail_from_address' => ['required', 'email', 'max:255'], 'mail_from_name' => ['required', 'string', 'max:255'],
         ]);
-        if ($request->hasFile('logo')) app(\Modules\Settings\Services\InstitutionLogoService::class)->validate($request->file('logo'));
-        $institution = $settings->institution();
-        if (($request->hasFile('logo') || $request->boolean('remove_logo')) && ! $institution) {
-            return back()->withInput()->withErrors(['logo' => 'Save the institution profile before managing its logo.']);
+        if ($data['mail_mailer'] === 'smtp' && (blank($data['mail_host'] ?? null) || blank($data['mail_port'] ?? null))) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['mail_host' => 'Mail host and port are required for SMTP.']);
         }
-        $oldFiles = []; $newFile = null;
-        try {
-            DB::transaction(function () use ($request, $data, $institution, &$oldFiles, &$newFile) {
-                foreach (['business_name', 'tagline', 'contact_phone', 'contact_email', 'address'] as $key) $this->save('general', $key, $data[$key] ?? null);
-                if (! empty($data['mail_password'])) $this->save('general', 'mail_password', Crypt::encryptString($data['mail_password']));
-                if ($institution && ($request->hasFile('logo') || $request->boolean('remove_logo'))) {
-                    $institution = Institution::whereKey($institution->id)->lockForUpdate()->firstOrFail();
-                    $this->replaceLogo($request, $institution, $oldFiles, $newFile);
-                }
-            });
-        } catch (\Throwable $e) {
-            if ($newFile) Storage::disk('media')->delete($newFile);
-            throw $e;
-        }
-        foreach ($oldFiles as $file) Storage::disk('media')->delete($file);
+        DB::transaction(function () use ($data) {
+            foreach (['mail_mailer', 'mail_host', 'mail_port', 'mail_encryption', 'mail_username', 'mail_from_address', 'mail_from_name'] as $key) $this->save('mail', $key, isset($data[$key]) ? (string) $data[$key] : null);
+            if (filled($data['mail_password'] ?? null)) $this->save('mail', 'mail_password', Crypt::encryptString($data['mail_password']));
+        });
         $settings->forget();
-        return redirect()->route('admin.settings.index', ['tab' => 'general'])->with('success', 'General settings saved.');
+        app(\Modules\Settings\Services\MailSettingsService::class)->apply();
+        \Illuminate\Support\Facades\Mail::forgetMailers();
+        return redirect()->route('admin.settings.index', ['tab' => 'email'])->with('success', 'Email settings saved.');
     }
 
     public function system(Request $request, SettingsService $settings)

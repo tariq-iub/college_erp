@@ -92,6 +92,27 @@ class OfficialCorrespondenceTest extends TestCase
         $this->post(route('official-correspondence.store'), $this->payload())->assertForbidden();
     }
 
+    public function test_attached_letter_can_be_previewed_replaced_downloaded_and_emailed(): void {
+        Storage::fake('local'); Mail::fake(); $this->seed(MenuSeeder::class); $this->actingAs($this->admin());
+        $data = $this->payload(); unset($data['content']);
+        $data['source_type'] = 'attached'; $data['attached_letter'] = UploadedFile::fake()->image('scan.png');
+        $this->get(route('official-correspondence.attach'))->assertOk()->assertSee('Attached Letter');
+        $this->post(route('official-correspondence.store'), $data)->assertRedirect();
+        $letter = OfficialLetter::firstOrFail();
+        $this->assertSame('attached', $letter->source_type); $this->assertNull($letter->content);
+        $old = $letter->attachedLetter; Storage::disk('local')->assertExists($old->path);
+        $this->get(route('official-correspondence.preview', $letter))->assertOk()->assertSee('data-fancybox', false);
+        $this->get(route('official-correspondence.file', $letter))->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get(route('official-correspondence.pdf', $letter))->assertOk();
+        $update = $this->payload(); unset($update['content']); $update['source_type'] = 'attached'; $update['attached_letter'] = UploadedFile::fake()->create('replacement.pdf', 10, 'application/pdf');
+        $this->put(route('official-correspondence.update', $letter), $update)->assertRedirect();
+        $letter->refresh(); $this->assertSame('application/pdf', $letter->attachedLetter->mime_type);
+        Storage::disk('local')->assertMissing($old->path);
+        $this->get(route('official-correspondence.preview', $letter))->assertOk()->assertSee('Attached Letter PDF');
+        $this->post(route('official-correspondence.send.store', $letter), ['to_email' => 'recipient@example.org', 'email_subject' => 'Letter', 'email_body' => 'Attached letter.'])->assertRedirect();
+        Mail::assertSent(OfficialLetterMail::class, function ($mail) { $mail->build(); return count($mail->rawAttachments) === 1 && $mail->pdfBytes === null; });
+    }
+
     public function test_failed_dispatch_is_logged_without_exposing_secrets(): void {
         $this->seed(MenuSeeder::class); $this->actingAs($this->admin());
         $this->post(route('official-correspondence.store'), $this->payload())->assertRedirect();

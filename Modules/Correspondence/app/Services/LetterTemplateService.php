@@ -90,9 +90,9 @@ HTML;
             'cc' => filled($letter->cc) ? 'CC:<br>'.$safeLines($letter->cc) : '',
             'signature_block' => '<br><br>________________________<br>'.$block([$letter->from_name, $letter->from_designation, $letter->from_department]),
             'attachments_list' => $attachments->isNotEmpty() ? 'Enclosures:<br>'.$block($attachments->pluck('original_name')->all()) : '',
-            'institution_name' => $escaped(app(SettingsService::class)->businessName()), 'institution_tagline' => $escaped(setting('tagline')),
-            'institution_logo' => $this->logo(), 'institution_address' => $escaped(setting('address') ?: $institution?->address),
-            'institution_phone' => $escaped(setting('contact_phone') ?: $institution?->phone), 'institution_email' => $escaped(setting('contact_email') ?: $institution?->email),
+            'institution_name' => $escaped(app(SettingsService::class)->businessName()), 'institution_tagline' => '',
+            'institution_logo' => $this->logo(), 'institution_address' => $escaped($institution?->address),
+            'institution_phone' => $escaped($institution?->phone), 'institution_email' => $escaped($institution?->email),
             'institution_website' => $escaped($institution?->website), 'footer_text' => $escaped($margins['footer_text'] ?? (setting('letter_default_footer') ?: setting('footer_text', 'Developed by Vision Technologies'))),
         ];
         $map = []; foreach ($values as $key => $value) $map['{{'.$key.'}}'] = $value;

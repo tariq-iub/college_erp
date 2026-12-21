@@ -50,7 +50,7 @@ class SettingsService
 
     public function businessName(): string
     {
-        return $this->get('business_name') ?: ($this->institution()?->name ?: config('app.name'));
+        return $this->institution()?->name ?: config('app.name');
     }
 
     public function forget(): void { $this->values = null; $this->currentInstitution = null; $this->institutionLoaded = false; Cache::forget('college.settings'); }
