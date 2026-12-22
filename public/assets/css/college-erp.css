@@ -1315,3 +1315,53 @@ body.error-page {
     background-color: var(--erp-primary);
     color: #fff;
 }
+
+/* Multi-select Select2 fields share the Bootstrap form-select appearance. */
+.erp-select2 + .select2-container .select2-selection--multiple.erp-select2-selection {
+    min-height: 44px;
+    padding: .3rem .5rem;
+    border: 1px solid var(--erp-input-border);
+    border-radius: var(--erp-radius-control);
+    background-color: #fff;
+}
+.erp-select2 + .select2-container .select2-selection--multiple .select2-selection__rendered {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    padding: 0;
+    color: var(--erp-text);
+}
+.erp-select2 + .select2-container .select2-selection--multiple .select2-selection__choice {
+    margin: 0;
+    padding: .2rem .5rem;
+    border: 1px solid var(--erp-input-border);
+    border-radius: var(--erp-radius-control);
+    background: #f1f3f5;
+    color: var(--erp-text);
+}
+.erp-select2 + .select2-container .select2-selection--multiple .select2-selection__choice__remove {
+    margin-right: .35rem;
+    border: 0;
+    color: #6c757d;
+}
+.erp-select2 + .select2-container--focus .select2-selection--multiple,
+.erp-select2 + .select2-container--open .select2-selection--multiple {
+    border-color: var(--erp-focus);
+    box-shadow: 0 0 0 .2rem #4b54ca24;
+}
+.erp-select2.is-invalid + .select2-container .select2-selection--multiple { border-color: #a12648; }
+.erp-select2 + .select2-container--disabled .select2-selection--multiple {
+    background-color: #e9ecef;
+    cursor: not-allowed;
+}
+
+/* Student announcement unread badge in the sidebar. */
+.sidebar .sidebar-menu .submenu-open ul li a #student-announcements-badge {
+    width: auto;
+    min-width: 0;
+    padding: .25rem .45rem;
+    font-size: 11px;
+    line-height: 1;
+    text-align: center;
+}
+

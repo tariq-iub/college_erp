@@ -72,4 +72,15 @@ class Student extends Model
     {
         return $this->hasOne(StudentAdmissionTest::class, 'student_id')->latestOfMany();
     }
+
+    public function announcements()
+    {
+        return $this->belongsToMany(\App\Models\Announcement::class, 'announcement_student', 'student_id', 'announcement_id')
+            ->withTimestamps();
+    }
+
+    public function announcementReads()
+    {
+        return $this->hasMany(\App\Models\AnnouncementRead::class, 'student_id');
+    }
 }

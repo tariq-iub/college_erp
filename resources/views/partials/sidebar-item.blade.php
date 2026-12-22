@@ -25,6 +25,7 @@
                     'item' => $child,
                     'level' => $level + 1,
                     'menuIsActive' => $menuIsActive,
+                    'studentUnreadAnnouncements' => $studentUnreadAnnouncements ?? 0,
                 ])
             @endforeach
         </ul>
@@ -37,6 +38,9 @@
            @if ($active) aria-current="page" @endif>
             <i class="bi {{ $icon }} fs-16 me-2" aria-hidden="true"></i>
             <span>{{ $item['name'] }}</span>
+            @if (($item['slug'] ?? null) === 'student-portal-announcements')
+                <span id="student-announcements-badge" class="badge rounded-pill bg-danger ms-auto {{ ($studentUnreadAnnouncements ?? 0) > 0 ? '' : 'd-none' }}">{{ $studentUnreadAnnouncements ?? 0 }}</span>
+            @endif
         </a>
     </li>
 @endif

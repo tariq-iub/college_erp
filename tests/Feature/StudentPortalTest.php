@@ -82,7 +82,7 @@ class StudentPortalTest extends TestCase
         $this->seed(MenuSeeder::class);
         $this->seed(MenuSeeder::class);
         $apps=Menu::where('slug','student-portal-apps')->firstOrFail();
-        $this->assertSame(['My Account','Fee Ledger','Challans','Study Plan','Results','Support Tickets'],$apps->children()->pluck('name')->all());
+        $this->assertSame(['My Account','Fee Ledger','Challans','Study Plan','Results','Support Tickets','News & Announcements'],$apps->children()->pluck('name')->all());
         $this->assertSame($id,$original->fresh()->id);
         $this->assertTrue($role->menus()->whereKey($id)->exists());
         $this->assertSame(1,Menu::where('slug','student-portal-ledger')->count());

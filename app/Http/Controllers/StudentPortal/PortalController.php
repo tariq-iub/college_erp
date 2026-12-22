@@ -36,7 +36,12 @@ class PortalController extends Controller
         $tickets=SupportTicket::where('student_id',$student->id)->where('user_id',$request->user()->id)->latest()->limit(5)->get();
         $openTickets=SupportTicket::where('student_id',$student->id)->where('user_id',$request->user()->id)->whereIn('status',['open','in_progress'])->count();
         $courses=$registration?->sessionProgram?->sessionProgramCourses()->with('course')->get() ?? collect();
-        return view('student-portal.dashboard', compact('student','registration','summary','unpaid','unpaidCount','latestChallan','recent','tickets','openTickets','courses'));
+        $unreadAnnouncements=app(\App\Services\AnnouncementService::class)->unreadFor($student)
+            ->with('media')
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
+            ->orderByDesc('id')
+            ->get();
+        return view('student-portal.dashboard', compact('student','registration','summary','unpaid','unpaidCount','latestChallan','recent','tickets','openTickets','courses','unreadAnnouncements'));
     }
     public function ledger(Request $request) {
         $student=$this->student($request); $summary=$this->summary($student);

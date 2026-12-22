@@ -67,6 +67,7 @@ class MenuSeeder extends Seeder
                 ['activity-logs', 'Activity Logs', 'admin.activity-logs.index', 'admin.activity-logs.*', 'bi-clock-history', 40],
                 ['settings', 'Settings', 'admin.settings.index', 'admin.settings.*', 'bi-gear', 50],
                 ['support-tickets', 'Support Tickets', 'admin.support-tickets.index', 'admin.support-tickets.*', 'bi-chat-dots', 55],
+                ['announcements', 'News & Announcements', 'admin.announcements.index', 'admin.announcements.*', 'bi-megaphone', 57],
                 ['official-correspondence', 'Official Correspondence', 'official-correspondence.index', 'official-correspondence.*', 'bi-envelope-paper', 60],
             ] as [$slug, $name, $route, $pattern, $icon, $sort]) {
                 $this->menu($slug, $name, $route, $pattern, $icon, $sort, $admin);
@@ -78,6 +79,8 @@ class MenuSeeder extends Seeder
             if ($letters) \Modules\IdentityAccess\Models\Role::whereIn('slug', [config('rbac.super_admin_slug'), 'administrator'])->get()->each(fn ($role) => $role->menus()->syncWithoutDetaching([$letters->id]));
             $supportTickets = Menu::where('slug', 'support-tickets')->first();
             if ($supportTickets) \Modules\IdentityAccess\Models\Role::whereIn('slug', [config('rbac.super_admin_slug'), 'administrator'])->get()->each(fn ($role) => $role->menus()->syncWithoutDetaching([$supportTickets->id]));
+            $announcements = Menu::where('slug', 'announcements')->first();
+            if ($announcements) \Modules\IdentityAccess\Models\Role::whereIn('slug', [config('rbac.super_admin_slug'), 'administrator'])->get()->each(fn ($role) => $role->menus()->syncWithoutDetaching([$announcements->id]));
         });
         app(\Modules\IdentityAccess\Services\RbacCacheService::class)->forgetAll();
     }

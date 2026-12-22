@@ -18,6 +18,7 @@ class StudentPortalMenuSeeder extends Seeder
             ['student-portal-study-plan', 'Study Plan', 'student.study-plan', 'student.study-plan*', 'bi-journal-bookmark'],
             ['student-portal-results', 'Results', 'student.results', 'student.results', 'bi-award'],
             ['student-portal-tickets', 'Support Tickets', 'student.tickets.index', 'student.tickets.*', 'bi-chat-dots'],
+            ['student-portal-announcements', 'News & Announcements', 'student.announcements.index', 'student.announcements.*', 'bi-megaphone'],
         ] as $index => [$slug, $name, $route, $pattern, $icon]) {
             $this->menu($slug, $name, $route, $pattern, $icon, ($index + 1) * 10, $parent);
         }

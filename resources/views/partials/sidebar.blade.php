@@ -1,6 +1,10 @@
 @php
     $nav = app(\Modules\IdentityAccess\Services\MenuService::class)->forUser(auth()->user());
 
+    $studentUnreadAnnouncements = auth()->user()?->hasRole('student')
+        ? app(\App\Services\AnnouncementService::class)->unreadCountForUser(auth()->user())
+        : 0;
+
     $menuIsActive = function (array $node) use (&$menuIsActive): bool {
         $pattern = $node['route_pattern'] ?? $node['route_name'] ?? null;
 
@@ -43,6 +47,7 @@
                                 'item' => $item,
                                 'level' => 0,
                                 'menuIsActive' => $menuIsActive,
+                                'studentUnreadAnnouncements' => $studentUnreadAnnouncements,
                             ])
                         @empty
                             <li class="sidebar-empty">

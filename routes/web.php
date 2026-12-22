@@ -7,7 +7,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\MyAccountController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\SupportTicketController;
+use App\Http\Controllers\StudentPortal\AnnouncementController as StudentAnnouncementController;
 use App\Http\Controllers\StudentPortal\PortalController;
 use App\Http\Controllers\StudentPortal\TicketController;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +52,9 @@ Route::middleware(['auth', 'active.user', 'student.portal'])->prefix('student')-
  Route::post('/tickets', [TicketController::class, 'store'])->name('tickets.store');
  Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
  Route::post('/tickets/{ticket}/replies', [TicketController::class, 'reply'])->name('tickets.reply');
+ Route::get('/announcements', [StudentAnnouncementController::class, 'index'])->name('announcements.index');
+ Route::get('/announcements/{announcement}', [StudentAnnouncementController::class, 'show'])->name('announcements.show');
+ Route::post('/announcements/{announcement}/read', [StudentAnnouncementController::class, 'markRead'])->name('announcements.read');
 });
 
 Route::middleware(['auth','active.user','menu.access'])->group(function(){
@@ -62,4 +67,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('admin')->name
  Route::get('support-tickets', [SupportTicketController::class, 'index'])->name('support-tickets.index');
  Route::get('support-tickets/{ticket}', [SupportTicketController::class, 'show'])->name('support-tickets.show');
  Route::post('support-tickets/{ticket}/replies', [SupportTicketController::class, 'reply'])->name('support-tickets.reply');
+ Route::get('announcements/programs', [AdminAnnouncementController::class, 'programs'])->name('announcements.programs');
+ Route::get('announcements/students', [AdminAnnouncementController::class, 'students'])->name('announcements.students');
+ Route::resource('announcements', AdminAnnouncementController::class);
 });
