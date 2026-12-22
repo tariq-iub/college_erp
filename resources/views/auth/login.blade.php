@@ -7,12 +7,19 @@
     <div class="auth-card">
         <section class="auth-intro" aria-labelledby="auth-intro-title">
             <a href="{{ route('login') }}" class="auth-brand">
-                <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}" alt="">
-                <span>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</span>
+                <div class="auth-brand-logo">
+                    <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}"
+                         alt="CampusOne Logo">
+                </div>
+                <span class="erp-brand-text">
+                    <strong>CampusOne</strong>
+                    <small>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</small>
+                </span>
             </a>
             <div>
-                <h1 id="auth-intro-title">College Administration</h1>
-                <p>{{ setting('tagline') ?: 'Access your institution’s academic and administrative tools from one workspace.' }}</p>
+                <h1 id="auth-intro-title">College ERP</h1>
+                <p>{{ setting('tagline') ?: 'From Admissions to Graduation—All in One Place.' }}</p>
+                <small> CampusOne — One Platform. Every Campus. A centralized ERP solution for seamless admissions, academics, communication, and administration across multiple colleges. </small>
             </div>
             <div class="auth-security-note align-self-center justify-content-center text-center">
                 <span>{{ setting('footer_text', 'Developed by Vision Technologies') }}</span>
