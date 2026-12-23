@@ -10,9 +10,9 @@
 <header class="header" aria-label="Application Header">
     <div class="main-header">
         <div class="header-left active">
-            <a href="{{ route($homeRoute) }}" class="logo logo-normal erp-brand" aria-label="CampusOne dashboard">
+            <a href="{{ route($homeRoute) }}" class="logo logo-normal erp-brand" aria-label="CampusONE dashboard">
                 <img src="{{ asset('assets/img/logo.png') }}" alt="">
-                <span class="erp-brand-text"><strong>CampusOne</strong><small>{{ app(\Modules\Settings\Services\SettingsService::class)->institution()?->name }}</small></span>
+                <span class="erp-brand-text"><strong>CampusONE</strong><small>{{ app(\Modules\Settings\Services\SettingsService::class)->institution()?->name }}</small></span>
             </a>
             <a href="{{ route($homeRoute) }}" class="logo-small erp-brand-small"  aria-label="{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }} dashboard">
                 <img src="{{ asset('assets/img/logo.png') }}" alt="">

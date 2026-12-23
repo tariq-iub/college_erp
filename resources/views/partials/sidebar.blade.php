@@ -29,7 +29,7 @@
         </button>
         <a href="{{ route(auth()->user()->hasRole('student') ? 'student.dashboard' : 'dashboard') }}" class="logo logo-normal erp-brand" aria-label="College ERP dashboard">
             <img src="{{ asset('assets/img/logo.png') }}" alt="">
-            <span class="erp-brand-text"><strong>College ERP</strong><small>{{ app(\Modules\Settings\Services\SettingsService::class)->institution()?->name }}</small></span>
+            <span class="erp-brand-text"><strong>CampusONE</strong><small>{{ app(\Modules\Settings\Services\SettingsService::class)->institution()?->name }}</small></span>
         </a>
         <a href="{{ route(auth()->user()->hasRole('student') ? 'student.dashboard' : 'dashboard') }}" class="logo-small erp-brand-small" aria-label="{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }} dashboard">
             <img src="{{ asset('assets/img/logo.png') }}" alt="">

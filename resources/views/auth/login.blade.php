@@ -12,12 +12,12 @@
                          alt="CampusOne Logo">
                 </div>
                 <span class="erp-brand-text">
-                    <strong>CampusOne</strong>
+                    <strong>CampusONE</strong>
                     <small>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</small>
                 </span>
             </a>
             <div>
-                <h1 id="auth-intro-title">College ERP</h1>
+                <h1 id="auth-intro-title">CampusONE</h1>
                 <p>{{ setting('tagline') ?: 'From Admissions to Graduation—All in One Place.' }}</p>
                 <small> CampusOne — One Platform. Every Campus. A centralized ERP solution for seamless admissions, academics, communication, and administration across multiple colleges. </small>
             </div>
