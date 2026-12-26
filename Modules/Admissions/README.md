@@ -20,4 +20,6 @@ A pending registration cannot be deleted, or have its student, program, or statu
 
 Admissions opens, activates, and releases pending registrations through Finance's `ProvisionalRegistrations` contract, and listens for its `RegistrationFeePaid` event, which runs inside the payment transaction.
 
+Admissions publishes student names to other modules through `Contracts\StudentDirectory`. A registration's student and program cannot be changed after Academics has started a semester for it.
+
 The student directory's records menu opens Student Documents and Admission Tests. Student Documents lists active Data Library document types and any previously uploaded inactive or deleted types. Users with Students access can upload or replace a JPG, PNG, WebP, or PDF file up to 5 MB for each type. Files are stored on the private local disk and served through authorized student routes; student photos continue to use the existing media system. Marksheets and result cards are stored on the private media disk and served through the authorized `students.academics.document` and `students.test-marks.result-card` routes.

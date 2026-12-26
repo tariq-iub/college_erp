@@ -14,8 +14,19 @@ Courses provides a soft-deletable catalog with prerequisites and automatically c
 
 Clone Study Plan copies the courses of another plan, with their semester, order, category, remarks, and optionally separate copies of their outlines. Courses already in the plan are kept, and inactive or deleted courses are left out. Lock Study Plan blocks every change to a plan's courses until it is unlocked; outlines can still be uploaded or removed. Plans are not locked automatically: the page shows a reminder once students are registered. Cloning, locking, and unlocking need Study Plans access and are recorded in the audit log.
 
+Semester Enrollment (`/student-semesters`) records which semester each registered student is in. Open a program, select students, and apply an action:
+
+- Start Semester records a student's first semester. Use it once per student; for a student who is already studying, choose the semester they are in now.
+- Promote to Next Semester closes the current semester and starts the next one with the same section. A student in the final semester is marked as having completed it. Results are not checked, because they are not recorded yet.
+- Repeat Semester keeps the current attempt in the history and starts the same semester again.
+- Assign Section and Register Courses change the current semester only.
+
+Starting a semester registers the mandatory study plan courses of that semester. Optional courses, and courses outside the plan, are registered separately, and a course can be dropped. Credits and category are copied to the course registration, so later study plan changes do not alter a student's record. Undo Last Change on a student's page reverses the last start, promotion, repeat, or completion.
+
+Sections belong to an affiliated program and can have a capacity. A section that appears in semester records cannot be deleted. Only active registrations can be changed. Once a semester is started, the registration cannot be moved to another student or program. Every change is recorded in the audit log. Grant the Semester Enrollment menu to the appropriate roles; its migration grants it to Super Admin and Administrator.
+
 A trashed session cannot be permanently deleted while registrations (including deleted ones) or other records such as admission inquiries refer to it.
 
-Other modules read program and session facts through `Contracts\ProgramCatalog`, bound in the service provider. Academics checks registrations through Finance's `RegistrationFinance` contract.
+Other modules read program and session facts through `Contracts\ProgramCatalog`, and current semesters through `Contracts\StudentProgress`, both bound in the service provider. The student portal reads the current semester through the shared `App\Contracts\CurrentSemesters`. Academics reads registrations through Finance's `RegistrationRoster` contract and student names through Admissions' `StudentDirectory` contract. Academics checks registrations through Finance's `RegistrationFinance` contract.
 
 The module uses existing role menu authorization. Run `MenuSeeder` and `RoleMenuSeeder` to install the menu entries and baseline grants; assign Courses and Study Plans to other roles as needed.

@@ -5,7 +5,9 @@ namespace Modules\Admissions\Providers;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Admissions\Contracts\StudentDirectory;
 use Modules\Admissions\Listeners\ConfirmPaidAdmission;
+use Modules\Admissions\Services\StudentDirectoryService;
 use Modules\FinanceAccounting\Contracts\RegistrationFeePaid;
 
 class StudentServiceProvider extends ServiceProvider
@@ -20,6 +22,6 @@ class StudentServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        $this->app->bind(StudentDirectory::class, StudentDirectoryService::class);
     }
 }
