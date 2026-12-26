@@ -43,6 +43,7 @@
             "Modules\\Admissions\\": "Modules/Admissions/app/",
             "Modules\\FacultyHR\\": "Modules/FacultyHR/app/",
             "Modules\\FinanceAccounting\\": "Modules/FinanceAccounting/app/",
+            "Modules\\Teaching\\": "Modules/Teaching/app/",
             "Modules\\Settings\\": "Modules/Settings/app/",
             "Modules\\Correspondence\\": "Modules/Correspondence/app/"
         },

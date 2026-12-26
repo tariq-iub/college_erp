@@ -165,7 +165,7 @@ class MenuSeederTest extends TestCase
         $this->assertSame('Affiliated Programs', $affiliated->fresh()->name);
         $this->assertLessThan($programs->fresh()->sort_order, $session->fresh()->sort_order);
         $this->assertLessThan($affiliated->fresh()->sort_order, $programs->fresh()->sort_order);
-        $this->assertSame(['academic-sessions', 'academic-programs', 'courses', 'session-programs', 'study-plans', 'student-semesters'], Menu::where('slug', 'academics')->firstOrFail()->children()->pluck('slug')->all());
+        $this->assertSame(['academic-sessions', 'academic-programs', 'courses', 'session-programs', 'study-plans', 'student-semesters', 'class-allocation', 'timetable'], Menu::where('slug', 'academics')->firstOrFail()->children()->pluck('slug')->all());
         $this->assertTrue($role->menus()->whereKey($session->id)->exists());
         $this->assertTrue($role->menus()->whereKey($affiliated->id)->exists());
     }

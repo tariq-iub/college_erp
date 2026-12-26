@@ -15,6 +15,7 @@ use Modules\FinanceAccounting\Contracts\FeeClearance;
 use Modules\FinanceAccounting\Contracts\RegistrationFinance;
 use Modules\FinanceAccounting\Contracts\RegistrationRoster;
 use Modules\IdentityAccess\Services\AuditService;
+use Modules\Teaching\Contracts\TeachingRecords;
 
 /**
  * Starts, promotes, and repeats semesters, and registers their courses.
@@ -32,6 +33,7 @@ class SemesterService
         private AuditService $audit,
         private FeeClearance $clearance,
         private RegistrationFinance $finance,
+        private TeachingRecords $teaching,
     ) {}
 
     /** The number of semesters in a program, including semesters already mapped or reached. */
@@ -167,6 +169,7 @@ class SemesterService
                 $reopened = $last;
             } else {
                 if ($this->finance->semesterBilled($last->id)) $this->fail('students', 'Finance has billed this semester. Its bill must be reversed in Semester Billing first.');
+                if ($this->teaching->existFor($last->courses()->pluck('id')->all())) $this->fail('students', 'This semester has attendance, submissions, or marks, so it cannot be undone.');
                 $reopened = $semesters->get(1);
                 $last->delete();
             }
@@ -194,6 +197,7 @@ class SemesterService
             $program = SessionProgram::whereKey($programId)->lockForUpdate()->firstOrFail();
             $section = Section::where('session_program_id', $programId)->findOrFail($sectionId);
             if ($section->studentSemesters()->exists()) $this->fail('section', 'This section is part of student semester records and cannot be deleted.');
+            if ($this->teaching->useSection($sectionId)) $this->fail('section', 'A class is allocated to this section, so it cannot be deleted.');
             $section->delete();
             $this->audit->log('section.deleted', 'Section deleted.', $program, ['section_id' => $sectionId, 'name' => $section->name]);
         });

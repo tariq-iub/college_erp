@@ -21,4 +21,11 @@ interface RegistrationRoster
 
     /** @return object{id: int, student_id: int, session_program_id: int, college_roll_number: ?string, status: string}|null */
     public function find(int $registrationId): ?object;
+
+    /**
+     * Registrations of a student, keyed by registration ID.
+     *
+     * @return Collection<int, object{id: int, student_id: int, session_program_id: int, college_roll_number: ?string, status: string}>
+     */
+    public function forStudent(int $studentId): Collection;
 }

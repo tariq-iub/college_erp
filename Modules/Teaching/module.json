@@ -1,0 +1,9 @@
+{
+    "name": "Teaching",
+    "alias": "teaching",
+    "description": "Class allocation, timetable, student attendance, materials, and coursework",
+    "keywords": [],
+    "priority": 7,
+    "providers": ["Modules\\Teaching\\Providers\\TeachingServiceProvider"],
+    "files": []
+}

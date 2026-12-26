@@ -3,12 +3,13 @@
 namespace Modules\IdentityAccess\Services;
 
 use Modules\IdentityAccess\Models\Menu;
+use App\Contracts\HomePage;
 use App\Models\User;
 use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 
-class MenuService
+class MenuService implements HomePage
 {
     public function __construct(
         private readonly AuthorizationService $authorization,
@@ -52,6 +53,11 @@ class MenuService
 
             return $this->buildTree($menus)->toArray();
         }));
+    }
+
+    public function homeUrl(User $user): ?string
+    {
+        return $this->searchableForUser($user)[0]['url'] ?? null;
     }
 
     private function buildTree(Collection $menus, ?int $parentId = null, array $path = []): Collection

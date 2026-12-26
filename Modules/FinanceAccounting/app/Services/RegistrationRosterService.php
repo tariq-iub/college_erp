@@ -22,6 +22,12 @@ class RegistrationRosterService implements RegistrationRoster
         return $registration ? $this->describe($registration) : null;
     }
 
+    public function forStudent(int $studentId): Collection
+    {
+        return ProgramEnrollment::where('student_id', $studentId)->orderBy('id')->get()
+            ->mapWithKeys(fn (ProgramEnrollment $registration) => [$registration->id => $this->describe($registration)])->toBase();
+    }
+
     private function describe(ProgramEnrollment $registration): object
     {
         return (object) $registration->only(['id', 'student_id', 'session_program_id', 'college_roll_number', 'status']);
