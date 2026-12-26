@@ -3,6 +3,7 @@ namespace Modules\FinanceAccounting\Services;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\IdentityAccess\Services\AuditService;
 use Modules\DataLibrary\Models\FeeTemplate;
 use Modules\FinanceAccounting\Contracts\RegistrationFeePaid;
 use Modules\FinanceAccounting\Models\FeeChallan;
@@ -31,11 +32,49 @@ class StudentLedgerService
         return (int) $totals->debit_total - (int) $totals->credit_total;
     }
 
-    public function postFeeCharge(ProgramEnrollment $registration, mixed $amount, string $date, string $narration, ?int $userId): JournalEntry
+    /**
+     * Balances keyed by registration ID. Registrations without a ledger are left out.
+     *
+     * @param  array<int, int>  $registrationIds
+     * @return array<int, int>
+     */
+    public function balances(array $registrationIds): array
     {
-        return DB::transaction(function () use ($registration, $amount, $date, $narration, $userId) {
+        return DB::table('ledger_accounts as a')->join('journal_lines as l', 'l.ledger_account_id', '=', 'a.id')->join('journal_entries as e', 'e.id', '=', 'l.journal_entry_id')
+            ->whereIn('a.student_registration_id', $registrationIds)->whereNotNull('e.posted_at')->groupBy('a.student_registration_id')
+            ->selectRaw('a.student_registration_id AS id, SUM(l.debit) - SUM(l.credit) AS balance')->pluck('balance', 'id')->map(fn ($balance) => (int) $balance)->all();
+    }
+
+    /**
+     * Charges and unpaid amounts by semester. Payments and discounts settle the oldest semester
+     * first; semester zero holds entries posted without a semester.
+     *
+     * @return array<int, object{charged: int, outstanding: int}>
+     */
+    public function semesterBalances(LedgerAccount $account): array
+    {
+        $rows = DB::table('journal_lines as l')->join('journal_entries as e', 'e.id', '=', 'l.journal_entry_id')
+            ->where('l.ledger_account_id', $account->id)->whereNotNull('e.posted_at')
+            ->selectRaw("COALESCE(e.semester_number, 0) AS semester, SUM(l.debit) AS debit, SUM(l.credit) AS credit, SUM(CASE WHEN e.entry_type = 'adjustment' AND e.semester_number IS NOT NULL THEN l.credit ELSE 0 END) AS reversed")
+            ->groupByRaw('COALESCE(e.semester_number, 0)')->orderBy('semester')->get();
+        $settled = (int) $rows->sum('credit') - (int) $rows->sum('reversed');
+        $result = [];
+        foreach ($rows as $row) {
+            $charged = (int) $row->debit - (int) $row->reversed;
+            if ($charged === 0) continue;
+            $outstanding = max(0, $charged - $settled);
+            $settled -= $charged - $outstanding;
+            $result[(int) $row->semester] = (object) ['charged' => $charged, 'outstanding' => $outstanding];
+        }
+
+        return $result;
+    }
+
+    public function postFeeCharge(ProgramEnrollment $registration, mixed $amount, string $date, string $narration, ?int $userId, ?int $semester = null): JournalEntry
+    {
+        return DB::transaction(function () use ($registration, $amount, $date, $narration, $userId, $semester) {
             $this->validateAmount($amount); $this->lockRegistration($registration);
-            return $this->post($date, $narration, 'fee_charge', $this->ensureStudentAccount($registration), $this->system('FEE-REVENUE'), $amount, $userId);
+            return $this->post($date, $narration, 'fee_charge', $this->ensureStudentAccount($registration), $this->system('FEE-REVENUE'), $amount, $userId, semester: $semester);
         });
     }
 
@@ -69,9 +108,9 @@ class StudentLedgerService
      * Repeating a template is valid, for example for a later semester, but must be deliberate:
      * $confirmedCharges has to equal the number of matching charges already on the ledger.
      */
-    public function postTemplateCharges(ProgramEnrollment $registration, string $date, ?int $userId, string $fingerprint, int $confirmedCharges = 0): void
+    public function postTemplateCharges(ProgramEnrollment $registration, string $date, ?int $userId, string $fingerprint, int $confirmedCharges = 0, ?int $semester = null): void
     {
-        DB::transaction(function () use ($registration, $date, $userId, $fingerprint, $confirmedCharges) {
+        DB::transaction(function () use ($registration, $date, $userId, $fingerprint, $confirmedCharges, $semester) {
             $registration = ProgramEnrollment::whereKey($registration->id)->lockForUpdate()->firstOrFail();
             $registration->load('sessionProgram.program.feeTemplate.heads.feeHead');
             $template = $registration->sessionProgram?->program?->feeTemplate;
@@ -85,7 +124,7 @@ class StudentLedgerService
                 throw ValidationException::withMessages(['confirm_repeat' => 'Fees from this template are already on the ledger. Review the ledger, then confirm that you want to charge them again.']);
             }
             foreach ($template->heads as $head) {
-                $this->postFeeCharge($registration, (int) $head->amount, $date, $head->feeHead->title, $userId);
+                $this->postFeeCharge($registration, (int) $head->amount, $date, $head->feeHead->title, $userId, $semester);
             }
         });
     }
@@ -99,39 +138,59 @@ class StudentLedgerService
         });
     }
 
-    public function postAdjustment(ProgramEnrollment $registration, mixed $amount, string $date, string $narration, ?int $userId, string $offsetCode, string $studentSide): JournalEntry
+    public function postAdjustment(ProgramEnrollment $registration, mixed $amount, string $date, string $narration, ?int $userId, string $offsetCode, string $studentSide, ?int $semester = null): JournalEntry
     {
-        return DB::transaction(function () use ($registration, $amount, $date, $narration, $userId, $offsetCode, $studentSide) {
+        return DB::transaction(function () use ($registration, $amount, $date, $narration, $userId, $offsetCode, $studentSide, $semester) {
             $this->validateAmount($amount);
             if (! in_array($offsetCode, ['FEE-REVENUE', 'FEE-DISCOUNT', 'BANK-CASH'], true) || ! in_array($studentSide, ['debit', 'credit'], true)) throw ValidationException::withMessages(['adjustment' => 'Select a valid adjustment account and direction.']);
             $this->lockRegistration($registration); $student = $this->ensureStudentAccount($registration); $offset = $this->system($offsetCode);
             if ($studentSide === 'credit' && $amount > $this->balance($student)) throw ValidationException::withMessages(['amount' => 'The adjustment cannot exceed the pending balance.']);
-            return $this->post($date, $narration, 'adjustment', $studentSide === 'debit' ? $student : $offset, $studentSide === 'credit' ? $student : $offset, $amount, $userId);
+            return $this->post($date, $narration, 'adjustment', $studentSide === 'debit' ? $student : $offset, $studentSide === 'credit' ? $student : $offset, $amount, $userId, semester: $semester);
         });
     }
 
-    public function generateChallan(ProgramEnrollment $registration, mixed $amount, string $dueDate, string $narration): FeeChallan
+    /** @param  array<int, array{description: string, amount: int}>|null  $items  A breakdown that adds up to the amount. */
+    public function generateChallan(ProgramEnrollment $registration, mixed $amount, string $dueDate, string $narration, ?int $semester = null, ?array $items = null): FeeChallan
     {
-        return DB::transaction(function () use ($registration, $amount, $dueDate, $narration) {
+        return DB::transaction(function () use ($registration, $amount, $dueDate, $narration, $semester, $items) {
             $this->validateAmount($amount); $this->validateNarration($narration); $this->lockRegistration($registration); $account = $this->ensureStudentAccount($registration);
             if ($amount > $this->balance($account)) throw ValidationException::withMessages(['amount' => 'The challan amount cannot exceed the pending balance.']);
-            $challan = FeeChallan::create(['challan_no' => app(ChallanNumberService::class)->next(), 'program_enrollment_id' => $registration->id, 'issue_date' => now()->toDateString(), 'due_date' => $dueDate, 'subtotal' => $amount, 'fine_amount' => 0, 'total_amount' => $amount, 'paid_amount' => 0, 'status' => 'unpaid', 'remarks' => $narration, 'ledger_amount' => $amount]);
-            $challan->items()->create(['description' => $narration, 'amount' => $amount]);
+            $challan = FeeChallan::create(['challan_no' => app(ChallanNumberService::class)->next(), 'program_enrollment_id' => $registration->id, 'issue_date' => now()->toDateString(), 'due_date' => $dueDate, 'subtotal' => $amount, 'fine_amount' => 0, 'total_amount' => $amount, 'paid_amount' => 0, 'status' => 'unpaid', 'remarks' => $narration, 'ledger_amount' => $amount, 'semester_number' => $semester]);
+            $items ??= [['description' => $narration, 'amount' => $amount]];
+            if (array_sum(array_column($items, 'amount')) !== $amount) throw new \LogicException('Challan items must add up to its amount.');
+            $challan->items()->createMany($items);
             return $challan;
         });
     }
 
-    public function markChallanPaid(ProgramEnrollment $registration, FeeChallan $challan, ?int $userId): void
+    /**
+     * Record the payment of a challan, with a late fine when one applies and is not waived.
+     *
+     * @param  array{deposited_on?: ?string, bank_id?: ?int, deposit_slip_no?: ?string, fine_waiver_reason?: ?string}  $deposit
+     * @return int The late fine charged.
+     */
+    public function markChallanPaid(ProgramEnrollment $registration, FeeChallan $challan, ?int $userId, array $deposit = []): int
     {
-        DB::transaction(function () use ($registration, $challan, $userId) {
+        return DB::transaction(function () use ($registration, $challan, $userId, $deposit) {
             $this->lockRegistration($registration);
             $challan = FeeChallan::whereKey($challan->id)->where('program_enrollment_id', $registration->id)->lockForUpdate()->firstOrFail();
             if ($challan->ledger_amount === null || $challan->status !== 'unpaid' || $challan->journal_entry_id !== null) throw ValidationException::withMessages(['challan' => 'Only an unpaid ledger challan can be marked as paid.']);
             $student = $this->ensureStudentAccount($registration); $amount = $challan->ledger_amount; $this->validateAmount($amount);
             if ($amount > $this->balance($student)) throw ValidationException::withMessages(['challan' => 'The challan exceeds the current pending balance.']);
-            $entry = $this->post(now()->toDateString(), 'Payment for '.$challan->challan_no, 'payment', $this->system('BANK-CASH'), $student, $amount, $userId, $challan);
-            $challan->update(['journal_entry_id' => $entry->id, 'status' => 'paid', 'paid_amount' => $amount, 'paid_at' => now()]);
+            $date = \Illuminate\Support\Carbon::parse($deposit['deposited_on'] ?? today());
+            $waiver = $deposit['fine_waiver_reason'] ?? null;
+            $due = app(LateFineService::class)->fine($challan, $date);
+            $fine = $waiver === null ? $due : 0;
+            if ($fine > 0) $this->post($date->toDateString(), 'Late Fine for '.$challan->challan_no, 'fee_charge', $student, $this->system('FEE-FINE'), $fine, $userId, $challan, $challan->semester_number);
+            $entry = $this->post($date->toDateString(), 'Payment for '.$challan->challan_no, 'payment', $this->system('BANK-CASH'), $student, $amount + $fine, $userId, $challan, $challan->semester_number);
+            $challan->update([
+                'journal_entry_id' => $entry->id, 'status' => 'paid', 'paid_amount' => $amount + $fine, 'paid_at' => now(), 'fine_amount' => $fine, 'total_amount' => $amount + $fine,
+                'deposited_on' => $date->toDateString(), 'bank_id' => $deposit['bank_id'] ?? null, 'deposit_slip_no' => $deposit['deposit_slip_no'] ?? null, 'fine_waiver_reason' => $due > 0 ? $waiver : null,
+            ]);
+            app(AuditService::class)->log('challan.paid', 'Challan marked as paid.', $challan, ['challan_no' => $challan->challan_no, 'amount' => $amount, 'fine' => $fine, 'fine_waived' => $due - $fine, 'deposited_on' => $date->toDateString()]);
             event(new RegistrationFeePaid($registration->id, $challan->challan_no));
+
+            return $fine;
         });
     }
 
@@ -142,17 +201,18 @@ class StudentLedgerService
             $challan = FeeChallan::whereKey($challan->id)->where('program_enrollment_id', $registration->id)->lockForUpdate()->firstOrFail();
             if ($challan->ledger_amount === null || $challan->status !== 'unpaid' || $challan->journal_entry_id !== null) throw ValidationException::withMessages(['challan' => 'Only an unpaid ledger challan can be cancelled.']);
             $challan->update(['status' => 'cancelled']);
+            app(AuditService::class)->log('challan.cancelled', 'Challan cancelled.', $challan, ['challan_no' => $challan->challan_no, 'amount' => $challan->ledger_amount]);
         });
     }
 
-    private function post(string $date, string $narration, string $type, LedgerAccount $debit, LedgerAccount $credit, int $amount, ?int $userId, ?FeeChallan $reference = null): JournalEntry
+    private function post(string $date, string $narration, string $type, LedgerAccount $debit, LedgerAccount $credit, int $amount, ?int $userId, ?FeeChallan $reference = null, ?int $semester = null): JournalEntry
     {
         $this->validateNarration($narration);
         if ($debit->id === $credit->id || ! $debit->is_active || ! $credit->is_active) throw new \LogicException('Journal accounts must be distinct and active.');
         $period = now()->format('Ym'); DB::table('ledger_sequences')->insertOrIgnore(['period' => $period, 'next_number' => 1]);
         $number = DB::table('ledger_sequences')->where('period', $period)->lockForUpdate()->value('next_number');
         DB::table('ledger_sequences')->where('period', $period)->update(['next_number' => $number + 1]);
-        $entry = JournalEntry::create(['entry_number' => 'JE-'.$period.'-'.str_pad((string) $number, 4, '0', STR_PAD_LEFT), 'entry_date' => $date, 'narration' => $narration, 'entry_type' => $type, 'created_by' => $userId, 'reference_type' => $reference ? $reference->getMorphClass() : null, 'reference_id' => $reference?->id]);
+        $entry = JournalEntry::create(['entry_number' => 'JE-'.$period.'-'.str_pad((string) $number, 4, '0', STR_PAD_LEFT), 'entry_date' => $date, 'narration' => $narration, 'entry_type' => $type, 'created_by' => $userId, 'reference_type' => $reference ? $reference->getMorphClass() : null, 'reference_id' => $reference?->id, 'semester_number' => $semester]);
         $entry->lines()->create(['ledger_account_id' => $debit->id, 'debit' => $amount, 'credit' => 0]);
         $entry->lines()->create(['ledger_account_id' => $credit->id, 'debit' => 0, 'credit' => $amount]);
         $totals = $entry->lines()->selectRaw('SUM(debit) AS debit_total, SUM(credit) AS credit_total')->first();

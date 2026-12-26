@@ -4,6 +4,7 @@ namespace Modules\FinanceAccounting\Services;
 
 use Modules\FinanceAccounting\Contracts\RegistrationFinance;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
+use Modules\FinanceAccounting\Models\SemesterBill;
 
 class RegistrationFinanceService implements RegistrationFinance
 {
@@ -21,6 +22,11 @@ class RegistrationFinanceService implements RegistrationFinance
     {
         return $sessionProgramIds !== []
             && ProgramEnrollment::withTrashed()->whereIn('session_program_id', $sessionProgramIds)->exists();
+    }
+
+    public function semesterBilled(int $studentSemesterId): bool
+    {
+        return SemesterBill::active()->where('student_semester_id', $studentSemesterId)->exists();
     }
 
     public function occupiedSeats(array $sessionProgramIds): array

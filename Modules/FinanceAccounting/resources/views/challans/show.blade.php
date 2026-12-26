@@ -25,6 +25,15 @@
                     <div class="col-md-3"><small class="text-muted d-block">Remaining Balance</small><strong class="text-danger">{{ format_currency($challan->balance) }}</strong></div>
                 </div>
 
+                @if ($challan->deposited_on)
+                    <div class="row mb-3">
+                        <div class="col-md-3"><small class="text-muted d-block">Deposit Date</small><strong>{{ format_date($challan->deposited_on) }}</strong></div>
+                        <div class="col-md-3"><small class="text-muted d-block">Bank</small><strong>{{ $challan->bank?->bank_name ?? '—' }}</strong></div>
+                        <div class="col-md-3"><small class="text-muted d-block">Deposit Slip Number</small><strong>{{ $challan->deposit_slip_no ?: '—' }}</strong></div>
+                        @if ($challan->fine_waiver_reason)<div class="col-md-3"><small class="text-muted d-block">Late Fine Waived</small><strong>{{ $challan->fine_waiver_reason }}</strong></div>@endif
+                    </div>
+                @endif
+
                 <table class="table table-bordered">
                     <thead class="table-light">
                     <tr><th>Description</th><th class="text-end">Amount</th></tr>

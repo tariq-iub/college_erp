@@ -24,6 +24,11 @@ class FeeChallan extends Model
         'ledger_amount',
         'journal_entry_id',
         'paid_at',
+        'semester_number',
+        'deposited_on',
+        'bank_id',
+        'deposit_slip_no',
+        'fine_waiver_reason',
     ];
 
     protected $casts = [
@@ -35,6 +40,8 @@ class FeeChallan extends Model
         'paid_amount'  => 'decimal:2',
         'ledger_amount' => 'integer',
         'paid_at' => 'datetime',
+        'semester_number' => 'integer',
+        'deposited_on' => 'date',
     ];
 
     public function enrollment()
@@ -45,6 +52,11 @@ class FeeChallan extends Model
     public function items()
     {
         return $this->hasMany(FeeChallanItem::class);
+    }
+
+    public function bank()
+    {
+        return $this->belongsTo(Bank::class)->withTrashed();
     }
 
     public function getBalanceAttribute(): float

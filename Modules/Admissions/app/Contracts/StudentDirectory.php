@@ -12,4 +12,11 @@ interface StudentDirectory
      * @return array<int, object{name: string, father_name: ?string}>
      */
     public function names(array $studentIds): array;
+
+    /**
+     * IDs of students whose name or CNIC matches, including deleted students.
+     *
+     * @return array<int, int>
+     */
+    public function matching(string $search): array;
 }

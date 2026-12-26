@@ -86,7 +86,7 @@
                 </div>
             </div>
             <p class="form-text mb-0" data-actions="start">Use this once for each student. For a student who is already studying, choose the semester they are in now. Mandatory study plan courses are registered automatically.</p>
-            <p class="form-text mb-0" data-actions="promote">Each student moves to their next semester with the same section, and its mandatory courses are registered. Results are not checked yet. Students in the final semester are marked as having completed it.</p>
+            <p class="form-text mb-0" data-actions="promote">Each student moves to their next semester with the same section, and its mandatory courses are registered. Results are not checked yet, and students with unpaid fees are refused or reported according to the fee clearance policy. Students in the final semester are marked as having completed it.</p>
             <p class="form-text mb-0" data-actions="repeat">The current attempt stays in the student's history, and the same semester starts again.</p>
         </div>
         <div class="card-footer text-end"><button type="submit" class="btn btn-primary" id="apply-action" disabled>Apply to Selected</button></div>
@@ -116,7 +116,7 @@
                 <td>@if (! $semester)<x-status-badge :active="false" label="Not Started" />@elseif ($currentId){{ 'Semester '.$semester->semester_number }}@else<x-status-badge :active="true" :label="\Modules\Academics\Models\StudentSemester::STATUSES[$semester->status]" />@endif</td>
                 <td>{{ $semester?->section?->name ?? '—' }}</td>
                 <td>{{ $semester ? $semester->courses_count.' / '.(int) $semester->courses_sum_credit_hours : '—' }}</td>
-                <td><x-status-badge :active="$row->registration->status === 'active' ? true : null" :label="Str::headline($row->registration->status)" /></td>
+                <td><x-status-badge :active="$row->registration->status === 'active' ? true : null" :label="Str::headline($row->registration->status)" />@if ($clearance[$row->registration->id]->arrears > 0)<span class="d-block small text-danger mt-1">{{ $clearance[$row->registration->id]->overridden ? 'Unpaid Fees (Override)' : 'Unpaid Fees' }}</span>@endif</td>
                 <td class="text-end"><div class="action-group"><a href="{{ route('student-semesters.student', $row->registration->id) }}" class="action-btn" title="View Semesters" aria-label="View Semesters"><i class="ti ti-eye" aria-hidden="true"></i></a></div></td>
             </tr>
         @empty

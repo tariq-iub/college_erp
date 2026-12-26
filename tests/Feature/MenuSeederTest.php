@@ -36,7 +36,7 @@ class MenuSeederTest extends TestCase
         $this->assertTrue($role->menus()->whereKey($bank->id)->exists());
         $this->assertDatabaseHas('menus', ['id' => $bank->id, 'name' => 'Banks', 'route_name' => 'finance.banks.index', 'route_pattern' => 'finance.banks.*', 'icon' => 'bi-bank', 'sort_order' => 20]);
         $finance = Menu::where('slug', 'finance')->firstOrFail();
-        $expected = ['Finance Overview', 'Banks', 'Student Ledgers', 'Challan Directory', 'Vendors', 'Expense Management'];
+        $expected = ['Finance Overview', 'Banks', 'Student Ledgers', 'Semester Fees', 'Semester Billing', 'Challan Directory', 'Fee Clearance', 'Vendors', 'Expense Management'];
         $this->assertSame($expected, $finance->children()->pluck('name')->all());
         $tree = $menuService->forUser($user);
         $financeNode = $tree->firstWhere('slug', 'finance');

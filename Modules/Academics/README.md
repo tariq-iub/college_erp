@@ -17,11 +17,11 @@ Clone Study Plan copies the courses of another plan, with their semester, order,
 Semester Enrollment (`/student-semesters`) records which semester each registered student is in. Open a program, select students, and apply an action:
 
 - Start Semester records a student's first semester. Use it once per student; for a student who is already studying, choose the semester they are in now.
-- Promote to Next Semester closes the current semester and starts the next one with the same section. A student in the final semester is marked as having completed it. Results are not checked, because they are not recorded yet.
+- Promote to Next Semester closes the current semester and starts the next one with the same section. A student in the final semester is marked as having completed it. Results are not checked, because they are not recorded yet. Unpaid fees are checked through Finance's `FeeClearance` contract, which reports or refuses the students depending on the policy.
 - Repeat Semester keeps the current attempt in the history and starts the same semester again.
 - Assign Section and Register Courses change the current semester only.
 
-Starting a semester registers the mandatory study plan courses of that semester. Optional courses, and courses outside the plan, are registered separately, and a course can be dropped. Credits and category are copied to the course registration, so later study plan changes do not alter a student's record. Undo Last Change on a student's page reverses the last start, promotion, repeat, or completion.
+Starting a semester registers the mandatory study plan courses of that semester. Optional courses, and courses outside the plan, are registered separately, and a course can be dropped. Credits and category are copied to the course registration, so later study plan changes do not alter a student's record. Undo Last Change on a student's page reverses the last start, promotion, repeat, or completion. A semester that Finance has billed cannot be undone until the bill is reversed.
 
 Sections belong to an affiliated program and can have a capacity. A section that appears in semester records cannot be deleted. Only active registrations can be changed. Once a semester is started, the registration cannot be moved to another student or program. Every change is recorded in the audit log. Grant the Semester Enrollment menu to the appropriate roles; its migration grants it to Super Admin and Administrator.
 

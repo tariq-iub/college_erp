@@ -15,6 +15,7 @@ use Modules\Academics\Models\SessionProgram;
 use Modules\Academics\Models\StudentSemester;
 use Modules\Academics\Services\SemesterService;
 use Modules\Admissions\Contracts\StudentDirectory;
+use Modules\FinanceAccounting\Contracts\FeeClearance;
 use Modules\FinanceAccounting\Contracts\RegistrationRoster;
 
 class StudentSemesterController extends Controller
@@ -55,7 +56,7 @@ class StudentSemesterController extends Controller
         return view('academics::student-semesters.index', compact('programs', 'counts', 'sessions', 'filters'));
     }
 
-    public function show(Request $request, SessionProgram $sessionProgram): View
+    public function show(Request $request, SessionProgram $sessionProgram, FeeClearance $clearance): View
     {
         $filters = $request->validate(['search' => ['nullable', 'string', 'max:255'], 'semester' => ['nullable', 'integer', 'min:0', 'max:255'], 'section_id' => ['nullable', 'integer', 'min:0']]);
         $sessionProgram->load(['program', 'university', 'academicSession' => fn ($query) => $query->withTrashed()]);
@@ -77,6 +78,7 @@ class StudentSemesterController extends Controller
             'sessionProgram' => $sessionProgram,
             'students' => $students,
             'filters' => $filters,
+            'clearance' => $clearance->check($students->pluck('registration.id')->all()),
             'semesterLimit' => $this->semesters->semesterLimit($sessionProgram),
             'sections' => Section::where('session_program_id', $sessionProgram->id)->orderBy('name')->get(),
             'sectionCounts' => $this->semesters->sectionCounts($registrations),
@@ -110,7 +112,7 @@ class StudentSemesterController extends Controller
             'promote' => (function () use ($id, $selected, $data, $user, $count) {
                 $result = $this->semesters->promote($id, $selected, $data['date'], $user);
 
-                return trim(($result['promoted'] ? $count($result['promoted']).' promoted. ' : '').($result['completed'] ? $count($result['completed']).' completed the final semester.' : ''));
+                return trim(($result['promoted'] ? $count($result['promoted']).' promoted. ' : '').($result['completed'] ? $count($result['completed']).' completed the final semester. ' : '').($result['unpaid'] ? $count($result['unpaid']).' of them '.($result['unpaid'] === 1 ? 'has' : 'have').' unpaid fees.' : ''));
             })(),
         };
 

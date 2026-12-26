@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use Modules\FinanceAccounting\Http\Controllers\FeeChallanController;
 use Modules\FinanceAccounting\Http\Controllers\BankController;
+use Modules\FinanceAccounting\Http\Controllers\FeeClearanceController;
+use Modules\FinanceAccounting\Http\Controllers\SemesterBillingController;
+use Modules\FinanceAccounting\Http\Controllers\SemesterFeeController;
 use Modules\FinanceAccounting\Http\Controllers\StudentLedgerController;
 use Modules\FinanceAccounting\Http\Controllers\VendorController;
 use Modules\FinanceAccounting\Http\Controllers\ExpenseController;
@@ -26,8 +29,30 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('finance')->na
     Route::post('ledgers/{registration}/charges/template', [StudentLedgerController::class, 'templateCharge'])->name('ledgers.charges.template');
     Route::post('ledgers/{registration}/discounts', [StudentLedgerController::class, 'discount'])->name('ledgers.discounts.store');
     Route::post('ledgers/{registration}/challans', [StudentLedgerController::class, 'challan'])->name('ledgers.challans.store');
+    Route::get('ledgers/{registration}/challans/{challan}/payment', [StudentLedgerController::class, 'payment'])->name('ledgers.challans.payment');
     Route::post('ledgers/{registration}/challans/{challan}/pay', [StudentLedgerController::class, 'pay'])->name('ledgers.challans.pay');
     Route::post('ledgers/{registration}/challans/{challan}/cancel', [StudentLedgerController::class, 'cancel'])->name('ledgers.challans.cancel');
+    Route::prefix('semester-fees')->name('semester-fees.')->whereNumber('program')->group(function () {
+        Route::get('/', [SemesterFeeController::class, 'index'])->name('index');
+        Route::put('late-fines', [SemesterFeeController::class, 'fines'])->name('fines');
+        Route::get('{program}/edit', [SemesterFeeController::class, 'edit'])->name('edit');
+        Route::put('{program}', [SemesterFeeController::class, 'update'])->name('update');
+        Route::post('{program}/copy', [SemesterFeeController::class, 'copy'])->name('copy');
+    });
+    Route::prefix('semester-billing')->name('semester-billing.')->whereNumber(['program', 'semester', 'bill'])->group(function () {
+        Route::get('/', [SemesterBillingController::class, 'index'])->name('index');
+        Route::get('bills/{bill}/reverse', [SemesterBillingController::class, 'reversal'])->name('reversal');
+        Route::post('bills/{bill}/reverse', [SemesterBillingController::class, 'reverse'])->name('reverse');
+        Route::get('{program}/{semester}', [SemesterBillingController::class, 'show'])->name('show');
+        Route::post('{program}/{semester}', [SemesterBillingController::class, 'store'])->name('store');
+    });
+    Route::prefix('clearance')->name('clearance.')->whereNumber(['registration', 'override'])->group(function () {
+        Route::get('/', [FeeClearanceController::class, 'index'])->name('index');
+        Route::put('policy', [FeeClearanceController::class, 'policy'])->name('policy');
+        Route::get('{registration}', [FeeClearanceController::class, 'show'])->name('show');
+        Route::post('{registration}/overrides', [FeeClearanceController::class, 'grant'])->name('grant');
+        Route::delete('{registration}/overrides/{override}', [FeeClearanceController::class, 'revoke'])->name('revoke');
+    });
     Route::post('banks/{id}/restore', [BankController::class, 'restore'])->name('banks.restore');
     Route::patch('banks/{bank}/status', [BankController::class, 'status'])->name('banks.status');
     Route::resource('banks', BankController::class);

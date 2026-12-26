@@ -3,14 +3,20 @@ namespace Modules\FinanceAccounting\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\Academics\Contracts\ProgramCatalog;
+use Modules\Academics\Contracts\StudentProgress;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\CatalogProgram;
+use Modules\Admissions\Contracts\StudentDirectory;
+use Modules\FinanceAccounting\Http\Requests\ChallanPaymentRequest;
 use Modules\FinanceAccounting\Http\Requests\LedgerChallanRequest;
 use Modules\FinanceAccounting\Http\Requests\LedgerPostRequest;
 use Modules\FinanceAccounting\Http\Requests\LedgerTemplateChargeRequest;
+use Modules\FinanceAccounting\Models\Bank;
 use Modules\FinanceAccounting\Models\FeeChallan;
 use Modules\FinanceAccounting\Models\JournalLine;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
+use Modules\FinanceAccounting\Services\LateFineService;
 use Modules\FinanceAccounting\Services\StudentLedgerService;
 
 class StudentLedgerController extends Controller
@@ -35,7 +41,7 @@ class StudentLedgerController extends Controller
         $sessions = AcademicSession::withTrashed()->orderBy('name')->get(['id', 'name']);
         return view('financeaccounting::ledgers.index', compact('registrations', 'programs', 'sessions'));
     }
-    public function show(Request $request, ProgramEnrollment $registration, StudentLedgerService $service) {
+    public function show(Request $request, ProgramEnrollment $registration, StudentLedgerService $service, StudentProgress $progress, ProgramCatalog $catalog) {
         $registration->load(['student.media', 'sessionProgram.program.feeTemplate.heads.feeHead', 'sessionProgram.academicSession']);
         $feeTemplate = $registration->sessionProgram?->program?->feeTemplate;
         $templateCanPost = $service->templateCanPost($feeTemplate);
@@ -52,12 +58,22 @@ class StudentLedgerController extends Controller
             $opening = (int) $prior->debit_total - (int) $prior->credit_total;
         }
         $challans = FeeChallan::where('program_enrollment_id', $registration->id)->whereNotNull('ledger_amount')->latest('id')->paginate((int) setting('rows_per_page', 15), ['*'], 'challans_page')->withQueryString();
-        return view('financeaccounting::ledgers.show', compact('registration', 'debit', 'credit', 'balance', 'statement', 'opening', 'challans', 'feeTemplate', 'templateCanPost', 'templateFingerprint', 'postedTemplateCharges'));
+        return view('financeaccounting::ledgers.show', compact('registration', 'debit', 'credit', 'balance', 'statement', 'opening', 'challans', 'feeTemplate', 'templateCanPost', 'templateFingerprint', 'postedTemplateCharges') + [
+            'semesterBalances' => $service->semesterBalances($account), 'currentSemester' => ($progress->current([$registration->id])[$registration->id] ?? null)?->number, 'semesterCount' => $catalog->semesterCount($registration->session_program_id),
+        ]);
     }
-    public function charge(LedgerPostRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postFeeCharge($registration, (int) $d['amount'], $d['entry_date'], $d['narration'], $request->user()->id); return back()->with('success', 'Fee charge posted successfully.'); }
-    public function templateCharge(LedgerTemplateChargeRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postTemplateCharges($registration, $d['entry_date'], $request->user()->id, $d['template_fingerprint'], (int) ($d['confirm_repeat'] ?? 0)); return back()->with('success', 'Program fee charges posted successfully.'); }
+    public function charge(LedgerPostRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postFeeCharge($registration, (int) $d['amount'], $d['entry_date'], $d['narration'], $request->user()->id, isset($d['semester_number']) ? (int) $d['semester_number'] : null); return back()->with('success', 'Fee charge posted successfully.'); }
+    public function templateCharge(LedgerTemplateChargeRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postTemplateCharges($registration, $d['entry_date'], $request->user()->id, $d['template_fingerprint'], (int) ($d['confirm_repeat'] ?? 0), isset($d['semester_number']) ? (int) $d['semester_number'] : null); return back()->with('success', 'Program fee charges posted successfully.'); }
     public function discount(LedgerPostRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postDiscount($registration, (int) $d['amount'], $d['entry_date'], $d['narration'], $request->user()->id); return back()->with('success', 'Discount posted successfully.'); }
     public function challan(LedgerChallanRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->generateChallan($registration, (int) $d['amount'], $d['due_date'], $d['narration']); return back()->with('success', 'Challan generated successfully.'); }
-    public function pay(Request $request, ProgramEnrollment $registration, FeeChallan $challan, StudentLedgerService $service) { $service->markChallanPaid($registration, $challan, $request->user()->id); return back()->with('success', 'Challan marked as paid.'); }
+    public function payment(ProgramEnrollment $registration, FeeChallan $challan, LateFineService $fines, StudentDirectory $students) {
+        abort_unless($challan->program_enrollment_id === $registration->id, 404);
+        if ($challan->ledger_amount === null || $challan->status !== 'unpaid') return redirect()->route('finance.ledgers.show', $registration)->with('error', 'Only an unpaid ledger challan can be marked as paid.');
+        return view('financeaccounting::ledgers.payment', ['registration' => $registration, 'challan' => $challan, 'rules' => $fines->rules(), 'banks' => Bank::where('is_active', true)->orderBy('bank_name')->get(), 'student' => $students->names([$registration->student_id])[$registration->student_id] ?? null]);
+    }
+    public function pay(ChallanPaymentRequest $request, ProgramEnrollment $registration, FeeChallan $challan, StudentLedgerService $service) {
+        $fine = $service->markChallanPaid($registration, $challan, $request->user()->id, $request->validated());
+        return redirect()->route('finance.ledgers.show', $registration)->with('success', 'Challan marked as paid.'.($fine ? ' A late fine of '.format_currency($fine).' was charged.' : ''));
+    }
     public function cancel(ProgramEnrollment $registration, FeeChallan $challan, StudentLedgerService $service) { $service->cancelChallan($registration, $challan); return back()->with('success', 'Challan cancelled successfully.'); }
 }

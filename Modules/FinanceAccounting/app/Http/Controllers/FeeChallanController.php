@@ -12,6 +12,7 @@ use Modules\Academics\Models\CatalogProgram;
 use Modules\DataLibrary\Models\Institution;
 use Modules\FinanceAccounting\Models\Bank;
 use Modules\FinanceAccounting\Models\FeeChallan;
+use Modules\FinanceAccounting\Services\LateFineService;
 
 class FeeChallanController extends Controller
 {
@@ -64,6 +65,7 @@ class FeeChallanController extends Controller
             'enrollment.sessionProgram.academicSession',
             'enrollment.sessionProgram.program',
             'items.installment',
+            'bank',
         ]);
 
         return view('financeaccounting::challans.show', compact('challan'));
@@ -99,7 +101,7 @@ class FeeChallanController extends Controller
             $logoWidth = max(1, (int) round($imageInfo[0] * $scale));
             $logoHeight = max(1, (int) round($imageInfo[1] * $scale));
         }
-        return compact('challan', 'institution', 'bank', 'logo', 'logoWidth', 'logoHeight', 'includeFine') + ['printedAt' => now()];
+        return compact('challan', 'institution', 'bank', 'logo', 'logoWidth', 'logoHeight', 'includeFine') + ['printedAt' => now(), 'fineRules' => app(LateFineService::class)->rules()];
     }
 
     public function destroy(FeeChallan $challan): RedirectResponse
@@ -118,6 +120,7 @@ class FeeChallanController extends Controller
                 }
             }
             $challan->delete();
+            app(\Modules\IdentityAccess\Services\AuditService::class)->log('challan.cancelled', 'Challan cancelled.', $challan, ['challan_no' => $challan->challan_no, 'amount' => $challan->total_amount]);
         });
 
         return redirect()
