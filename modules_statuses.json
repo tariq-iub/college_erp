@@ -8,11 +8,12 @@
     "FacultyHR": true,
     "Teaching": true,
     "Examinations": true,
+    "Certificates": true,
     "AcademicsAssessment": false,
-    "Payroll": false,
+    "Payroll": true,
     "FinanceAccounting": true,
     "Expenses": false,
-    "BankReconciliation": false,
-    "ReportsAnalytics": false,
+    "BankReconciliation": true,
+    "ReportsAnalytics": true,
     "WorkflowVisualization": false
 }

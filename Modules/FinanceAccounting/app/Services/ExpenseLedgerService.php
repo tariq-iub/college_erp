@@ -70,6 +70,7 @@ class ExpenseLedgerService
             $expense = Expense::lockForUpdate()->findOrFail($voucher->expense_id);
             $voucher = PaymentVoucher::with('journalEntry.lines.account')->lockForUpdate()->findOrFail($voucher->id);
             if ($voucher->status !== 'posted' || ! $voucher->journalEntry) throw ValidationException::withMessages(['voucher' => 'Only a posted voucher can be cancelled.']);
+            app(LedgerPostingService::class)->refuseReconciled('voucher-'.$voucher->id);
             $lines = $voucher->journalEntry->lines; $debit = $lines->first(fn ($line) => $line->credit > 0); $credit = $lines->first(fn ($line) => $line->debit > 0);
             if (! $debit || ! $credit) throw new \LogicException('The original payment entry is incomplete.');
             $this->post(now()->toDateString(), 'Reversal of '.$voucher->voucher_number, 'adjustment', $debit->account, $credit->account, $voucher->amount, $userId, $voucher);

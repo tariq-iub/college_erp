@@ -45,6 +45,10 @@
             "Modules\\FinanceAccounting\\": "Modules/FinanceAccounting/app/",
             "Modules\\Teaching\\": "Modules/Teaching/app/",
             "Modules\\Examinations\\": "Modules/Examinations/app/",
+            "Modules\\Payroll\\": "Modules/Payroll/app/",
+            "Modules\\BankReconciliation\\": "Modules/BankReconciliation/app/",
+            "Modules\\Certificates\\": "Modules/Certificates/app/",
+            "Modules\\ReportsAnalytics\\": "Modules/ReportsAnalytics/app/",
             "Modules\\Settings\\": "Modules/Settings/app/",
             "Modules\\Correspondence\\": "Modules/Correspondence/app/"
         },

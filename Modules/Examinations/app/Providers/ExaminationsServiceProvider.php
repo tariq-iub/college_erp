@@ -6,7 +6,9 @@ use App\Contracts\StudentResults;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Examinations\Contracts\ExamRecords;
+use Modules\Examinations\Contracts\ResultFigures;
 use Modules\Examinations\Services\ExamRecordsService;
+use Modules\Examinations\Services\ResultFiguresService;
 use Modules\Examinations\Services\StudentResultsPage;
 
 class ExaminationsServiceProvider extends ServiceProvider
@@ -14,6 +16,7 @@ class ExaminationsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ExamRecords::class, ExamRecordsService::class);
+        $this->app->bind(ResultFigures::class, ResultFiguresService::class);
         $this->app->bind(StudentResults::class, StudentResultsPage::class);
     }
 

@@ -1,9 +1,9 @@
 {
     "name": "Payroll",
     "alias": "payroll",
-    "description": "Planned module \u2014 not implemented",
+    "description": "Salaries, monthly payroll, payslips, and salary payments",
     "keywords": [],
     "priority": 8,
-    "providers": [],
+    "providers": ["Modules\\Payroll\\Providers\\PayrollServiceProvider"],
     "files": []
 }

@@ -17,7 +17,7 @@ College ERP is an **in-progress, modular college enterprise resource planning an
 - Menu-driven Bootstrap sidebar generation.
 - Auditing through `spatie/laravel-activitylog`, including login events, RBAC changes, and throttled denied-route events.
 - Security headers, CSRF protection, Form Request validation, soft deletes, and sensitive audit-value redaction.
-- Dashboard statistics and demonstration-only Finance, Payment Voucher, and Reports pages.
+- Dashboard statistics, a finance overview, and academic and financial reports.
 
 `spatie/laravel-permission` is intentionally **not** used. Spatie Activitylog is used only for audit records.
 
@@ -34,14 +34,14 @@ Module enablement is controlled by [`modules_statuses.json`](modules_statuses.js
 | Students | Enabled | Student directory, registration and admission-test marks |
 | FacultyHR | Enabled | Employees and designations |
 | `AcademicsAssessment` | Disabled / planned | Manifest and placeholder README only |
-| `Payroll` | Disabled / planned | Manifest and placeholder README only |
+| Payroll | Enabled | Employee salaries, monthly payroll, payslips, and salary payments |
 | FinanceAccounting | Enabled | Student ledgers, banks, challans, expenses and payment vouchers |
 | `Expenses` | Disabled / planned | Manifest and placeholder README only |
-| `BankReconciliation` | Disabled / planned | Manifest and placeholder README only |
-| `ReportsAnalytics` | Disabled / planned | Manifest and placeholder README only |
+| BankReconciliation | Enabled | Bank statements matched to Finance transactions |
+| ReportsAnalytics | Enabled | Academic and financial reports |
 | `WorkflowVisualization` | Disabled / planned | Manifest and placeholder README only |
 
-The `/finance` and `/reports` routes are authorization demonstrations in the core application. Student Ledger, challan, and expense-payment-voucher workflows have their own Finance module routes.
+The Finance module owns `/finance`, and ReportsAnalytics owns `/reports`. Certificates, Teaching, and Examinations are also enabled; see each module's README.
 
 See [Module roadmap](docs/MODULE_ROADMAP.md) and [Module dependencies](docs/MODULE_DEPENDENCIES.md) before implementing another domain module.
 
@@ -209,7 +209,7 @@ Core route groups include:
 |---|---|
 | Authentication | `/login`, `/logout`, `/forgot-password`, `/reset-password/{token}` |
 | Dashboard | `/` |
-| Demonstration workspaces | `/finance`, `/finance/payment-vouchers`, `/reports` |
+| Finance overview and reports | `/finance`, `/reports` |
 | User administration | `/admin/users/*`, including role assignment |
 | Role administration | `/admin/roles/*`, including menu assignment |
 | Menu administration | `/admin/menus/*` |

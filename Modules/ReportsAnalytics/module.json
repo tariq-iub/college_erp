@@ -1,9 +1,9 @@
 {
     "name": "ReportsAnalytics",
     "alias": "reportsanalytics",
-    "description": "Planned module \u2014 not implemented",
+    "description": "Academic and financial reports",
     "keywords": [],
-    "priority": 12,
-    "providers": [],
+    "priority": 13,
+    "providers": ["Modules\\ReportsAnalytics\\Providers\\ReportsAnalyticsServiceProvider"],
     "files": []
 }

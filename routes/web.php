@@ -4,8 +4,6 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FinanceController;
-use App\Http\Controllers\ReportController;
 use App\Http\Controllers\MyAccountController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\SupportTicketController;
@@ -60,8 +58,6 @@ Route::middleware(['auth', 'active.user', 'student.portal'])->prefix('student')-
 
 Route::middleware(['auth','active.user','menu.access'])->group(function(){
  Route::get('/',DashboardController::class)->name('dashboard');
- Route::get('/finance',[FinanceController::class,'index'])->name('finance.index');
- Route::get('/reports',[ReportController::class,'index'])->name('reports.index');
 });
 
 Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('admin')->name('admin.')->group(function () {

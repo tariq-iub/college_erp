@@ -36,7 +36,7 @@ class MenuSeederTest extends TestCase
         $this->assertTrue($role->menus()->whereKey($bank->id)->exists());
         $this->assertDatabaseHas('menus', ['id' => $bank->id, 'name' => 'Banks', 'route_name' => 'finance.banks.index', 'route_pattern' => 'finance.banks.*', 'icon' => 'bi-bank', 'sort_order' => 20]);
         $finance = Menu::where('slug', 'finance')->firstOrFail();
-        $expected = ['Finance Overview', 'Banks', 'Student Ledgers', 'Semester Fees', 'Semester Billing', 'Challan Directory', 'Fee Clearance', 'Vendors', 'Expense Management'];
+        $expected = ['Finance Overview', 'Banks', 'Bank Reconciliation', 'Student Ledgers', 'Semester Fees', 'Semester Billing', 'Challan Directory', 'Fee Clearance', 'Vendors', 'Expense Management'];
         $this->assertSame($expected, $finance->children()->pluck('name')->all());
         $tree = $menuService->forUser($user);
         $financeNode = $tree->firstWhere('slug', 'finance');
@@ -165,7 +165,7 @@ class MenuSeederTest extends TestCase
         $this->assertSame('Affiliated Programs', $affiliated->fresh()->name);
         $this->assertLessThan($programs->fresh()->sort_order, $session->fresh()->sort_order);
         $this->assertLessThan($affiliated->fresh()->sort_order, $programs->fresh()->sort_order);
-        $this->assertSame(['academic-sessions', 'academic-programs', 'courses', 'session-programs', 'study-plans', 'student-semesters', 'class-allocation', 'timetable'], Menu::where('slug', 'academics')->firstOrFail()->children()->pluck('slug')->all());
+        $this->assertSame(['academic-sessions', 'academic-programs', 'courses', 'session-programs', 'study-plans', 'student-semesters', 'class-allocation', 'timetable', 'certificates', 'student-clearance', 'certificate-types'], Menu::where('slug', 'academics')->firstOrFail()->children()->pluck('slug')->all());
         $this->assertTrue($role->menus()->whereKey($session->id)->exists());
         $this->assertTrue($role->menus()->whereKey($affiliated->id)->exists());
     }

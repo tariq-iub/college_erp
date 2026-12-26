@@ -2,7 +2,9 @@
 
 namespace Modules\Admissions\Services;
 
+use App\Models\Media;
 use App\Support\MaskedNumberSearch;
+use Illuminate\Support\Facades\Storage;
 use Modules\Admissions\Contracts\StudentDirectory;
 use Modules\Admissions\Models\Student;
 
@@ -15,6 +17,15 @@ class StudentDirectoryService implements StudentDirectory
                 'name' => trim($student->first_name.' '.$student->last_name),
                 'father_name' => $student->father_name,
             ]])->all();
+    }
+
+    public function profiles(array $studentIds): array
+    {
+        return Student::withTrashed()->whereIn('id', $studentIds)->get()->mapWithKeys(fn (Student $student) => [$student->id => (object) [
+            'name' => trim($student->first_name.' '.$student->last_name), 'father_name' => $student->father_name, 'cnic' => $student->cnic,
+            'date_of_birth' => $student->dob?->toDateString(), 'gender' => $student->gender, 'domicile' => $student->domicile, 'contact_no' => $student->contact_no,
+            'photo_url' => $student->photo_path ? Storage::disk(Media::PUBLIC_DISK)->url($student->photo_path) : null,
+        ]])->all();
     }
 
     public function idForUser(int $userId): ?int

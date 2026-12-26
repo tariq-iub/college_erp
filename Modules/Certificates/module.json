@@ -1,0 +1,9 @@
+{
+    "name": "Certificates",
+    "alias": "certificates",
+    "description": "Student certificates, clearance, and identity cards",
+    "keywords": [],
+    "priority": 12,
+    "providers": ["Modules\\Certificates\\Providers\\CertificatesServiceProvider"],
+    "files": []
+}
