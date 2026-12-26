@@ -30,13 +30,26 @@ Posted entries and lines cannot be changed or deleted through the models; SQLite
 The original program-enrollment migration now defines nullable university registration and roll numbers and a required `college_roll_number`. Laravel does not rerun edited migrations on existing databases; existing installations need a separately planned schema change and a college roll number for every existing registration before using this version.
 Existing installment challans and schedules are retained. The standalone Fee Payments collection and receipt workflow has been removed; new student-ledger challans are generated and paid from Student Ledgers. Legacy installment challans cannot be collected through the removed workflow.
 
-Challan preview at `/challans/{id}/print` provides three landscape A4 copies and a PDF download. The optional late-fine schedule is informational and does not change the stored fine or total. The voucher uses the current institution and the first active collection bank; missing configuration is indicated in the preview. Challan items currently represent installments rather than individual fee-head allocations, and neither semester nor residential status is stored on the enrollment, so those fields cannot be inferred and display a dash.
+Challan preview at `/challans/{id}/print` provides three landscape A4 copies and a PDF download. The optional late-fine schedule does not change the stored fine or total; a fine is stored when a late payment is recorded. The voucher uses the current institution and the first active collection bank; missing configuration is indicated in the preview. The semester is shown when the challan has one. Residential status is not stored on the enrollment, so it displays a dash.
 
 The print preview and DomPDF output share the `challans.partials.voucher-copies` layout and matching DejaVu Sans fonts. The logo is embedded as a data URI with aspect-ratio-preserving dimensions, and paid or cancelled vouchers show a status stamp on each copy. The compact layout is used for longer names or larger fee breakdowns.
 
 Finance → Challan Directory filters challans by number, student, CNIC, roll number, status, program, session, and due-date range. Its Show Deleted toggle and pagination retain the active filters.
 
 Enrollment statuses are active, completed, dropped, and frozen. Package and challan records track unpaid, partial, and paid states, and installments also use pending and challan-generated states.
+
+## Semester billing
+
+1. Finance → Semester Fees holds the amount of each fee head for every semester of an affiliated program. A plan can be copied from the program's fee template or from another program. The same page holds the late fines. With no late fines saved, none are charged and the voucher keeps its informational schedule.
+2. Finance → Semester Billing charges the fees to active students in a semester and generates their challans. Each student is billed in a separate transaction, so a problem with one student does not undo the others. A student semester has at most one bill that is not reversed, and a changed fee plan is refused until it is reviewed. A challan never includes an amount that is already on another unpaid challan.
+3. Record Payment on a student's ledger stores the deposit date, bank, and slip number. The late fine is posted as a charge to Late Fine Income and collected in the same payment, unless it is waived with a reason.
+4. A bill can be reversed while its challan is unpaid and the balance still covers it. The charges are credited back and the challan is cancelled.
+
+Ledger entries and challans have an optional `semester_number`. Older entries have none and are listed as Not Linked to a Semester, because posted entries cannot be changed. Balances by semester settle the oldest semester first.
+
+Finance → Fee Clearance holds the policy for unpaid fees, Warn Only by default or Block, and dated overrides for single students. `Contracts\FeeClearance` is the only check other modules should use; promotion in Academics uses it. Unpaid fees are the ledger balance less unpaid challans that are not yet due.
+
+Challan numbers have four digits after the year and continue with five, up to 99,999 per year.
 
 ## Routes and current boundaries
 

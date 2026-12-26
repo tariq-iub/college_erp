@@ -2,6 +2,7 @@
 
 namespace Modules\Admissions\Services;
 
+use App\Support\MaskedNumberSearch;
 use Modules\Admissions\Contracts\StudentDirectory;
 use Modules\Admissions\Models\Student;
 
@@ -14,5 +15,13 @@ class StudentDirectoryService implements StudentDirectory
                 'name' => trim($student->first_name.' '.$student->last_name),
                 'father_name' => $student->father_name,
             ]])->all();
+    }
+
+    public function matching(string $search): array
+    {
+        return Student::withTrashed()->where(function ($query) use ($search) {
+            $query->whereNameMatches($search)->orWhere('cnic', 'like', "%{$search}%");
+            MaskedNumberSearch::addAlternatives($query, $search, ['cnic']);
+        })->pluck('id')->all();
     }
 }

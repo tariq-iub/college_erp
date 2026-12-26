@@ -43,10 +43,16 @@ class ProgramCatalogService implements ProgramCatalog
                 'session' => $offering->academicSession?->name ?? 'Unknown Session',
                 'university' => $offering->university?->name,
                 'allowed_seats' => (int) $offering->allowed_seats,
+                'fee_template_id' => $offering->program?->fee_template_id,
                 'is_open' => ! $offering->trashed() && $offering->is_active
                     && $offering->program && ! $offering->program->trashed() && $offering->program->is_active
                     && $offering->academicSession && ! $offering->academicSession->trashed() && $offering->academicSession->is_active,
             ]])->toBase();
+    }
+
+    public function semesterCount(int $sessionProgramId): int
+    {
+        return SessionProgram::withTrashed()->findOrFail($sessionProgramId)->semesterLimit();
     }
 
     public function lockSeatLimit(int $sessionProgramId): ?int

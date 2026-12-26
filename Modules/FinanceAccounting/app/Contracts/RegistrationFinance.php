@@ -24,6 +24,9 @@ interface RegistrationFinance
      */
     public function hasRegistrations(array $sessionProgramIds): bool;
 
+    /** Whether a student's semester, identified by its Academics ID, has a bill that is not reversed. */
+    public function semesterBilled(int $studentSemesterId): bool;
+
     /**
      * Registrations that hold a seat, keyed by session program ID, with zero for programs that
      * have none. Deleted and dropped registrations do not hold a seat.

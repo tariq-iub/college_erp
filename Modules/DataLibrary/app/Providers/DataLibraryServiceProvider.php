@@ -3,9 +3,16 @@ namespace Modules\DataLibrary\Providers;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\DataLibrary\Contracts\FeeCatalog;
+use Modules\DataLibrary\Services\FeeCatalogService;
 
 class DataLibraryServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->bind(FeeCatalog::class, FeeCatalogService::class);
+    }
+
     public function boot(): void
     {
         $this->loadViewsFrom(module_path('DataLibrary', 'resources/views'), 'data-library');

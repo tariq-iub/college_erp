@@ -25,7 +25,7 @@
             <tr><td>Father's Name</td><td>{{ $student?->father_name ?: '—' }}</td></tr>
             <tr><td>Student ID</td><td>{{ $rollNumber }}</td></tr>
             <tr><td>Degree / Course</td><td><strong>{{ $program }}</strong></td></tr>
-            <tr><td>Class / Semester</td><td>—</td></tr>
+            <tr><td>Class / Semester</td><td>{{ $challan->semester_number ? 'Semester '.$challan->semester_number : '—' }}</td></tr>
             <tr><td>On Account of</td><td>Fee Payment</td></tr>
             <tr><td>Comments</td><td>{{ $challan->remarks ?: '—' }}</td></tr>
         </tbody></table>
@@ -37,9 +37,11 @@
         @if(!$isPdf || $includeFine)
         <div class="fine-block" @if(!$includeFine) style="display:none" @endif>
             <table class="fine-table"><thead><tr><th colspan="2">Late Payment Fine</th></tr></thead><tbody>
+                @forelse ($fineRules as $rule)<tr><td>From {{ $challan->due_date->copy()->addDays($rule->days_late)->format(setting('date_format', 'd-m-Y')) }}</td><td class="amount">{{ format_currency($rule->amount) }}</td></tr>@empty
                 <tr><td>Up to 10th of the month</td><td class="amount">{{ format_currency(0) }}</td></tr>
                 <tr><td>11th to 15th</td><td class="amount">{{ format_currency(500) }}</td></tr>
                 <tr><td>16th to 20th &amp; onward</td><td class="amount">{{ format_currency(1000) }}</td></tr>
+                @endforelse
             </tbody></table>
         </div>
         @endif

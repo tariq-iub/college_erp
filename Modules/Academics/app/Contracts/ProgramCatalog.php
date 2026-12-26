@@ -32,9 +32,12 @@ interface ProgramCatalog
      * Every program offering, including deleted ones, keyed by session program ID. Only an
      * offering that is_open accepts new admissions.
      *
-     * @return Collection<int, object{id: int, program_id: int, program: string, session_id: int, session: string, university: ?string, allowed_seats: int, is_open: bool}>
+     * @return Collection<int, object{id: int, program_id: int, program: string, session_id: int, session: string, university: ?string, allowed_seats: int, fee_template_id: ?int, is_open: bool}>
      */
     public function offerings(): Collection;
+
+    /** The number of semesters in an offering. */
+    public function semesterCount(int $sessionProgramId): int;
 
     /**
      * Lock an offering and return its seat limit, or null when none is set.

@@ -88,5 +88,7 @@ class SessionProgram extends Model implements HasPrivateMedia
     public function courses() { return $this->belongsToMany(Course::class, 'session_program_courses')->withTrashed()->withPivot(['semester_number','course_category','is_mandatory','sort_order'])->withTimestamps(); }
     public function totalMappedCourses(): int { return $this->sessionProgramCourses()->count(); }
     public function totalCreditHours(): int { return (int) $this->sessionProgramCourses()->join('courses','courses.id','=','session_program_courses.course_id')->sum('courses.credit_hours'); }
+    /** The number of semesters, including any already mapped beyond the program duration. */
+    public function semesterLimit(): int { return max($this->semesterCount(), (int) $this->sessionProgramCourses()->max('semester_number')); }
     public function semesterCount(): int { $program = $this->program; $duration = (int) ($program?->duration ?? 0); $unit = $program?->duration_unit; return max(1, min(255, $duration > 0 && in_array($unit, ['year','semester'], true) ? ($unit === 'year' ? $duration * 2 : $duration) : 8)); }
 }

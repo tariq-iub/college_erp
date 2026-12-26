@@ -11,6 +11,8 @@ use Modules\Academics\Models\Section;
 use Modules\Academics\Models\SessionProgram;
 use Modules\Academics\Models\StudentSemester;
 use Modules\Admissions\Contracts\StudentDirectory;
+use Modules\FinanceAccounting\Contracts\FeeClearance;
+use Modules\FinanceAccounting\Contracts\RegistrationFinance;
 use Modules\FinanceAccounting\Contracts\RegistrationRoster;
 use Modules\IdentityAccess\Services\AuditService;
 
@@ -28,12 +30,14 @@ class SemesterService
         private RegistrationRoster $roster,
         private StudentDirectory $students,
         private AuditService $audit,
+        private FeeClearance $clearance,
+        private RegistrationFinance $finance,
     ) {}
 
     /** The number of semesters in a program, including semesters already mapped or reached. */
     public function semesterLimit(SessionProgram $program): int
     {
-        return max($program->semesterCount(), (int) $program->sessionProgramCourses()->max('semester_number'));
+        return $program->semesterLimit();
     }
 
     /**
@@ -59,21 +63,27 @@ class SemesterService
     /**
      * Move students to their next semester. The final semester is completed instead.
      *
+     * Students with unpaid fees are refused or counted in the result, depending on the fee clearance policy.
+     *
      * @param  array<int, int>  $selected
-     * @return array{promoted: int, completed: int}
+     * @return array{promoted: int, completed: int, unpaid: int}
      */
     public function promote(int $programId, array $selected, string $date, int $userId): array
     {
         return DB::transaction(function () use ($programId, $selected, $date, $userId) {
             [$program, $registrations] = $this->cohort($programId, $selected);
             $semesters = $this->currentOf($registrations, $date);
+            $fees = collect($this->clearance->check($registrations->keys()->all()));
+            $blocked = $fees->where('blocked', true);
+            if ($blocked->isNotEmpty()) $this->failFor($registrations->only($blocked->keys()), 'have unpaid fees and need fee clearance from Finance.');
             [$final, $moving] = $semesters->partition('semester_number', '>=', $this->semesterLimit($program));
             $this->close($final, 'completed', $date);
             $this->close($moving, 'promoted', $date);
             $this->open($program, $moving->map(fn (StudentSemester $semester) => ['semester_number' => $semester->semester_number + 1] + $semester->only(['registration_id', 'section_id'])), $date, $userId);
-            $this->log($program, 'promoted', $registrations, ['date' => $date]);
+            $unpaid = $fees->where('arrears', '>', 0);
+            $this->log($program, 'promoted', $registrations, ['date' => $date, 'unpaid_registration_ids' => $unpaid->keys()->all()]);
 
-            return ['promoted' => $moving->count(), 'completed' => $final->count()];
+            return ['promoted' => $moving->count(), 'completed' => $final->count(), 'unpaid' => $unpaid->count()];
         });
     }
 
@@ -156,6 +166,7 @@ class SemesterService
             if ($last->status === 'completed') {
                 $reopened = $last;
             } else {
+                if ($this->finance->semesterBilled($last->id)) $this->fail('students', 'Finance has billed this semester. Its bill must be reversed in Semester Billing first.');
                 $reopened = $semesters->get(1);
                 $last->delete();
             }
