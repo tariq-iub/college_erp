@@ -43,8 +43,8 @@ class CourseRosterService implements CourseRoster
             ->when($courseId, fn ($query) => $query->where('course_id', $courseId))
             ->whereHas('semester', fn ($query) => $query->whereIn('registration_id', $registrationIds)->when($semester, fn ($query) => $query->where('semester_number', $semester)))
             ->orderBy('id')->get()->mapWithKeys(fn (CourseRegistration $course) => [$course->id => (object) [
-                'id' => $course->id, 'registration_id' => $course->semester->registration_id, 'course_id' => $course->course_id,
-                'semester_number' => $course->semester->semester_number, 'section_id' => $course->semester->section_id,
+                'id' => $course->id, 'registration_id' => $course->semester->registration_id, 'course_id' => $course->course_id, 'credit_hours' => $course->credit_hours,
+                'student_semester_id' => $course->student_semester_id, 'semester_number' => $course->semester->semester_number, 'section_id' => $course->semester->section_id,
                 'started_on' => $course->semester->started_on->toDateString(), 'ended_on' => $course->semester->ended_on?->toDateString(),
             ]])->all();
     }

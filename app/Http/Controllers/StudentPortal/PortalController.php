@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\StudentPortal;
 
 use App\Contracts\CurrentSemesters;
+use App\Contracts\StudentResults;
 use App\Http\Controllers\Controller;
 use App\Models\SupportTicket;
 use Illuminate\Http\Request;
@@ -81,5 +82,5 @@ class PortalController extends Controller
         $mapping=$this->ownedOutline($request,$mapping);
         return Storage::disk('local')->download($mapping->outline_attachment,$mapping->outline_attachment_original_name,['X-Content-Type-Options'=>'nosniff']);
     }
-    public function results(Request $request) { $registration=$this->registration($this->student($request)); return view('student-portal.results',compact('registration')); }
+    public function results(Request $request) { return app(StudentResults::class)->page($request->user()->id); }
 }

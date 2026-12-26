@@ -30,6 +30,6 @@ class RegistrationRosterService implements RegistrationRoster
 
     private function describe(ProgramEnrollment $registration): object
     {
-        return (object) $registration->only(['id', 'student_id', 'session_program_id', 'college_roll_number', 'status']);
+        return (object) $registration->only(['id', 'student_id', 'session_program_id', 'college_roll_number', 'roll_no', 'registration_no', 'status']);
     }
 }

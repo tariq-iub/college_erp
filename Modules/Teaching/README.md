@@ -29,4 +29,4 @@ Attendance, submissions, and marks refer to the Academics course registration. A
 
 Uploads are stored under `teaching` on the private local disk. The size limit is 20 MB, or the server's PHP upload limit if that is lower.
 
-Marks here are coursework only. Final exams, grades, and results are not part of this module.
+Marks here are coursework only. Final exams, grades, and results belong to Examinations, which reads released coursework through `Contracts\CourseworkMarks`.
