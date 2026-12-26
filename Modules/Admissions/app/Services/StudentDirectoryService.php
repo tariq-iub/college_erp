@@ -17,6 +17,11 @@ class StudentDirectoryService implements StudentDirectory
             ]])->all();
     }
 
+    public function idForUser(int $userId): ?int
+    {
+        return Student::where('user_id', $userId)->value('id');
+    }
+
     public function matching(string $search): array
     {
         return Student::withTrashed()->where(function ($query) use ($search) {

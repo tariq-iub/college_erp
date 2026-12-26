@@ -13,3 +13,5 @@ After migrating, run `php artisan db:seed --class=MenuSeeder` and grant the Empl
 The USB bridge accepts `POST /api/attendance/usb-sync` with a bearer token from `ATTENDANCE_USB_TOKEN` (at least 32 characters) and JSON `{"punches":[{"biometric_id":"123","timestamp":"2026-12-02 09:00:00","device_id":1}]}`. Configure a strong secret and HTTPS; the endpoint rejects requests when the token is missing, and device IDs must refer to active USB devices.
 
 Network sync uses `msaied/zkteco` 0.2.x over TCP. Its Laravel auto-discovery is disabled because this project only uses the socket client and does not enable the package's optional push endpoints. Run `php artisan attendance:sync-zkteco` manually or add it to the Laravel scheduler. Hardware interoperability has not been verified against an actual device; test the specific device and firmware before relying on the import. Device configurations can be edited or deactivated from Manage Devices.
+
+Other modules read teachers through `Contracts\TeacherDirectory`, bound in the service provider. An employee can open classes in the Teaching module when their linked login has the Teacher role.

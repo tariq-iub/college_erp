@@ -19,4 +19,7 @@ interface StudentDirectory
      * @return array<int, int>
      */
     public function matching(string $search): array;
+
+    /** The student linked to a user account. */
+    public function idForUser(int $userId): ?int;
 }
