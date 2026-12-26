@@ -11,6 +11,7 @@ use Modules\Academics\Models\Section;
 use Modules\Academics\Models\SessionProgram;
 use Modules\Academics\Models\StudentSemester;
 use Modules\Admissions\Contracts\StudentDirectory;
+use Modules\Examinations\Contracts\ExamRecords;
 use Modules\FinanceAccounting\Contracts\FeeClearance;
 use Modules\FinanceAccounting\Contracts\RegistrationFinance;
 use Modules\FinanceAccounting\Contracts\RegistrationRoster;
@@ -34,6 +35,7 @@ class SemesterService
         private FeeClearance $clearance,
         private RegistrationFinance $finance,
         private TeachingRecords $teaching,
+        private ExamRecords $exams,
     ) {}
 
     /** The number of semesters in a program, including semesters already mapped or reached. */
@@ -152,6 +154,7 @@ class SemesterService
             $course = CourseRegistration::registered()->whereKey($courseRegistrationId)
                 ->whereHas('semester', fn ($query) => $query->current()->where('registration_id', $registrationId))->first();
             if (! $course) $this->fail('course_id', 'Only a registered course of the current semester can be dropped.');
+            if ($this->exams->existFor([$course->id])) $this->fail('course_id', 'This course has exam marks, so it cannot be dropped.');
             $course->update(['status' => 'dropped', 'dropped_at' => now()]);
             $this->audit->log('semester.course_dropped', 'Course dropped.', $program, ['registration_id' => $registrationId, 'course_id' => $course->course_id]);
         });
@@ -170,6 +173,7 @@ class SemesterService
             } else {
                 if ($this->finance->semesterBilled($last->id)) $this->fail('students', 'Finance has billed this semester. Its bill must be reversed in Semester Billing first.');
                 if ($this->teaching->existFor($last->courses()->pluck('id')->all())) $this->fail('students', 'This semester has attendance, submissions, or marks, so it cannot be undone.');
+                if ($this->exams->existFor($last->courses()->pluck('id')->all())) $this->fail('students', 'This semester has exam marks, so it cannot be undone.');
                 $reopened = $semesters->get(1);
                 $last->delete();
             }

@@ -1,0 +1,9 @@
+{
+    "name": "Examinations",
+    "alias": "examinations",
+    "description": "Grade schemes, exams, date sheets, roll number slips, results, and transcripts",
+    "keywords": [],
+    "priority": 8,
+    "providers": ["Modules\\Examinations\\Providers\\ExaminationsServiceProvider"],
+    "files": []
+}

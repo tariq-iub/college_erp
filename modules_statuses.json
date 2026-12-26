@@ -7,6 +7,7 @@
     "Admissions": true,
     "FacultyHR": true,
     "Teaching": true,
+    "Examinations": true,
     "AcademicsAssessment": false,
     "Payroll": false,
     "FinanceAccounting": true,

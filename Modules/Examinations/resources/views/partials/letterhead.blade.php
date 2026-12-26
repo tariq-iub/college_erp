@@ -1,0 +1,1 @@
+<table class="header"><tr><td class="side">@if ($logo)<img src="{{ $logo }}" alt="Institute Logo">@endif</td><td class="name"><h1>{{ $institution?->name ?: 'Institute' }}</h1><div>{{ $institution?->address }}</div><div>{{ $institution?->phone }} {{ $institution?->email }}</div></td><td class="side"></td></tr></table>

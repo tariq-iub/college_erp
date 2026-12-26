@@ -33,7 +33,7 @@ interface CourseRoster
      * Course registrations, without dropped courses, keyed by course registration ID.
      *
      * @param  array<int, int>  $registrationIds
-     * @return array<int, object{id: int, registration_id: int, course_id: int, semester_number: int, section_id: ?int, started_on: string, ended_on: ?string}>
+     * @return array<int, object{id: int, registration_id: int, course_id: int, credit_hours: int, student_semester_id: int, semester_number: int, section_id: ?int, started_on: string, ended_on: ?string}>
      */
     public function registeredCourses(array $registrationIds, ?int $courseId = null, ?int $semester = null): array;
 }

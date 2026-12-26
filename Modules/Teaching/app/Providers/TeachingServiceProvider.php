@@ -4,7 +4,9 @@ namespace Modules\Teaching\Providers;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Teaching\Contracts\CourseworkMarks;
 use Modules\Teaching\Contracts\TeachingRecords;
+use Modules\Teaching\Services\CourseworkMarksService;
 use Modules\Teaching\Services\TeachingRecordsService;
 
 class TeachingServiceProvider extends ServiceProvider
@@ -12,6 +14,7 @@ class TeachingServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(TeachingRecords::class, TeachingRecordsService::class);
+        $this->app->bind(CourseworkMarks::class, CourseworkMarksService::class);
     }
 
     public function boot(): void
