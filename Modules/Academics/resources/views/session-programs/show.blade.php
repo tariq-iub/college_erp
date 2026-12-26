@@ -9,6 +9,7 @@
         <x-page-header
                 title="Session Program Details"
                 subtitle="View complete session program assignment information."
+                :show-deleted="true"
         />
 
         @include('partials.alerts')
@@ -54,8 +55,8 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label class="text-muted">Allowed Seats</label>
-                        <h6>{{ $sessionProgram->allowed_seats }}</h6>
+                        <label class="text-muted">Filled / Allowed Seats</label>
+                        <h6>{{ $occupiedSeats }} / {{ $sessionProgram->allowed_seats }}</h6>
                     </div>
 
                     <div class="col-md-6">
@@ -107,7 +108,9 @@
 
         </div>
 
-        @if ($letter = $sessionProgram->media->first())
+        @include('academics::affiliation-records.history')
+
+        @if ($letter = $sessionProgram->getFirstMedia())
             <section class="card">
                 <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
                     <h2 class="fs-5 mb-0">Affiliation or Renewal Letter</h2>
@@ -124,6 +127,17 @@
                     </a>
                     @endif
                 </div>
+            </section>
+        @endif
+
+        @if (($previousLetters = $sessionProgram->media->where('collection_name', $sessionProgram::PREVIOUS_LETTERS)->sortByDesc('id'))->isNotEmpty())
+            <section class="card">
+                <div class="card-header"><h2 class="fs-5 mb-0">Previous Letters</h2></div>
+                <ul class="list-group list-group-flush">
+                    @foreach ($previousLetters as $previous)
+                        <li class="list-group-item"><a href="{{ $previous->url }}" target="_blank" rel="noopener">Letter Added {{ $previous->created_at ? format_date($previous->created_at) : '' }}</a></li>
+                    @endforeach
+                </ul>
             </section>
         @endif
 

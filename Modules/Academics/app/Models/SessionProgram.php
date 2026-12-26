@@ -4,11 +4,14 @@ namespace Modules\Academics\Models;
 
 use App\Contracts\HasPrivateMedia;
 use App\Models\Media;
+use App\Models\User;
 use App\Traits\HasMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\Program;
 use Modules\DataLibrary\Models\University;
@@ -33,12 +36,37 @@ class SessionProgram extends Model implements HasPrivateMedia
         return [
             'allowed_seats' => 'integer',
             'is_active' => 'boolean',
+            'plan_locked_at' => 'datetime',
         ];
     }
 
     public static function privateMediaUrl(Media $media): string
     {
         return route('session-programs.letter', [$media->model_id, $media->id]);
+    }
+
+    /** Collection for letters that were replaced by a newer one. */
+    public const PREVIOUS_LETTERS = 'previous_letters';
+
+    public function affiliationRecords(): HasMany
+    {
+        return $this->hasMany(AffiliationRecord::class)->latest('id');
+    }
+
+    /** The most recent approval, including one that has expired. */
+    public function currentAffiliation(): HasOne
+    {
+        return $this->hasOne(AffiliationRecord::class)->ofMany(['valid_from' => 'max', 'id' => 'max'], fn ($query) => $query->where('status', 'approved'));
+    }
+
+    public function planLockedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'plan_locked_by')->withTrashed();
+    }
+
+    public function isPlanLocked(): bool
+    {
+        return $this->plan_locked_at !== null;
     }
 
     public function academicSession(): BelongsTo

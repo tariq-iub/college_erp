@@ -1,4 +1,4 @@
-@php($letter = isset($sessionProgram) ? $sessionProgram->media->first() : null)
+@php($letter = isset($sessionProgram) ? $sessionProgram->getFirstMedia() : null)
 @if ($section === 'input')
 <div class="col-12">
     <div class="border rounded-3 p-3 p-md-4 bg-light">
@@ -8,7 +8,7 @@
             </span>
             <div>
                 <h2 class="fs-5 mb-1">Affiliation or Renewal Letter</h2>
-                <p class="text-secondary mb-0">Add an image or PDF of the letter for this session program. You can replace it later.</p>
+                <p class="text-secondary mb-0">Add an image or PDF of the letter for this session program. If you replace it later, the earlier letter is kept.</p>
             </div>
         </div>
         <label for="letter" class="form-label">Letter File <span class="text-secondary fw-normal">(Optional)</span></label>

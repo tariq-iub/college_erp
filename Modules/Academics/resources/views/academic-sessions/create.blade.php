@@ -62,6 +62,17 @@
                     </div>
 
                     <div class="col-md-6">
+                        <label class="form-label" for="intake_type">Intake Type</label>
+                        <select id="intake_type" name="intake_type" class="form-select @error('intake_type') is-invalid @enderror">
+                            <option value="">Not Set</option>
+                            @foreach(\Modules\Academics\Models\AcademicSession::INTAKE_TYPES as $value => $label)
+                                <option value="{{ $value }}" @selected(old('intake_type') === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('intake_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-md-6">
                         <label class="form-label">Start Date</label>
                         <input
                             type="date"

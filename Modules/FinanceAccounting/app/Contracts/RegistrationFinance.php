@@ -23,4 +23,13 @@ interface RegistrationFinance
      * @param  array<int, int>  $sessionProgramIds
      */
     public function hasRegistrations(array $sessionProgramIds): bool;
+
+    /**
+     * Registrations that hold a seat, keyed by session program ID, with zero for programs that
+     * have none. Deleted and dropped registrations do not hold a seat.
+     *
+     * @param  array<int, int>  $sessionProgramIds
+     * @return array<int, int>
+     */
+    public function occupiedSeats(array $sessionProgramIds): array;
 }

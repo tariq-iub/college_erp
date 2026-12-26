@@ -48,6 +48,7 @@ class AcademicSessionController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:50', 'unique:academic_sessions,name'],
             'code' => ['required', 'string', 'max:50', 'unique:academic_sessions,code'],
+            'intake_type' => ['nullable', Rule::in(array_keys(AcademicSession::INTAKE_TYPES))],
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'is_current' => ['nullable', 'boolean'],
@@ -97,6 +98,7 @@ class AcademicSessionController extends Controller
                 'required', 'string', 'max:50',
                 Rule::unique('academic_sessions', 'code')->ignore($academicSession->id),
             ],
+            'intake_type' => ['nullable', Rule::in(array_keys(AcademicSession::INTAKE_TYPES))],
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'is_current' => ['nullable', 'boolean'],
@@ -182,6 +184,10 @@ class AcademicSessionController extends Controller
             foreach ($programs as $program) {
                 $letters = array_merge($letters, $program->media()->get()->all());
                 $program->media()->delete();
+                foreach ($program->affiliationRecords()->withTrashed()->with('media')->get() as $record) {
+                    $letters = array_merge($letters, $record->media->all());
+                    $record->media()->delete();
+                }
             }
             $session->forceDelete();
             return [$letters, $outlines];

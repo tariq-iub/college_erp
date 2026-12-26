@@ -7,21 +7,27 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\CatalogProgram;
 use Modules\Academics\Models\SessionProgram;
 use Modules\DataLibrary\Models\University;
+use Modules\FinanceAccounting\Contracts\RegistrationFinance;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class SessionProgramController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, RegistrationFinance $registrations): View
     {
         $search = $request->input('search');
+        $affiliation = $request->validate(['affiliation' => ['nullable', 'in:renewal_due,expired,none']])['affiliation'] ?? null;
 
-        $sessionPrograms = SessionProgram::with(['academicSession', 'program', 'university', 'media'])
+        $sessionPrograms = SessionProgram::with(['academicSession', 'program', 'university', 'media', 'currentAffiliation'])
+            ->when($affiliation === 'none', fn ($query) => $query->whereDoesntHave('affiliationRecords', fn ($q) => $q->where('status', 'approved')))
+            ->when($affiliation === 'expired', fn ($query) => $query->whereHas('currentAffiliation', fn ($q) => $q->expired()))
+            ->when($affiliation === 'renewal_due', fn ($query) => $query->whereHas('currentAffiliation', fn ($q) => $q->renewalDue()))
             ->when($request->boolean('show_deleted'), fn ($query) => $query->withTrashed())
             ->when($search, function ($query, $search) {
                 $query->where(function ($subQuery) use ($search) {
@@ -39,8 +45,9 @@ class SessionProgramController extends Controller
             ->latest()
             ->paginate((int) setting('rows_per_page', 15))
             ->withQueryString();
+        $occupiedSeats = $registrations->occupiedSeats($sessionPrograms->modelKeys());
 
-        return view('academics::session-programs.index', compact('sessionPrograms', 'search'));
+        return view('academics::session-programs.index', compact('sessionPrograms', 'search', 'affiliation', 'occupiedSeats'));
     }
 
     public function create(): View
@@ -106,11 +113,13 @@ class SessionProgramController extends Controller
             ->with('success', 'Program assigned to academic session successfully.');
     }
 
-    public function show(SessionProgram $sessionProgram): View
+    public function show(Request $request, SessionProgram $sessionProgram, RegistrationFinance $registrations): View
     {
         $sessionProgram->load(['academicSession' => fn ($query) => $query->withTrashed(), 'program', 'university', 'media']);
+        $affiliations = $sessionProgram->affiliationRecords()->when($request->boolean('show_deleted'), fn ($query) => $query->withTrashed())->with(['media', 'creator'])->get();
+        $occupiedSeats = $registrations->occupiedSeats([$sessionProgram->id])[$sessionProgram->id];
 
-        return view('academics::session-programs.show', compact('sessionProgram'));
+        return view('academics::session-programs.show', compact('sessionProgram', 'affiliations', 'occupiedSeats'));
     }
 
     public function letter(int $id, int $media): StreamedResponse
@@ -128,7 +137,7 @@ class SessionProgramController extends Controller
         return view('academics::session-programs.edit', compact('sessionProgram', 'sessions', 'programs', 'universities'));
     }
 
-    public function update(Request $request, SessionProgram $sessionProgram): RedirectResponse
+    public function update(Request $request, SessionProgram $sessionProgram, RegistrationFinance $registrations): RedirectResponse
     {
         $validated = $request->validate([
             'academic_session_id' => ['required', Rule::exists('academic_sessions', 'id')->withoutTrashed()],
@@ -152,10 +161,13 @@ class SessionProgramController extends Controller
         ]);
 
         $storedFile = null;
-        $oldMedia = collect();
         try {
-            DB::transaction(function () use ($sessionProgram, $validated, $request, &$storedFile, &$oldMedia) {
+            DB::transaction(function () use ($sessionProgram, $validated, $request, $registrations, &$storedFile) {
                 $sessionProgram = SessionProgram::whereKey($sessionProgram->id)->lockForUpdate()->firstOrFail();
+                $occupied = $registrations->occupiedSeats([$sessionProgram->id])[$sessionProgram->id];
+                if ($validated['allowed_seats'] < $occupied && ($sessionProgram->allowed_seats === 0 || $validated['allowed_seats'] < $sessionProgram->allowed_seats)) {
+                    throw ValidationException::withMessages(['allowed_seats' => "Allowed seats cannot be reduced below the {$occupied} seats already filled."]);
+                }
                 $sessionProgram->update([
                     'academic_session_id' => $validated['academic_session_id'],
                     'program_id' => $validated['program_id'],
@@ -165,9 +177,8 @@ class SessionProgramController extends Controller
                     'is_active' => $request->boolean('is_active'),
                 ]);
                 if ($request->hasFile('letter')) {
-                    $oldMedia = $sessionProgram->media()->get();
+                    $sessionProgram->media()->where('collection_name', 'default')->update(['collection_name' => SessionProgram::PREVIOUS_LETTERS]);
                     $storedFile = $sessionProgram->addMedia($request->file('letter'));
-                    $sessionProgram->media()->whereIn('id', $oldMedia->modelKeys())->delete();
                 }
             });
         } catch (Throwable $exception) {
@@ -176,7 +187,6 @@ class SessionProgramController extends Controller
             }
             throw $exception;
         }
-        $oldMedia->each->deleteFile();
 
         return redirect()
             ->route('session-programs.index')

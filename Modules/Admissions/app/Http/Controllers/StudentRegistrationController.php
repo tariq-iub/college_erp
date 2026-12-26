@@ -5,6 +5,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Modules\Academics\Contracts\ProgramCatalog;
 use Modules\Academics\Models\SessionProgram;
 use Modules\Admissions\Models\Student;
 use Modules\FinanceAccounting\Contracts\RegistrationFinance;
@@ -20,11 +22,12 @@ class StudentRegistrationController extends Controller
             ->latest()->paginate((int) setting('rows_per_page', 15))->withQueryString();
         return view('admissions::registrations.index', compact('registrations'));
     }
+    public function __construct(private ProgramCatalog $catalog, private RegistrationFinance $finance) {}
     private function form(?ProgramEnrollment $registration = null) {
         $registration ??= new ProgramEnrollment;
         $students = Student::with('media')->orderBy('first_name')->orderBy('last_name')->get();
         $programs = SessionProgram::with(['program', 'academicSession', 'university'])->where(fn ($q) => $q->where('is_active', true)->when($registration->exists, fn ($q) => $q->orWhere('id', $registration->session_program_id)))->get();
-        return view('admissions::registrations.form', compact('registration', 'students', 'programs'));
+        return view('admissions::registrations.form', compact('registration', 'students', 'programs') + ['occupiedSeats' => $this->finance->occupiedSeats($programs->modelKeys())]);
     }
     public function create() { return $this->form(); }
     public function edit(ProgramEnrollment $registration) { return $this->form($registration); }
@@ -51,12 +54,29 @@ class StudentRegistrationController extends Controller
         $data['registration_no'] ??= null; $data['roll_no'] ??= null;
         return $data;
     }
-    public function store(Request $request) { $registration = DB::transaction(fn () => ProgramEnrollment::create($this->validated($request))); return redirect()->route('registrations.show', $registration)->with('success', 'Student registered successfully.'); }
-    public function update(Request $request, ProgramEnrollment $registration, RegistrationFinance $finance) {
+    /** Check for a free seat, keeping the program locked until the transaction ends. */
+    private function takeSeat(int $sessionProgramId): void {
+        $limit = $this->catalog->lockSeatLimit($sessionProgramId);
+        if ($limit !== null && $this->finance->occupiedSeats([$sessionProgramId])[$sessionProgramId] >= $limit) throw ValidationException::withMessages(['session_program_id' => "All {$limit} seats in this program are filled. Increase its allowed seats or choose another program."]);
+    }
+    public function store(Request $request) {
+        $data = $this->validated($request);
+        $registration = DB::transaction(function () use ($data) {
+            if ($data['status'] !== 'dropped') $this->takeSeat((int) $data['session_program_id']);
+            return ProgramEnrollment::create($data);
+        });
+        return redirect()->route('registrations.show', $registration)->with('success', 'Student registered successfully.');
+    }
+    public function update(Request $request, ProgramEnrollment $registration) {
         $data = $this->validated($request, $registration);
-        $updated = DB::transaction(function () use ($registration, $data, $finance) {
-            $moves = $registration->student_id != $data['student_id'] || $registration->session_program_id != $data['session_program_id'];
-            if ($moves && $finance->hasFinancialActivity($registration->id)) return false;
+        $updated = DB::transaction(function () use ($registration, $data) {
+            $changesProgram = $registration->session_program_id != $data['session_program_id'];
+            $needsSeat = $data['status'] !== 'dropped' && ($changesProgram || $registration->status === 'dropped');
+            // Lock before the first plain read: MySQL would otherwise count seats from an older snapshot.
+            if ($needsSeat) $this->catalog->lockSeatLimit((int) $data['session_program_id']);
+            $moves = $changesProgram || $registration->student_id != $data['student_id'];
+            if ($moves && $this->finance->hasFinancialActivity($registration->id)) return false;
+            if ($needsSeat) $this->takeSeat((int) $data['session_program_id']);
             return $registration->update($data);
         });
         if (! $updated) return back()->withInput()->with('error', 'Student and program cannot be changed after fees, challans, or a fee package have been recorded for this registration.');
@@ -66,5 +86,14 @@ class StudentRegistrationController extends Controller
         if ($registration->hasRecordedPayments()) return back()->with('error', 'Cannot delete a registration that already has recorded fee payments.');
         $registration->delete(); return redirect()->route('registrations.index')->with('success', 'Student registration deleted successfully.');
     }
-    public function restore(int $id) { ProgramEnrollment::onlyTrashed()->findOrFail($id)->restore(); return back()->with('success', 'Student registration restored successfully.'); }
+    public function restore(int $id) {
+        $registration = ProgramEnrollment::onlyTrashed()->findOrFail($id);
+        try {
+            DB::transaction(function () use ($registration) {
+                if ($registration->status !== 'dropped') $this->takeSeat($registration->session_program_id);
+                $registration->restore();
+            });
+        } catch (ValidationException $exception) { return back()->with('error', $exception->getMessage()); }
+        return back()->with('success', 'Student registration restored successfully.');
+    }
 }
