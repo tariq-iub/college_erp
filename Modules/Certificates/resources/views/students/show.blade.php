@@ -15,8 +15,10 @@
             <tr><td class="fw-bold">Accounts</td><td>@php($paid = ! $fee || $fee->balance <= 0 || $fee->overridden)<x-status-badge :active="$paid" :label="$paid ? 'Cleared' : 'Not Cleared'" /></td><td>{{ $fee && $fee->balance > 0 ? format_currency($fee->balance).' unpaid'.($fee->overridden ? ', allowed by a fee override' : '') : 'Nothing unpaid' }}</td><td class="text-end text-muted small">Checked Automatically</td></tr>
             @foreach ($clearance as $department)
                 <tr>
-                    <td class="fw-bold">{{ $department->name }}</td><td><x-status-badge :active="$department->check !== null" :label="$department->check ? 'Cleared' : 'Not Cleared'" /></td>
-                    @if ($department->check)
+                    <td class="fw-bold">{{ $department->name }}</td><td><x-status-badge :active="$department->cleared" :label="$department->cleared ? 'Cleared' : 'Not Cleared'" /></td>
+                    @if ($department->automatic)
+                        <td>{{ $department->books ? $department->books.' '.Str::plural('book', $department->books).' not returned' : 'No books to return' }}</td><td class="text-end text-muted small">Checked Automatically</td>
+                    @elseif ($department->check)
                         <td>{{ format_date($department->check->created_at) }} by {{ $department->check->clearedBy?->name ?? 'a former user' }}<span class="d-block small text-muted">{{ $department->check->remarks }}</span></td>
                         <td class="text-end"><form method="POST" action="{{ route('certificates.students.undo', [$person->registration->id, $department->id]) }}" data-confirm-delete="Withdraw the clearance from {{ $department->name }}?" data-confirm-button="Withdraw">@csrf @method('DELETE')<button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button></form></td>
                     @else

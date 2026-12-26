@@ -1,0 +1,9 @@
+{
+    "name": "Alerts",
+    "alias": "alerts",
+    "description": "SMS and WhatsApp alerts to students and guardians",
+    "keywords": [],
+    "priority": 14,
+    "providers": ["Modules\\Alerts\\Providers\\AlertsServiceProvider"],
+    "files": []
+}

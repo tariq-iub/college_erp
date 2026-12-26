@@ -48,6 +48,9 @@
             "Modules\\Payroll\\": "Modules/Payroll/app/",
             "Modules\\BankReconciliation\\": "Modules/BankReconciliation/app/",
             "Modules\\Certificates\\": "Modules/Certificates/app/",
+            "Modules\\Library\\": "Modules/Library/app/",
+            "Modules\\Scholarships\\": "Modules/Scholarships/app/",
+            "Modules\\Alerts\\": "Modules/Alerts/app/",
             "Modules\\ReportsAnalytics\\": "Modules/ReportsAnalytics/app/",
             "Modules\\Settings\\": "Modules/Settings/app/",
             "Modules\\Correspondence\\": "Modules/Correspondence/app/"

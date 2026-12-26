@@ -39,6 +39,9 @@ Module enablement is controlled by [`modules_statuses.json`](modules_statuses.js
 | `Expenses` | Disabled / planned | Manifest and placeholder README only |
 | BankReconciliation | Enabled | Bank statements matched to Finance transactions |
 | ReportsAnalytics | Enabled | Academic and financial reports |
+| Library | Enabled | Book catalog, issue and return, and library fines |
+| Scholarships | Enabled | Scholarships posted as fee discounts |
+| Alerts | Enabled | SMS and WhatsApp alerts for fees, attendance, and results |
 | `WorkflowVisualization` | Disabled / planned | Manifest and placeholder README only |
 
 The Finance module owns `/finance`, and ReportsAnalytics owns `/reports`. Certificates, Teaching, and Examinations are also enabled; see each module's README.

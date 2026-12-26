@@ -1,0 +1,9 @@
+{
+    "name": "Scholarships",
+    "alias": "scholarships",
+    "description": "Scholarships awarded to students and posted as fee discounts",
+    "keywords": [],
+    "priority": 13,
+    "providers": ["Modules\\Scholarships\\Providers\\ScholarshipsServiceProvider"],
+    "files": []
+}
