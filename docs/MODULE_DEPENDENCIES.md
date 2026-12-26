@@ -7,18 +7,25 @@ Modules communicate through published contracts, as described under Module Bound
 | `Modules\FinanceAccounting\Contracts\RegistrationFinance` | FinanceAccounting | Academics, Admissions |
 | `Modules\FinanceAccounting\Contracts\ProvisionalRegistrations` | FinanceAccounting | Admissions |
 | `Modules\FinanceAccounting\Contracts\RegistrationFeePaid` (event) | FinanceAccounting | Admissions |
-| `Modules\FinanceAccounting\Contracts\FeeClearance` | FinanceAccounting | Academics, Examinations |
-| `Modules\FinanceAccounting\Contracts\RegistrationRoster` | FinanceAccounting | Academics, Teaching, Examinations |
-| `Modules\Academics\Contracts\ProgramCatalog` | Academics | Admissions, FinanceAccounting, Teaching, Examinations |
-| `Modules\Academics\Contracts\CourseRoster` | Academics | Teaching, Examinations |
+| `Modules\FinanceAccounting\Contracts\FeeClearance` | FinanceAccounting | Academics, Examinations, Certificates, ReportsAnalytics |
+| `Modules\FinanceAccounting\Contracts\RegistrationRoster` | FinanceAccounting | Academics, Teaching, Examinations, Certificates, ReportsAnalytics |
+| `Modules\FinanceAccounting\Contracts\PayrollLedger` | FinanceAccounting | Payroll |
+| `Modules\FinanceAccounting\Contracts\BankTransactions` | FinanceAccounting | BankReconciliation, Payroll |
+| `Modules\FinanceAccounting\Contracts\FinanceFigures` | FinanceAccounting | ReportsAnalytics |
+| `Modules\BankReconciliation\Contracts\ReconciledTransactions` | BankReconciliation | FinanceAccounting |
+| `Modules\Academics\Contracts\ProgramCatalog` | Academics | Admissions, FinanceAccounting, Teaching, Examinations, Certificates, ReportsAnalytics |
+| `Modules\Academics\Contracts\CourseRoster` | Academics | Teaching, Examinations, ReportsAnalytics |
 | `Modules\Teaching\Contracts\TeachingRecords` | Teaching | Academics |
 | `Modules\Teaching\Contracts\CourseworkMarks` | Teaching | Examinations |
+| `Modules\Teaching\Contracts\AttendanceFigures` | Teaching | ReportsAnalytics |
 | `Modules\Examinations\Contracts\ExamRecords` | Examinations | Academics |
+| `Modules\Examinations\Contracts\ResultFigures` | Examinations | ReportsAnalytics |
 | `Modules\FacultyHR\Contracts\TeacherDirectory` | FacultyHR | Teaching |
+| `Modules\FacultyHR\Contracts\EmployeeDirectory` | FacultyHR | Payroll |
 | `Modules\Academics\Contracts\StudentProgress` | Academics | Admissions, FinanceAccounting |
-| `Modules\Admissions\Contracts\StudentDirectory` | Admissions | Academics, FinanceAccounting, Teaching, Examinations |
+| `Modules\Admissions\Contracts\StudentDirectory` | Admissions | Academics, FinanceAccounting, Teaching, Examinations, Certificates, ReportsAnalytics |
 | `Modules\DataLibrary\Contracts\FeeCatalog` | DataLibrary | FinanceAccounting |
-| `App\Contracts\CurrentSemesters` | Shared core, implemented by Academics | Student portal |
+| `App\Contracts\CurrentSemesters` | Shared core, implemented by Academics | Student portal, Certificates, ReportsAnalytics |
 | `App\Contracts\StudentResults` | Shared core, implemented by Examinations | Student portal |
 | `App\Contracts\HomePage` | Shared core, implemented by IdentityAccess | Sign-in |
 | `App\Contracts\HasPrivateMedia` | Shared core | Models in any module whose uploads must stay private |
@@ -29,8 +36,12 @@ Modules communicate through published contracts, as described under Module Bound
 - Admissions owns student records, qualifications, addresses, emergency contacts, and admission-test records. Academic sessions and session programs are used by admission-test entry.
 - FinanceAccounting uses registrations that reference students and session programs. Historical installment challans, packages, and any existing legacy payment data are retained; the legacy Fee Payments workflow has been removed.
 - Student directory and registration routes, controllers, and views belong to Admissions. Student Ledger, challan, expense, and expense-voucher routes, controllers, and views belong to FinanceAccounting; the modules share registration models through Eloquent relationships.
-- FinanceAccounting manages Banks independently of its student fee workflows; challan payments can record the bank and deposit slip, but there is no reconciliation.
+- FinanceAccounting manages Banks independently of its student fee workflows; challan payments can record the bank and deposit slip. BankReconciliation matches them to bank statements.
 - FacultyHR owns employees.
+- Payroll owns salaries, payslips, and salary payments. Finance posts them to the ledger through `PayrollLedger`.
+- BankReconciliation owns bank statements and their matches. Finance asks it before cancelling a payment.
+- Certificates owns certificate types, issued certificates, department clearance, and identity cards.
+- ReportsAnalytics owns the Reports page. It has no tables and reads other modules only through contracts.
 - Teaching owns classes, the timetable, student attendance, materials, and coursework marks.
 - Examinations owns grade schemes, exams, roll number slips, final results, and transcripts.
-- FinanceAccounting also owns an independent student receivables journal and ledger challans. Historical fee-package transactions are not imported automatically. A shared general ledger, payroll accounting, and bank reconciliation remain separate future work.
+- FinanceAccounting also owns an independent student receivables journal and ledger challans. Historical fee-package transactions are not imported automatically. Payroll and bank reconciliation post to the same journal through Finance contracts.

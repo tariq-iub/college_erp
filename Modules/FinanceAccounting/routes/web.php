@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\FinanceAccounting\Http\Controllers\FeeChallanController;
 use Modules\FinanceAccounting\Http\Controllers\BankController;
 use Modules\FinanceAccounting\Http\Controllers\FeeClearanceController;
+use Modules\FinanceAccounting\Http\Controllers\FinanceOverviewController;
 use Modules\FinanceAccounting\Http\Controllers\SemesterBillingController;
 use Modules\FinanceAccounting\Http\Controllers\SemesterFeeController;
 use Modules\FinanceAccounting\Http\Controllers\StudentLedgerController;
@@ -12,6 +13,7 @@ use Modules\FinanceAccounting\Http\Controllers\ExpenseController;
 use Modules\FinanceAccounting\Http\Controllers\PaymentVoucherController;
 
 Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('finance')->name('finance.')->group(function () {
+    Route::get('/', FinanceOverviewController::class)->name('index');
     Route::post('vendors/{id}/restore', [VendorController::class, 'restore'])->name('vendors.restore');
     Route::resource('vendors', VendorController::class)->except('show');
     Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');

@@ -59,6 +59,8 @@ Admissions opens a registration with the status `pending` through `Contracts\Pro
 
 Academics reads the registrations of a program through `Contracts\RegistrationRoster`.
 
+Payroll posts salaries through `Contracts\PayrollLedger`, and BankReconciliation reads and adjusts bank transactions through `Contracts\BankTransactions`. Both write to `ledger_postings`, which keeps the source and the reversal of each entry. A payment matched to a bank statement cannot be cancelled or reversed. ReportsAnalytics reads ledger totals through `Contracts\FinanceFigures`. Finance → Finance Overview shows this month's income and expenses and what needs attention.
+
 Other modules read Finance facts through `Contracts\RegistrationFinance`, bound in the service provider: whether a registration has any charge, challan, or fee package, whether session programs have registrations, and how many seats those registrations fill. `MenuSeeder` no longer creates fee-package or Fee Payments menus; cleanup migrations remove their grants and hide the retired entries for existing installations.
 
 Existing installations retain historical `fee_payments` data; fresh installations no longer create that table. A read-only guard checks legacy records when present to prevent deletion of paid challans and registrations. No legacy payments are migrated or removed automatically.

@@ -1,9 +1,9 @@
 {
     "name": "BankReconciliation",
     "alias": "bankreconciliation",
-    "description": "Planned module \u2014 not implemented",
+    "description": "Bank statements matched to the transactions recorded in Finance",
     "keywords": [],
     "priority": 11,
-    "providers": [],
+    "providers": ["Modules\\BankReconciliation\\Providers\\BankReconciliationServiceProvider"],
     "files": []
 }
