@@ -7,6 +7,7 @@ use Modules\Academics\Http\Controllers\AffiliationRecordController;
 use Modules\DataLibrary\Http\Controllers\FeeTemplateController;
 use Modules\Academics\Http\Controllers\SessionProgramController;
 use Modules\Academics\Http\Controllers\CourseController;
+use Modules\Academics\Http\Controllers\StudentSemesterController;
 use Modules\Academics\Http\Controllers\StudyPlanController;
 use Modules\DataLibrary\Http\Controllers\UniversityController;
 
@@ -37,6 +38,18 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::delete('study-plans/{sessionProgram}/courses/{mapping}/outline', [StudyPlanController::class, 'removeOutline'])->name('study-plans.outlines.destroy');
     Route::get('study-plans/{sessionProgram}/courses/{mapping}/outline', [StudyPlanController::class, 'preview'])->name('study-plans.outlines.show');
     Route::get('study-plans/{sessionProgram}/courses/{mapping}/outline/download', [StudyPlanController::class, 'download'])->name('study-plans.outlines.download');
+    Route::prefix('student-semesters')->name('student-semesters.')->group(function () {
+        Route::get('/', [StudentSemesterController::class, 'index'])->name('index');
+        Route::get('students/{registration}', [StudentSemesterController::class, 'student'])->whereNumber('registration')->name('student');
+        Route::post('students/{registration}/courses', [StudentSemesterController::class, 'addCourse'])->whereNumber('registration')->name('courses.store');
+        Route::delete('students/{registration}/courses/{course}', [StudentSemesterController::class, 'dropCourse'])->whereNumber(['registration', 'course'])->name('courses.destroy');
+        Route::delete('students/{registration}/semesters/{semester}', [StudentSemesterController::class, 'undo'])->whereNumber(['registration', 'semester'])->name('undo');
+        Route::get('{sessionProgram}', [StudentSemesterController::class, 'show'])->whereNumber('sessionProgram')->name('show');
+        Route::post('{sessionProgram}/apply', [StudentSemesterController::class, 'apply'])->whereNumber('sessionProgram')->name('apply');
+        Route::post('{sessionProgram}/sections', [StudentSemesterController::class, 'saveSection'])->whereNumber('sessionProgram')->name('sections.store');
+        Route::put('{sessionProgram}/sections/{section}', [StudentSemesterController::class, 'saveSection'])->whereNumber(['sessionProgram', 'section'])->name('sections.update');
+        Route::delete('{sessionProgram}/sections/{section}', [StudentSemesterController::class, 'deleteSection'])->whereNumber(['sessionProgram', 'section'])->name('sections.destroy');
+    });
     Route::prefix('session-programs')->name('session-programs.affiliations.')->group(function () {
         Route::get('affiliations/{affiliation}/letter/{media}', [AffiliationRecordController::class, 'letter'])->whereNumber(['affiliation', 'media'])->name('letter');
         Route::get('{sessionProgram}/affiliations/create', [AffiliationRecordController::class, 'create'])->name('create');

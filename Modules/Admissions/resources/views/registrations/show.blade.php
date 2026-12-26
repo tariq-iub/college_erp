@@ -8,6 +8,7 @@
     <x-page-header title="Student Registration" subtitle="View the student's program and registration details.">
         <x-slot:actions>
             <a href="{{ route('registrations.index') }}" class="btn btn-outline-secondary"><i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Back to Registrations</a>
+            @if($registration->status !== 'pending' && auth()->user()->canAccessRoute('student-semesters.student'))<a href="{{ route('student-semesters.student', $registration->id) }}" class="btn btn-outline-primary">View Semesters</a>@endif
             <a href="{{ route('registrations.edit', $registration) }}" class="btn btn-primary"><i class="ti ti-edit me-2" aria-hidden="true"></i>Edit Registration</a>
         </x-slot:actions>
     </x-page-header>
@@ -48,6 +49,7 @@
                             ['College Roll Number', $registration->college_roll_number, 'ti-id-badge-2'],
                             ['Registration Number', $registration->registration_no, 'ti-file-certificate'],
                             ['Roll Number', $registration->roll_no, 'ti-hash'],
+                            ['Current Semester', $semester ? 'Semester '.$semester->number.($semester->section ? ' · Section '.$semester->section : '') : null, 'ti-stairs-up'],
                             ['Registration Date', $registration->enrollment_date?->format(setting('date_format', 'd-m-Y')), 'ti-calendar'],
                         ] as [$label, $value, $icon])
                             <div class="col-sm-6">

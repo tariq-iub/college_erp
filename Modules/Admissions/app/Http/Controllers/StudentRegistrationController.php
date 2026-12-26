@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Academics\Contracts\ProgramCatalog;
+use Modules\Academics\Contracts\StudentProgress;
 use Modules\Academics\Models\SessionProgram;
 use Modules\Admissions\Models\AdmissionApplication;
 use Modules\Admissions\Models\Student;
@@ -24,7 +25,7 @@ class StudentRegistrationController extends Controller
             ->latest()->paginate((int) setting('rows_per_page', 15))->withQueryString();
         return view('admissions::registrations.index', compact('registrations'));
     }
-    public function __construct(private ProgramCatalog $catalog, private RegistrationFinance $finance, private SeatService $seats) {}
+    public function __construct(private ProgramCatalog $catalog, private RegistrationFinance $finance, private SeatService $seats, private StudentProgress $progress) {}
     private function form(?ProgramEnrollment $registration = null) {
         $registration ??= new ProgramEnrollment;
         $students = Student::with('media')->orderBy('first_name')->orderBy('last_name')->get();
@@ -41,7 +42,7 @@ class StudentRegistrationController extends Controller
             $student->domicile_title = DB::table('mis_cities')->where('id', $student->domicile)->value('title');
         }
         $application = AdmissionApplication::where('registration_id', $registration->id)->latest('id')->first();
-        return view('admissions::registrations.show', compact('registration', 'student', 'application'));
+        return view('admissions::registrations.show', compact('registration', 'student', 'application') + ['semester' => $this->progress->current([$registration->id])[$registration->id] ?? null]);
     }
     private function validated(Request $request, ?ProgramEnrollment $registration = null): array {
         $sessionId = $request->input('session_program_id');
@@ -77,6 +78,7 @@ class StudentRegistrationController extends Controller
             if ($needsSeat) $this->catalog->lockSeatLimit((int) $data['session_program_id']);
             $moves = $changesProgram || $registration->student_id != $data['student_id'];
             if ($moves && $this->finance->hasFinancialActivity($registration->id)) return false;
+            if ($moves && $this->progress->hasSemesters($registration->id)) throw ValidationException::withMessages(['session_program_id' => 'Student and program cannot be changed after a semester has been started for this registration.']);
             if ($needsSeat) $this->seats->take((int) $data['session_program_id']);
             return $registration->update($data);
         });

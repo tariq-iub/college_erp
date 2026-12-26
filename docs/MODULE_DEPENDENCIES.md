@@ -7,7 +7,11 @@ Modules communicate through published contracts, as described under Module Bound
 | `Modules\FinanceAccounting\Contracts\RegistrationFinance` | FinanceAccounting | Academics, Admissions |
 | `Modules\FinanceAccounting\Contracts\ProvisionalRegistrations` | FinanceAccounting | Admissions |
 | `Modules\FinanceAccounting\Contracts\RegistrationFeePaid` (event) | FinanceAccounting | Admissions |
+| `Modules\FinanceAccounting\Contracts\RegistrationRoster` | FinanceAccounting | Academics |
 | `Modules\Academics\Contracts\ProgramCatalog` | Academics | Admissions |
+| `Modules\Academics\Contracts\StudentProgress` | Academics | Admissions |
+| `Modules\Admissions\Contracts\StudentDirectory` | Admissions | Academics |
+| `App\Contracts\CurrentSemesters` | Shared core, implemented by Academics | Student portal |
 | `App\Contracts\HasPrivateMedia` | Shared core | Models in any module whose uploads must stay private |
 
 - IdentityAccess supplies user accounts and the menu authorization used by Data Library, Academics, Admissions, and FacultyHR routes.
