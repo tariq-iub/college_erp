@@ -83,6 +83,7 @@
                             <a href="{{ route('admission-inquiries.show', $inquiry) }}" class="text-decoration-none">
                                 {{ $inquiry->student_name }}
                             </a>
+                            @if ($application = $inquiry->applications->first())<span class="d-block small text-muted fw-normal">Application: {{ $application->label() }}</span>@endif
                         </td>
                         <td>{{ $inquiry->father_name }}</td>
                         <td>{{ $inquiry->cnic }}</td>

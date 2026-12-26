@@ -10,7 +10,10 @@
                 <a href="{{ route('admission-inquiries.index') }}" class="btn btn-outline-secondary">
                     <i class="ti ti-arrow-left me-1" aria-hidden="true"></i>Back to Admission Inquiries
                 </a>
-                <a href="{{ route('admission-inquiries.edit', $admissionInquiry) }}" class="btn btn-primary">
+                @if (auth()->user()->canAccessRoute('admission-applications.create'))
+                    <a href="{{ route('admission-applications.create', ['inquiry' => $admissionInquiry->id]) }}" class="btn btn-primary"><i class="ti ti-user-plus me-2" aria-hidden="true"></i>Start Application</a>
+                @endif
+                <a href="{{ route('admission-inquiries.edit', $admissionInquiry) }}" class="btn btn-outline-primary">
                     <i class="ti ti-edit me-2" aria-hidden="true"></i>Edit Inquiry
                 </a>
             </x-slot:actions>
@@ -65,6 +68,19 @@
             </div>
 
             <div class="col-lg-4">
+                @if ($admissionInquiry->applications->isNotEmpty())
+                    <div class="card mb-4">
+                        <div class="card-header"><h2 class="fs-17 mb-0">Applications</h2></div>
+                        <ul class="list-group list-group-flush">
+                            @foreach ($admissionInquiry->applications as $application)
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                                    @if (auth()->user()->canAccessRoute('admission-applications.show'))<a href="{{ route('admission-applications.show', $application) }}">{{ format_date($application->created_at) }}</a>@else<span>{{ format_date($application->created_at) }}</span>@endif
+                                    <x-status-badge :active="$application->badge()" :label="$application->label()" />
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 <div class="card mb-4">
                     <div class="card-header">
                         <h2 class="fs-17 mb-0">Academic Session</h2>

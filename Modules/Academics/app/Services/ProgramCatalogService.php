@@ -32,6 +32,23 @@ class ProgramCatalogService implements ProgramCatalog
             ->all();
     }
 
+    public function offerings(): Collection
+    {
+        return SessionProgram::withTrashed()->with(['program', 'university', 'academicSession' => fn ($query) => $query->withTrashed()])->latest('id')->get()
+            ->mapWithKeys(fn (SessionProgram $offering) => [$offering->id => (object) [
+                'id' => $offering->id,
+                'program_id' => $offering->program_id,
+                'program' => $offering->program?->title ?? 'Unknown Program',
+                'session_id' => $offering->academic_session_id,
+                'session' => $offering->academicSession?->name ?? 'Unknown Session',
+                'university' => $offering->university?->name,
+                'allowed_seats' => (int) $offering->allowed_seats,
+                'is_open' => ! $offering->trashed() && $offering->is_active
+                    && $offering->program && ! $offering->program->trashed() && $offering->program->is_active
+                    && $offering->academicSession && ! $offering->academicSession->trashed() && $offering->academicSession->is_active,
+            ]])->toBase();
+    }
+
     public function lockSeatLimit(int $sessionProgramId): ?int
     {
         return SessionProgram::withTrashed()->whereKey($sessionProgramId)->lockForUpdate()->firstOrFail()->allowed_seats ?: null;

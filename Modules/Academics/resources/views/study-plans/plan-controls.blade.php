@@ -3,7 +3,7 @@
         This study plan was locked on {{ format_date($sessionProgram->plan_locked_at) }}{{ $sessionProgram->planLockedBy ? ' by '.$sessionProgram->planLockedBy->name : '' }}. Courses cannot be changed, but outlines can still be uploaded.
     </div>
 @elseif ($hasRegistrations && $state['mapped'])
-    <div class="alert alert-warning" role="status">Students are registered in this program. Lock the study plan to prevent accidental changes.</div>
+    <div class="alert alert-info" role="status">Students are registered in this program. Lock the study plan to prevent accidental changes.</div>
 @endif
 @if ($cloneSources->isNotEmpty())
     <form method="POST" action="{{ route('study-plans.clone', $sessionProgram) }}" class="card mb-4">
