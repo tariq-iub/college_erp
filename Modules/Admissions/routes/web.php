@@ -26,6 +26,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
         Route::get('/{student}/documents', [StudentDocumentController::class, 'index'])->name('documents.index');
         Route::post('/{student}/documents/{type}', [StudentDocumentController::class, 'store'])->name('documents.store');
         Route::get('/{student}/documents/file/{document}', [StudentDocumentController::class, 'show'])->withTrashed()->name('documents.show');
+        Route::get('/academics/{academic}/document/{media}', [StudentDirectoryController::class, 'academicDocument'])->whereNumber(['academic', 'media'])->name('academics.document');
         Route::get('/{id}/edit', [StudentDirectoryController::class, 'edit'])->name('edit');
         Route::get('/{id}', [StudentDirectoryController::class, 'show'])->name('show');
         Route::delete('/{id}', [StudentDirectoryController::class, 'destroy'])->name('destroy');
@@ -39,6 +40,8 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
         // Entery Test Marks
         Route::get('/test-marks/session-programs', [StudentDirectoryController::class, 'getSessionProgramsBySession'])
             ->name('test-marks.session-programs');
+
+        Route::get('/test-marks/results/{test}/card/{media}', [StudentAdmissionTestController::class, 'resultCard'])->whereNumber(['test', 'media'])->name('test-marks.result-card');
 
         Route::get('/test-marks/{student}', [StudentAdmissionTestController::class, 'index'])->name('test-marks');
 

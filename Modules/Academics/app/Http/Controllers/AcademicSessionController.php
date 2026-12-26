@@ -3,12 +3,14 @@
 namespace Modules\Academics\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Academics\Models\AcademicSession;
+use Modules\FinanceAccounting\Contracts\RegistrationFinance;
 
 class AcademicSessionController extends Controller
 {
@@ -144,26 +146,45 @@ class AcademicSessionController extends Controller
         return back()->with('success', 'Academic session restored successfully.');
     }
 
-    public function forceDelete($id)
+    public function forceDelete($id, RegistrationFinance $registrations)
     {
         $session = AcademicSession::onlyTrashed()->findOrFail($id);
 
-        [$files, $outlines] = DB::transaction(function () use ($session) {
-            $session = AcademicSession::onlyTrashed()->whereKey($session->id)->lockForUpdate()->firstOrFail();
-            $files = [];
-            $outlines = DB::table('session_program_courses')->join('session_programs', 'session_programs.id', '=', 'session_program_courses.session_program_id')->where('session_programs.academic_session_id', $session->id)->whereNotNull('session_program_courses.outline_attachment')->pluck('session_program_courses.outline_attachment')->all();
-            foreach ($session->sessionPrograms()->lockForUpdate()->get() as $program) {
-                $files = array_merge($files, $program->media()->pluck('file_name')->all());
-                $program->media()->delete();
-            }
-            $session->forceDelete();
-            return [$files, $outlines];
-        });
-        foreach ($files as $file) {
-            Storage::disk('media')->delete($file);
+        try {
+            $deleted = $this->permanentlyDelete($session, $registrations);
+        } catch (QueryException $exception) {
+            // Another module still references the session, for example an admission inquiry.
+            if (! in_array((string) $exception->getCode(), ['23000', '23503'], true)) throw $exception;
+
+            return back()->with('error', 'This session cannot be permanently deleted because other records still use it.');
         }
+        if ($deleted === null) {
+            return back()->with('error', 'This session cannot be permanently deleted because students are registered in its programs.');
+        }
+
+        [$letters, $outlines] = $deleted;
+        foreach ($letters as $letter) $letter->deleteFile();
         foreach ($outlines as $outline) Storage::disk('local')->delete($outline);
 
         return back()->with('success', 'Academic session permanently deleted.');
+    }
+
+    /** Returns the files to remove after the commit, or null when registrations prevent deletion. */
+    private function permanentlyDelete(AcademicSession $session, RegistrationFinance $registrations): ?array
+    {
+        return DB::transaction(function () use ($session, $registrations) {
+            $session = AcademicSession::onlyTrashed()->whereKey($session->id)->lockForUpdate()->firstOrFail();
+            // Locking the programs blocks new registrations until this finishes.
+            $programs = $session->sessionPrograms()->withTrashed()->lockForUpdate()->get();
+            if ($registrations->hasRegistrations($programs->modelKeys())) return null;
+            $letters = [];
+            $outlines = DB::table('session_program_courses')->join('session_programs', 'session_programs.id', '=', 'session_program_courses.session_program_id')->where('session_programs.academic_session_id', $session->id)->whereNotNull('session_program_courses.outline_attachment')->pluck('session_program_courses.outline_attachment')->all();
+            foreach ($programs as $program) {
+                $letters = array_merge($letters, $program->media()->get()->all());
+                $program->media()->delete();
+            }
+            $session->forceDelete();
+            return [$letters, $outlines];
+        });
     }
 }

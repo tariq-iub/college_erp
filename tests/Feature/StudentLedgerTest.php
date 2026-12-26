@@ -101,7 +101,7 @@ class StudentLedgerTest extends TestCase
             return $service->postFeeCharge(...$arguments);
         });
         try {
-            $failingService->postTemplateCharges($registration, '2026-12-01', auth()->id(), $service->templateFingerprint($template));
+            $failingService->postTemplateCharges($registration, '2026-12-01', auth()->id(), $service->templateFingerprint($template), 2);
             $this->fail('The second posting should fail.');
         } catch (\RuntimeException $exception) {
             $this->assertSame('Simulated posting failure', $exception->getMessage());

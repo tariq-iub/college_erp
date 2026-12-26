@@ -63,7 +63,7 @@ class AcademicMasterTest extends TestCase
         $this->assertDatabaseHas('programs', ['id'=>$program->id, 'title'=>'Updated']);
         $this->post(route('academics.programs.store'), ['title'=>'Duplicate','code'=>'CS','program_level_id'=>$level->id,'is_active'=>1])->assertSessionHasErrors('code');
         $this->delete(route('academics.programs.destroy', $program))->assertRedirect();
-        $this->assertDatabaseMissing('programs', ['id'=>$program->id]);
+        $this->assertSoftDeleted($program);
     }
 
     public function test_levels_and_faculties_have_working_management_screens(): void

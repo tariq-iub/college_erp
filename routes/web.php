@@ -50,6 +50,7 @@ Route::middleware(['auth', 'active.user', 'student.portal'])->prefix('student')-
  Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
  Route::get('/tickets/create', [TicketController::class, 'create'])->name('tickets.create');
  Route::post('/tickets', [TicketController::class, 'store'])->name('tickets.store');
+ Route::get('/tickets/attachments/{media}', [TicketController::class, 'attachment'])->whereNumber('media')->name('tickets.attachment');
  Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
  Route::post('/tickets/{ticket}/replies', [TicketController::class, 'reply'])->name('tickets.reply');
  Route::get('/announcements', [StudentAnnouncementController::class, 'index'])->name('announcements.index');
@@ -65,6 +66,7 @@ Route::middleware(['auth','active.user','menu.access'])->group(function(){
 
 Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('admin')->name('admin.')->group(function () {
  Route::get('support-tickets', [SupportTicketController::class, 'index'])->name('support-tickets.index');
+ Route::get('support-tickets/attachments/{media}', [SupportTicketController::class, 'attachment'])->whereNumber('media')->name('support-tickets.attachment');
  Route::get('support-tickets/{ticket}', [SupportTicketController::class, 'show'])->name('support-tickets.show');
  Route::post('support-tickets/{ticket}/replies', [SupportTicketController::class, 'reply'])->name('support-tickets.reply');
  Route::get('announcements/programs', [AdminAnnouncementController::class, 'programs'])->name('announcements.programs');

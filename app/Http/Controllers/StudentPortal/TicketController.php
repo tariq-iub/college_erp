@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\StudentPortal;
 
 use App\Http\Controllers\Controller;
+use App\Models\Media;
 use App\Models\SupportTicket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,10 @@ class TicketController extends Controller
     }
     private function ticket(Request $request, int $id) { $ticket=SupportTicket::findOrFail($id); abort_unless($this->owned($request)->whereKey($id)->exists(),403); return $ticket; }
     public function show(Request $request, int $ticket) { $ticket=$this->ticket($request,$ticket)->load(['replies.user','replies.media','media']); return view('student-portal.tickets.show',compact('ticket')); }
+    public function attachment(Request $request, Media $media) {
+        $this->ticket($request, SupportTicket::forAttachment($media)->id);
+        return $media->inlineResponse();
+    }
     public function reply(Request $request, int $ticket) {
         $ticket=$this->ticket($request,$ticket); abort_if(in_array($ticket->status,['closed','resolved'],true),422,'This ticket is closed.');
         $data=$request->validate([

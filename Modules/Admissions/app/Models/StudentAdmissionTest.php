@@ -2,12 +2,14 @@
 
 namespace Modules\Admissions\Models;
 
+use App\Contracts\HasPrivateMedia;
+use App\Models\Media;
 use App\Traits\HasMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class StudentAdmissionTest extends Model
+class StudentAdmissionTest extends Model implements HasPrivateMedia
 {
     use HasFactory, SoftDeletes, HasMedia;
 
@@ -50,6 +52,11 @@ class StudentAdmissionTest extends Model
                 $test->status = $test->percentage >= $passingPercentage ? 'passed' : 'failed';
             }
         });
+    }
+
+    public static function privateMediaUrl(Media $media): string
+    {
+        return route('students.test-marks.result-card', [$media->model_id, $media->id]);
     }
 
     public function student()

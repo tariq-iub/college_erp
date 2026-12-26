@@ -4,8 +4,12 @@ Academics provides Sessions, Programs, Affiliated Programs, Courses, and Study P
 
 In the sidebar, open **Academics → Sessions** to manage sessions at /sessions. Sessions appears before Programs, followed by Affiliated Programs. The existing menu IDs, URLs, and role grants are retained.
 
-Affiliated Programs assigns catalog programs and universities to academic sessions with allowed seats, remarks, status, and an optional affiliation or renewal letter image. Fee Templates are managed in Data Library and list the total of their linked fee heads.
+Affiliated Programs assigns catalog programs and universities to academic sessions with allowed seats, remarks, status, and an optional affiliation or renewal letter (JPG, PNG, WebP, or PDF, up to 10 MB). The same program can be offered by several universities in one session. Letters are stored on the private media disk and served through the authorized `session-programs.letter` route. Fee Templates are managed in Data Library and list the total of their linked fee heads.
 
 Courses provides a soft-deletable catalog with prerequisites and automatically calculated theory and lab credit totals. A Study Plan uses the existing affiliated session-program record; each course can be mapped once, ordered within a semester, categorized, marked mandatory or optional, and supplied with an outline. Program duration determines the semester count (years are converted to two semesters); if no usable duration is configured, eight semesters are shown. Existing mapped semesters remain visible if the program duration is later reduced. Outlines accept PDF, JPEG, PNG, or WebP files up to 10 MB and are stored on the private local disk, served through authorized study-plan routes, and removed when replaced or unassigned.
+
+A trashed session cannot be permanently deleted while registrations (including deleted ones) or other records such as admission inquiries refer to it.
+
+Other modules read program and session facts through `Contracts\ProgramCatalog`, bound in the service provider. Academics checks registrations through Finance's `RegistrationFinance` contract.
 
 The module uses existing role menu authorization. Run `MenuSeeder` and `RoleMenuSeeder` to install the menu entries and baseline grants; assign Courses and Study Plans to other roles as needed.

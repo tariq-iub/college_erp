@@ -2,6 +2,8 @@
 
 namespace Modules\Academics\Models;
 
+use App\Contracts\HasPrivateMedia;
+use App\Models\Media;
 use App\Traits\HasMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +13,7 @@ use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\Program;
 use Modules\DataLibrary\Models\University;
 
-class SessionProgram extends Model
+class SessionProgram extends Model implements HasPrivateMedia
 {
     use HasFactory;
     use HasMedia;
@@ -32,6 +34,11 @@ class SessionProgram extends Model
             'allowed_seats' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    public static function privateMediaUrl(Media $media): string
+    {
+        return route('session-programs.letter', [$media->model_id, $media->id]);
     }
 
     public function academicSession(): BelongsTo

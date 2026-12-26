@@ -72,8 +72,12 @@
                             <button type="button" class="p-0 border rounded bg-white"
                                     data-bs-toggle="modal" data-bs-target="#letter-modal-{{ $item->id }}"
                                     aria-label="View letter for {{ $item->program->title ?? 'session program' }}">
-                                <img src="{{ $letter->url }}" alt="" class="rounded"
+                                @if ($letter->isPdf())
+                                    <span class="d-flex align-items-center justify-content-center text-danger" style="width: 42px; height: 56px;"><i class="ti ti-file-type-pdf fs-2" aria-hidden="true"></i></span>
+                                @else
+                                <img src="{{ $letter->url }}" alt="" class="rounded" loading="lazy"
                                      style="width: 42px; height: 56px; object-fit: cover;">
+                                @endif
                             </button>
                         @else
                             <span class="text-secondary">—</span>
@@ -121,8 +125,13 @@
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body bg-light text-center">
+                                @if ($letter->isPdf())
+                                    <iframe src="{{ $letter->url }}" title="Affiliation or renewal letter for {{ $item->program->title ?? 'session program' }}"
+                                            loading="lazy" class="w-100 rounded border bg-white" style="height: 75vh;"></iframe>
+                                @else
                                 <img src="{{ $letter->url }}" alt="Affiliation or renewal letter for {{ $item->program->title ?? 'session program' }}"
                                      class="img-fluid rounded border bg-white p-2">
+                                @endif
                             </div>
                         </div>
                     </div>

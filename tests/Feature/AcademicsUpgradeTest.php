@@ -16,7 +16,7 @@ class AcademicsUpgradeTest extends TestCase
 
     public function test_upgrade_removes_retired_records_and_preserves_renamed_menu_access(): void
     {
-        $academics = Menu::create(['name' => 'Academics', 'slug' => 'academics']);
+        $academics = Menu::firstOrCreate(['slug' => 'academics'], ['name' => 'Academics']);
         $oldMenu = Menu::create([
             'name' => 'Affiliation Programs', 'slug' => 'affiliation-programs',
             'route_name' => 'affiliation-programs.index', 'route_pattern' => 'affiliation-programs.*',

@@ -34,7 +34,7 @@ class SoftDeleteDirectoryTest extends TestCase
 
     public function test_students_and_session_programs_can_be_restored_without_losing_media(): void
     {
-        Storage::fake('media');
+        Storage::fake('media_private');
         $this->seed(DemoSeeder::class);
         $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
         $user = User::factory()->create();
@@ -49,7 +49,7 @@ class SoftDeleteDirectoryTest extends TestCase
         $this->delete(route('session-programs.destroy', $offering->id))->assertRedirect();
         $this->assertSoftDeleted('students', ['id' => $student->id]);
         $this->assertSoftDeleted('session_programs', ['id' => $offering->id]);
-        Storage::disk('media')->assertExists($letter->file_name);
+        Storage::disk('media_private')->assertExists($letter->file_name);
         $this->get(route('students.index', ['show_deleted' => 1]))->assertOk()->assertSee('Restore Student');
         $this->get(route('session-programs.index', ['show_deleted' => 1]))->assertOk()->assertSee('Restore Session Program');
         $this->post(route('students.restore', $student->id))->assertRedirect();

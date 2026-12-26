@@ -54,9 +54,23 @@ class StudentLedgerService
         return true;
     }
 
-    public function postTemplateCharges(ProgramEnrollment $registration, string $date, ?int $userId, string $fingerprint): void
+    /** Number of fee charges already posted to the registration for any head in the template. */
+    public function postedTemplateCharges(ProgramEnrollment $registration, ?FeeTemplate $template): int
     {
-        DB::transaction(function () use ($registration, $date, $userId, $fingerprint) {
+        $titles = $template?->heads->map(fn ($head) => $head->feeHead?->title)->filter()->unique()->values()->all() ?? [];
+        if ($titles === []) return 0;
+        return JournalEntry::where('entry_type', 'fee_charge')->whereNotNull('posted_at')->whereIn('narration', $titles)
+            ->whereHas('lines', fn ($q) => $q->where('debit', '>', 0)->whereIn('ledger_account_id', LedgerAccount::where('student_registration_id', $registration->id)->select('id')))
+            ->count();
+    }
+
+    /**
+     * Repeating a template is valid, for example for a later semester, but must be deliberate:
+     * $confirmedCharges has to equal the number of matching charges already on the ledger.
+     */
+    public function postTemplateCharges(ProgramEnrollment $registration, string $date, ?int $userId, string $fingerprint, int $confirmedCharges = 0): void
+    {
+        DB::transaction(function () use ($registration, $date, $userId, $fingerprint, $confirmedCharges) {
             $registration = ProgramEnrollment::whereKey($registration->id)->lockForUpdate()->firstOrFail();
             $registration->load('sessionProgram.program.feeTemplate.heads.feeHead');
             $template = $registration->sessionProgram?->program?->feeTemplate;
@@ -65,6 +79,9 @@ class StudentLedgerService
             }
             if (! $this->templateCanPost($template)) {
                 throw ValidationException::withMessages(['template' => 'The program fee template must contain fee heads with positive whole amounts.']);
+            }
+            if ($this->postedTemplateCharges($registration, $template) !== $confirmedCharges) {
+                throw ValidationException::withMessages(['confirm_repeat' => 'Fees from this template are already on the ledger. Review the ledger, then confirm that you want to charge them again.']);
             }
             foreach ($template->heads as $head) {
                 $this->postFeeCharge($registration, (int) $head->amount, $date, $head->feeHead->title, $userId);

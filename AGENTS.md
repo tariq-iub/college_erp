@@ -1,5 +1,17 @@
 # Project Guidance
 
+## Module Boundaries
+
+This is a live modular codebase. Preserve all existing functionality in every change, and keep each module independent so different developers can work on separate modules in parallel.
+
+- Keep every file for a feature inside the module that owns it, under `Modules/<Module>`: controllers, requests, models, services, providers, migrations, routes, views, and tests (`Modules/<Module>/tests`). Do not add module code to `app/`, `routes/`, `resources/`, or `database/`. Those folders hold only the shared core, such as users, media, support tickets, and the layouts.
+- Modules communicate only through each other's published interfaces. Put an interface in `Modules/<Module>/app/Contracts`, bind it in that module's service provider, and have other modules type-hint the interface. Accept and return plain values (IDs, strings, arrays, or simple objects), not Eloquent models.
+- Do not query another module's tables, use its models, or call its internal classes from new or modified code. If the interface you need does not exist, add a method to the owning module's contract.
+- Some existing code still crosses these boundaries. Do not extend it. Replace the crossing with a contract when a change touches that code and it can be done without altering behavior.
+- The shared core must not name module classes in new code. Let modules opt in by implementing an `App\Contracts` interface.
+
+## Interface and Behavior Standards
+
 Use Title Case for UI titles, headings, button labels, and navigation labels. Write labels such as **Add Record**, **University Listing**, and **Back to Programs**. Capitalize the first and last words and other major words. Keep short articles, conjunctions, and prepositions lowercase within a label where appropriate. Preserve acronyms and user-entered names as written. Use sentence case for explanatory text and validation messages.
 
 Use the Roles directory as the standard for data tables. Render directory and list tables with `<x-directory-table>`, place any search or header actions in its `tools` slot, and pass a paginator as `records` for record totals and pagination. Use Title Case column headings with `scope="col"`, right-aligned Actions with the existing `action-group` and `action-btn` classes, `<x-status-badge>` for record status, and `<x-directory-empty>` with the correct column count for empty results.

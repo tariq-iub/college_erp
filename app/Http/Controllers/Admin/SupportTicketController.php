@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Media;
 use App\Models\SupportTicket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SupportTicketController extends Controller
 {
@@ -49,6 +51,13 @@ class SupportTicketController extends Controller
         $ticket->load(['student', 'user', 'replies.user', 'replies.media', 'media']);
 
         return view('admin.support-tickets.show', compact('ticket'));
+    }
+
+    public function attachment(Media $media): StreamedResponse
+    {
+        SupportTicket::forAttachment($media);
+
+        return $media->inlineResponse();
     }
 
     public function reply(Request $request, SupportTicket $ticket): RedirectResponse

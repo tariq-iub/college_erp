@@ -116,9 +116,13 @@
                     </a>
                 </div>
                 <div class="card-body bg-light text-center">
+                    @if ($letter->isPdf())
+                        <iframe src="{{ $letter->url }}" title="Affiliation or renewal letter" class="w-100 rounded border bg-white" style="height: 85vh;"></iframe>
+                    @else
                     <a href="{{ $letter->url }}" target="_blank" rel="noopener" aria-label="Open letter image at full size">
                         <img src="{{ $letter->url }}" alt="Affiliation or renewal letter" class="img-fluid rounded border bg-white p-2" style="max-height: 85vh; width: auto;">
                     </a>
+                    @endif
                 </div>
             </section>
         @endif

@@ -16,7 +16,7 @@ Finance → Vendors manages suppliers and creates a dedicated liability account 
 
 Run the Finance migration and `MenuSeeder` and `RoleMenuSeeder` for existing installations. The Finance Officer, Administrator, and Super Admin seed roles receive the new menus; grant other roles explicitly. Existing posted student-ledger entries are retained, and the migration widens the journal entry type while preserving its immutability triggers. Expense and voucher numbers reset yearly and are limited to 9,999 per year. Expenses and payment vouchers are not automatically imported from legacy student-finance records.
 
-Add Fee Charge offers a manual entry or the registered program's fee template. Template heads are posted as separate balanced charges in one transaction after the server checks that the reviewed template has not changed. Every head must have a name and a positive whole amount within the ledger limit; templates containing zero or fractional amounts cannot be posted until corrected. Posting the template again creates another set of charges.
+Add Fee Charge offers a manual entry or the registered program's fee template. Template heads are posted as separate balanced charges in one transaction after the server checks that the reviewed template has not changed. Every head must have a name and a positive whole amount within the ledger limit; templates containing zero or fractional amounts cannot be posted until corrected. If any of the template's fee heads are already charged on the ledger, the form states how many charges exist and requires a confirmation before posting them again, for example for a later semester. The server compares the confirmed number with the ledger under the registration lock, so a repeated or stale submission is rejected.
 
 New ledger challans use a transactionally locked yearly number sequence in `YYYY0001` format, limited to 9,999 numbers per year. Existing challan numbers are retained, including in voucher previews and PDFs. The ledger migration must be applied before issuing new challans because it creates the sequence table.
 
@@ -40,7 +40,9 @@ Enrollment statuses are active, completed, dropped, and frozen. Package and chal
 
 ## Routes and current boundaries
 
-Challan routes use web, auth, and active-user middleware, but not menu-access middleware. Student Ledger, expense management, and bank routes also use menu-access middleware. `MenuSeeder` no longer creates fee-package or Fee Payments menus; cleanup migrations remove their grants and hide the retired entries for existing installations.
+All Finance routes use web, auth, active-user, and menu-access middleware. Staff need the Challan Directory menu to list, view, print, download, or delete challans, including the voucher links on Student Ledgers. Students use their own portal routes instead.
+
+Other modules read Finance facts through `Contracts\RegistrationFinance`, bound in the service provider: whether a registration has any charge, challan, or fee package, and whether session programs have registrations. `MenuSeeder` no longer creates fee-package or Fee Payments menus; cleanup migrations remove their grants and hide the retired entries for existing installations.
 
 Existing installations retain historical `fee_payments` data; fresh installations no longer create that table. A read-only guard checks legacy records when present to prevent deletion of paid challans and registrations. No legacy payments are migrated or removed automatically.
 
