@@ -4,9 +4,11 @@ namespace Modules\FinanceAccounting\Providers;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\FinanceAccounting\Contracts\ProvisionalRegistrations;
 use Modules\FinanceAccounting\Contracts\RegistrationFinance;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
 use Modules\FinanceAccounting\Observers\StudentLedgerObserver;
+use Modules\FinanceAccounting\Services\ProvisionalRegistrationService;
 use Modules\FinanceAccounting\Services\RegistrationFinanceService;
 
 class FinanceAccountingServiceProvider extends ServiceProvider
@@ -24,5 +26,6 @@ class FinanceAccountingServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(RegistrationFinance::class, RegistrationFinanceService::class);
+        $this->app->bind(ProvisionalRegistrations::class, ProvisionalRegistrationService::class);
     }
 }

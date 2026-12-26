@@ -12,6 +12,9 @@
         </x-slot:actions>
     </x-page-header>
     @include('partials.alerts')
+    @if($application && auth()->user()->canAccessRoute('admission-applications.show'))
+        <div class="alert alert-info" role="status">{{ $registration->status === 'pending' ? 'This registration becomes active when the admission is confirmed.' : 'This registration came from an admission application.' }} <a class="alert-link" href="{{ route('admission-applications.show', $application) }}">View Admission Application</a></div>
+    @endif
 
     <div class="row g-4">
         <div class="col-lg-4">

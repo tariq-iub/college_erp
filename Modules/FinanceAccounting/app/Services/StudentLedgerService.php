@@ -4,6 +4,7 @@ namespace Modules\FinanceAccounting\Services;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\DataLibrary\Models\FeeTemplate;
+use Modules\FinanceAccounting\Contracts\RegistrationFeePaid;
 use Modules\FinanceAccounting\Models\FeeChallan;
 use Modules\FinanceAccounting\Models\JournalEntry;
 use Modules\FinanceAccounting\Models\LedgerAccount;
@@ -130,6 +131,7 @@ class StudentLedgerService
             if ($amount > $this->balance($student)) throw ValidationException::withMessages(['challan' => 'The challan exceeds the current pending balance.']);
             $entry = $this->post(now()->toDateString(), 'Payment for '.$challan->challan_no, 'payment', $this->system('BANK-CASH'), $student, $amount, $userId, $challan);
             $challan->update(['journal_entry_id' => $entry->id, 'status' => 'paid', 'paid_amount' => $amount, 'paid_at' => now()]);
+            event(new RegistrationFeePaid($registration->id, $challan->challan_no));
         });
     }
 

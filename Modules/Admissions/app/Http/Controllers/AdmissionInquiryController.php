@@ -25,7 +25,7 @@ class AdmissionInquiryController extends Controller
         $programId = filter_var($request->input('program_id'), FILTER_VALIDATE_INT) ?: null;
 
         $inquiries = AdmissionInquiry::query()
-            ->with(['session', 'programs'])
+            ->with(['session', 'programs', 'applications'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($subQuery) use ($search) {
                     $subQuery->where('student_name', 'like', "%{$search}%")
@@ -105,7 +105,7 @@ class AdmissionInquiryController extends Controller
 
     public function show(AdmissionInquiry $admissionInquiry): View
     {
-        $admissionInquiry->load(['session', 'programs']);
+        $admissionInquiry->load(['session', 'programs', 'applications']);
 
         return view('admissions::admission-inquiries.show', compact('admissionInquiry'));
     }
