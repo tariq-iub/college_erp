@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\DataLibrary\Http\Controllers\AcademicMasterController;
 use Modules\Academics\Http\Controllers\AcademicSessionController;
+use Modules\Academics\Http\Controllers\AffiliationRecordController;
 use Modules\DataLibrary\Http\Controllers\FeeTemplateController;
 use Modules\Academics\Http\Controllers\SessionProgramController;
 use Modules\Academics\Http\Controllers\CourseController;
@@ -25,6 +26,9 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::get('study-plans', [StudyPlanController::class, 'index'])->name('study-plans.index');
     Route::get('study-plans/{sessionProgram}', [StudyPlanController::class, 'show'])->name('study-plans.show');
     Route::get('study-plans/{sessionProgram}/state', [StudyPlanController::class, 'current'])->name('study-plans.state');
+    Route::post('study-plans/{sessionProgram}/clone', [StudyPlanController::class, 'clonePlan'])->name('study-plans.clone');
+    Route::post('study-plans/{sessionProgram}/lock', [StudyPlanController::class, 'lock'])->name('study-plans.lock');
+    Route::delete('study-plans/{sessionProgram}/lock', [StudyPlanController::class, 'unlock'])->name('study-plans.unlock');
     Route::post('study-plans/{sessionProgram}/courses', [StudyPlanController::class, 'store'])->name('study-plans.courses.store');
     Route::put('study-plans/{sessionProgram}/order', [StudyPlanController::class, 'reorder'])->name('study-plans.order');
     Route::put('study-plans/{sessionProgram}/courses/{mapping}', [StudyPlanController::class, 'update'])->name('study-plans.courses.update');
@@ -33,6 +37,15 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::delete('study-plans/{sessionProgram}/courses/{mapping}/outline', [StudyPlanController::class, 'removeOutline'])->name('study-plans.outlines.destroy');
     Route::get('study-plans/{sessionProgram}/courses/{mapping}/outline', [StudyPlanController::class, 'preview'])->name('study-plans.outlines.show');
     Route::get('study-plans/{sessionProgram}/courses/{mapping}/outline/download', [StudyPlanController::class, 'download'])->name('study-plans.outlines.download');
+    Route::prefix('session-programs')->name('session-programs.affiliations.')->group(function () {
+        Route::get('affiliations/{affiliation}/letter/{media}', [AffiliationRecordController::class, 'letter'])->whereNumber(['affiliation', 'media'])->name('letter');
+        Route::get('{sessionProgram}/affiliations/create', [AffiliationRecordController::class, 'create'])->name('create');
+        Route::post('{sessionProgram}/affiliations', [AffiliationRecordController::class, 'store'])->name('store');
+        Route::get('{sessionProgram}/affiliations/{affiliation}/edit', [AffiliationRecordController::class, 'edit'])->whereNumber('affiliation')->name('edit');
+        Route::put('{sessionProgram}/affiliations/{affiliation}', [AffiliationRecordController::class, 'update'])->whereNumber('affiliation')->name('update');
+        Route::delete('{sessionProgram}/affiliations/{affiliation}', [AffiliationRecordController::class, 'destroy'])->whereNumber('affiliation')->name('destroy');
+        Route::post('{sessionProgram}/affiliations/{affiliation}/restore', [AffiliationRecordController::class, 'restore'])->whereNumber('affiliation')->name('restore');
+    });
     Route::get('/session-programs/{id}/letter/{media}', [SessionProgramController::class, 'letter'])->whereNumber(['id', 'media'])->name('session-programs.letter');
     Route::post('/session-programs/{id}/restore', [SessionProgramController::class, 'restore'])->name('session-programs.restore');
     Route::post('/sessions/{id}/restore', [AcademicSessionController::class, 'restore'])->name('sessions.restore');

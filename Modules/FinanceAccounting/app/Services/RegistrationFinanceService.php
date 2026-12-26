@@ -22,4 +22,14 @@ class RegistrationFinanceService implements RegistrationFinance
         return $sessionProgramIds !== []
             && ProgramEnrollment::withTrashed()->whereIn('session_program_id', $sessionProgramIds)->exists();
     }
+
+    public function occupiedSeats(array $sessionProgramIds): array
+    {
+        if ($sessionProgramIds === []) return [];
+
+        $counts = ProgramEnrollment::whereIn('session_program_id', $sessionProgramIds)->where('status', '!=', 'dropped')
+            ->groupBy('session_program_id')->selectRaw('session_program_id, COUNT(*) AS seats')->pluck('seats', 'session_program_id');
+
+        return collect($sessionProgramIds)->mapWithKeys(fn ($id) => [$id => (int) ($counts[$id] ?? 0)])->all();
+    }
 }

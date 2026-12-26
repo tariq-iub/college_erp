@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Academics\Contracts\ProgramCatalog;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\CatalogProgram;
+use Modules\Academics\Models\SessionProgram;
 
 class ProgramCatalogService implements ProgramCatalog
 {
@@ -29,6 +30,11 @@ class ProgramCatalogService implements ProgramCatalog
         return CatalogProgram::withTrashed()->whereIn('id', $programIds)->get(['id', 'code', 'title'])
             ->mapWithKeys(fn (CatalogProgram $program) => [$program->id => $program->code ?: $program->title])
             ->all();
+    }
+
+    public function lockSeatLimit(int $sessionProgramId): ?int
+    {
+        return SessionProgram::withTrashed()->whereKey($sessionProgramId)->lockForUpdate()->firstOrFail()->allowed_seats ?: null;
     }
 
     public function sessionNames(array $sessionIds): array

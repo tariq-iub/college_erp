@@ -57,6 +57,7 @@
                             <th scope="col">#</th>
                             <th scope="col">Session Name</th>
                             <th scope="col">Code</th>
+                            <th scope="col">Intake</th>
                             <th scope="col">Start Date</th>
                             <th scope="col">End Date</th>
                             <th scope="col">Current</th>
@@ -71,6 +72,7 @@
                             <td>{{ $sessions->firstItem() + $loop->index }}</td>
                             <td>{{ $session->name }}</td>
                             <td>{{ $session->code }}</td>
+                            <td>{{ \Modules\Academics\Models\AcademicSession::INTAKE_TYPES[$session->intake_type] ?? '—' }}</td>
 
                             <td>
                                 {{ $session->start_date?->format(setting('date_format', 'd-m-Y')) ?? '-' }}
@@ -119,7 +121,7 @@
                             </td>
                         </tr>
                     @empty
-                        <x-directory-empty columns="8" title="No Academic Sessions Found" icon="ti-calendar-off" />
+                        <x-directory-empty columns="9" title="No Academic Sessions Found" icon="ti-calendar-off" />
                     @endforelse
                     </tbody>
     </x-directory-table>

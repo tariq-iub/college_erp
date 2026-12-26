@@ -32,6 +32,14 @@
                                 value="{{ $search ?? '' }}"
                         >
                     </div>
+                    <div>
+                        <select name="affiliation" class="form-select" aria-label="Affiliation">
+                            <option value="">All Affiliations</option>
+                            @foreach (['renewal_due' => 'Renewal Due', 'expired' => 'Expired', 'none' => 'No Approval Recorded'] as $value => $label)
+                                <option value="{{ $value }}" @selected($affiliation === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="col-auto">
                         @if(request()->boolean('show_deleted'))<input type="hidden" name="show_deleted" value="1">@endif
                         <button type="submit" class="btn btn-primary"><i class="ti ti-search me-2" aria-hidden="true"></i>Search</button>
@@ -43,7 +51,7 @@
             <tr>
                 <th scope="col">Program</th>
                 <th scope="col">Affiliated University</th>
-                <th scope="col" class="text-center">Allowed Seats</th>
+                <th scope="col" class="text-center">Seats Filled</th>
                 <th scope="col">Letter</th>
                 <th scope="col">Status</th>
                 <th scope="col" class="text-end">Actions</th>
@@ -65,10 +73,16 @@
                         @if ($universityDetails = ($item->university?->address ?: $item->university?->website))
                             <span class="d-block small text-muted">{{ $universityDetails }}</span>
                         @endif
+                        @if ($record = $item->currentAffiliation)
+                            <span class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                <x-status-badge :active="$record->badge()" :label="Str::headline($record->state())" />
+                                @if ($record->valid_until)<span class="small text-muted">Until {{ format_date($record->valid_until) }}</span>@endif
+                            </span>
+                        @endif
                     </td>
-                    <td class="text-center">{{ $item->allowed_seats }}</td>
+                    <td @class(['text-center', 'text-danger fw-bold' => $item->allowed_seats && $occupiedSeats[$item->id] > $item->allowed_seats])>{{ $occupiedSeats[$item->id] }} / {{ $item->allowed_seats }}</td>
                     <td>
-                        @if ($letter = $item->media->first())
+                        @if ($letter = $item->getFirstMedia())
                             <button type="button" class="p-0 border rounded bg-white"
                                     data-bs-toggle="modal" data-bs-target="#letter-modal-{{ $item->id }}"
                                     aria-label="View letter for {{ $item->program->title ?? 'session program' }}">
@@ -115,7 +129,7 @@
         </x-directory-table>
 
         @foreach ($sessionPrograms as $item)
-            @if ($letter = $item->media->first())
+            @if ($letter = $item->getFirstMedia())
                 <div class="modal fade" id="letter-modal-{{ $item->id }}" tabindex="-1"
                      aria-labelledby="letter-title-{{ $item->id }}" aria-hidden="true">
                     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">

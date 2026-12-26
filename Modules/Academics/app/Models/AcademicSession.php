@@ -9,9 +9,12 @@ class AcademicSession extends Model
 {
     use SoftDeletes;
 
+    public const INTAKE_TYPES = ['fall' => 'Fall', 'spring' => 'Spring', 'summer' => 'Summer', 'annual' => 'Annual'];
+
     protected $fillable = [
         'name',
         'code',
+        'intake_type',
         'start_date',
         'end_date',
         'is_current',

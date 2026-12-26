@@ -40,6 +40,11 @@
                 </div>
 
                 <div class="col-md-6">
+                    <label class="text-muted">Intake Type</label>
+                    <h6>{{ \Modules\Academics\Models\AcademicSession::INTAKE_TYPES[$academicSession->intake_type] ?? 'Not Set' }}</h6>
+                </div>
+
+                <div class="col-md-6">
                     <label class="text-muted">Start Date</label>
                     <h6>{{ $academicSession->start_date?->format(setting('date_format', 'd-m-Y')) ?? 'Not Set' }}</h6>
                 </div>

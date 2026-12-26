@@ -42,7 +42,7 @@ Enrollment statuses are active, completed, dropped, and frozen. Package and chal
 
 All Finance routes use web, auth, active-user, and menu-access middleware. Staff need the Challan Directory menu to list, view, print, download, or delete challans, including the voucher links on Student Ledgers. Students use their own portal routes instead.
 
-Other modules read Finance facts through `Contracts\RegistrationFinance`, bound in the service provider: whether a registration has any charge, challan, or fee package, and whether session programs have registrations. `MenuSeeder` no longer creates fee-package or Fee Payments menus; cleanup migrations remove their grants and hide the retired entries for existing installations.
+Other modules read Finance facts through `Contracts\RegistrationFinance`, bound in the service provider: whether a registration has any charge, challan, or fee package, whether session programs have registrations, and how many seats those registrations fill. `MenuSeeder` no longer creates fee-package or Fee Payments menus; cleanup migrations remove their grants and hide the retired entries for existing installations.
 
 Existing installations retain historical `fee_payments` data; fresh installations no longer create that table. A read-only guard checks legacy records when present to prevent deletion of paid challans and registrations. No legacy payments are migrated or removed automatically.
 

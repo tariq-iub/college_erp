@@ -52,11 +52,12 @@ class AcademicSessionTest extends TestCase
         $this->put(route('session-programs.update', $link), $data)->assertRedirect();
         $this->assertSame($first->id, $link->media()->firstOrFail()->id);
         $this->put(route('session-programs.update', $link), $data + ['letter' => UploadedFile::fake()->image('second.png')])->assertRedirect();
-        $second = $link->media()->firstOrFail();
+        $second = $link->getFirstMedia();
         $this->assertNotSame($first->id, $second->id);
-        Storage::disk('media_private')->assertMissing($first->file_name);
+        // The replaced letter stays available as history.
+        Storage::disk('media_private')->assertExists($first->file_name);
         Storage::disk('media_private')->assertExists($second->file_name);
-        $this->assertSame(1, $link->media()->count());
+        $this->assertSame(2, $link->media()->count());
         $this->delete(route('session-programs.destroy', $link))->assertRedirect();
         // Session programs are soft deleted, so the letter stays available for a restore.
         $this->assertSoftDeleted($link);

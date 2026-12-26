@@ -29,6 +29,14 @@ interface ProgramCatalog
     public function programLabels(array $programIds): array;
 
     /**
+     * Lock an offering and return its seat limit, or null when none is set.
+     *
+     * Call this first in the transaction that adds a registration, so that two
+     * registrations cannot both take the last seat.
+     */
+    public function lockSeatLimit(int $sessionProgramId): ?int;
+
+    /**
      * Session names keyed by ID, including deleted sessions.
      *
      * @param  array<int, int>  $sessionIds

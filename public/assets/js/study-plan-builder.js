@@ -55,7 +55,7 @@
             const controls=node('div','d-flex align-items-center gap-2 mt-2'); const semester=selectSemester(1,`Semester for ${course.code}`);
             const add=node('button','btn btn-sm btn-outline-primary text-nowrap','+'); add.type='button'; add.title='Add Course'; add.setAttribute('aria-label',`Add ${course.code}`);
             add.addEventListener('click',()=>mutate(config.routes.add,'POST',{course_id:course.id,semester_number:Number(semester.value)},'Course assigned.'));
-            controls.append(semester,add); card.append(controls); pool.append(card);
+            semester.disabled=add.disabled=state.locked; controls.append(semester,add); card.append(controls); pool.append(card);
         });
     }
     function currentOrder() {
@@ -97,7 +97,7 @@
             files.append(preview,download,remove); attachment.append(files);
         }
         card.append(attachment);
-        const remove=node('button','btn btn-sm btn-outline-danger mt-3','Remove Course'); remove.type='button'; remove.addEventListener('click',async()=>{const result=await Swal.fire({titleText:'Remove Course?',text:'The course and its uploaded outline will be removed from this study plan.',icon:'warning',showCancelButton:true,confirmButtonText:'Remove Course',cancelButtonText:'Cancel'});if(result.isConfirmed)mutate(url('remove',mapping.id),'DELETE',undefined,'Course removed.');}); card.append(remove);
+        const remove=node('button','btn btn-sm btn-outline-danger mt-3','Remove Course'); remove.type='button'; [cat,move,check,note,save,remove].forEach(control=>{control.disabled=state.locked;}); remove.addEventListener('click',async()=>{const result=await Swal.fire({titleText:'Remove Course?',text:'The course and its uploaded outline will be removed from this study plan.',icon:'warning',showCancelButton:true,confirmButtonText:'Remove Course',cancelButtonText:'Cancel'});if(result.isConfirmed)mutate(url('remove',mapping.id),'DELETE',undefined,'Course removed.');}); card.append(remove);
         return card;
     }
     function renderWorkspace() {
@@ -109,13 +109,13 @@
             const toggle=node('button','btn btn-sm btn-outline-secondary','Collapse'); toggle.type='button'; toggle.dataset.bsToggle='collapse'; toggle.dataset.bsTarget=`#semester-body-${semester}`; toggle.setAttribute('aria-controls',`semester-body-${semester}`); toggle.setAttribute('aria-expanded','true'); header.append(heading,toggle);
             const body=node('div','collapse show'); body.id=`semester-body-${semester}`; const inner=node('div','card-body'); inner.append(node('p','small text-secondary',`${countLabel(items.length, 'Course', 'Courses')} · ${countLabel(theory+lab, 'Credit', 'Credits')} (${theory} Theory + ${lab} Lab)`));
             const list=node('div','rounded bg-light p-2'); list.dataset.semesterList=semester; list.setAttribute('aria-label',`Semester ${semester} Courses`); list.style.minHeight='64px'; items.forEach(item=>list.append(cardFor(item))); inner.append(list); body.append(inner); panel.append(header,body); column.append(panel); workspace.append(column);
-            if (window.Sortable) sortables.push(Sortable.create(list,{group:{name:'study-courses',pull:true,put:true},animation:150,handle:'.drag-handle',onAdd:event=>{if(event.item.dataset.poolCourse)mutate(config.routes.add,'POST',{course_id:Number(event.item.dataset.poolCourse),semester_number:semester},'Course assigned.');},onEnd:event=>{if(event.item.dataset.mappingId)mutate(config.routes.order,'PUT',{items:currentOrder()},'Course order saved.');}}));
+            if (window.Sortable) sortables.push(Sortable.create(list,{group:{name:'study-courses',pull:true,put:true},animation:150,disabled:state.locked,handle:'.drag-handle',onAdd:event=>{if(event.item.dataset.poolCourse)mutate(config.routes.add,'POST',{course_id:Number(event.item.dataset.poolCourse),semester_number:semester},'Course assigned.');},onEnd:event=>{if(event.item.dataset.mappingId)mutate(config.routes.order,'PUT',{items:currentOrder()},'Course order saved.');}}));
         }
     }
     function render() {
         sortables.forEach(sortable=>sortable.destroy()); sortables=[];
         renderSummary(); renderPool(); renderWorkspace();
-        if(window.Sortable) sortables.push(Sortable.create(pool,{group:{name:'study-courses',pull:'clone',put:false},sort:false,animation:150,handle:'.drag-handle'}));
+        if(window.Sortable) sortables.push(Sortable.create(pool,{group:{name:'study-courses',pull:'clone',put:false},sort:false,disabled:state.locked,animation:150,handle:'.drag-handle'}));
     }
     search.addEventListener('input',()=>{sortables.forEach(sortable=>sortable.destroy());sortables=[];render();});
     document.querySelectorAll('[data-pool-filter]').forEach(button=>button.addEventListener('click',()=>{filter=button.dataset.poolFilter; document.querySelectorAll('[data-pool-filter]').forEach(item=>{const active=item===button; item.classList.toggle('btn-primary',active); item.classList.toggle('btn-outline-primary',!active); item.setAttribute('aria-pressed',String(active));});render();}));
