@@ -10,6 +10,6 @@ class LedgerTemplateChargeRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['entry_date' => ['required', 'date'], 'template_fingerprint' => ['required', 'string', 'size:64']];
+        return ['entry_date' => ['required', 'date'], 'template_fingerprint' => ['required', 'string', 'size:64'], 'confirm_repeat' => ['nullable', 'integer', 'min:1']];
     }
 }

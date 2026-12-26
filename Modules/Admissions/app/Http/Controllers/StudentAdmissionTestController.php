@@ -5,13 +5,15 @@ namespace Modules\Admissions\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Modules\Academics\Contracts\ProgramCatalog;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Admissions\Models\Student;
+use Modules\Admissions\Models\StudentAdmissionTest;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StudentAdmissionTestController extends Controller
 {
-    public function index(Request $request, Student $student)
+    public function index(Request $request, Student $student, ProgramCatalog $catalog)
     {
         $student->load(['media', 'registrations' => fn ($q) => $q->latest('id'), 'registrations.sessionProgram.program', 'registrations.sessionProgram.academicSession']);
         $results = $student->admissionTests()->with(['media', 'program', 'academicSession'])->reorder()->orderByDesc('test_date')->orderByDesc('id')->get();
@@ -31,7 +33,7 @@ class StudentAdmissionTestController extends Controller
         $sessions = AcademicSession::orderByDesc('id')->get();
         $selectedSessionId = old('academic_session_id', $testRecord?->academic_session_id);
         $selectedProgramId = old('session_program_id', $testRecord?->session_program_id);
-        $sessionPrograms = $selectedSessionId ? $this->programs((int) $selectedSessionId) : collect();
+        $sessionPrograms = $selectedSessionId ? $catalog->programsForSession((int) $selectedSessionId) : collect();
         $registration = $student->registrations->first();
         return view('admissions::test-marks.edit', compact('student', 'registration', 'results', 'resultData', 'testRecord', 'sessions', 'selectedSessionId', 'selectedProgramId', 'sessionPrograms'));
     }
@@ -61,6 +63,11 @@ class StudentAdmissionTestController extends Controller
         return redirect()->route('students.test-marks', $student)->with('success', 'Test result deleted successfully.');
     }
 
+    public function resultCard(int $test, int $media): StreamedResponse
+    {
+        return StudentAdmissionTest::findOrFail($test)->media()->findOrFail($media)->inlineResponse();
+    }
+
     private function validated(Request $request): array
     {
         $data = $request->validate([
@@ -74,12 +81,5 @@ class StudentAdmissionTestController extends Controller
         unset($data['result_card']);
         $data['status'] = $data['status'] ?? 'pending';
         return $data;
-    }
-
-    private function programs(int $sessionId)
-    {
-        return DB::table('academic_sessions as s')->join('session_programs as sp', 's.id', '=', 'sp.academic_session_id')
-            ->join('programs as p', 'p.id', '=', 'sp.program_id')->where('s.id', $sessionId)
-            ->where('s.is_active', 1)->where('p.is_active', 1)->select('p.id', 'p.code', 'p.title')->orderBy('p.id')->get();
     }
 }

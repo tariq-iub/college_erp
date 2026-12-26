@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Contracts\HasPrivateMedia;
 use App\Models\Media;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Http\UploadedFile;
@@ -25,7 +26,7 @@ trait HasMedia
     public function getFirstMediaPath(?string $collection = null): string
     {
         $media = $this->getFirstMedia($collection);
-        return $media ? Storage::disk('media')->path($media->file_name) : '';
+        return $media ? $media->storage()->path($media->file_name) : '';
     }
 
     public function getFirstMedia(?string $collection = null): ?Media
@@ -37,14 +38,16 @@ trait HasMedia
 
     public function addMedia(UploadedFile $file, ?string $collection = null): Media
     {
-        $disk = Storage::disk('media');
+        $private = $this instanceof HasPrivateMedia;
+        $diskName = $private ? Media::PRIVATE_DISK : Media::PUBLIC_DISK;
+        $disk = Storage::disk($diskName);
         $collection ??= $this->defaultMediaCollection ?? 'default';
         $filename = $file->hashName();
         $size = $file->getSize();
-        $file->storeAs('', $filename, 'media');
+        $file->storeAs('', $filename, $diskName);
 
         try {
-            $media = DB::transaction(function () use ($disk, $filename, $size, $collection) {
+            $media = DB::transaction(function () use ($disk, $private, $diskName, $filename, $size, $collection) {
                 $single = in_array($collection, $this->singleMediaCollections ?? [], true);
                 $old = collect();
                 if ($single) {
@@ -52,15 +55,15 @@ trait HasMedia
                     $old = $this->media()->where('collection_name', $collection)->get();
                 }
                 $media = $this->media()->create([
+                    ...($private ? ['disk' => $diskName] : []),
                     'file_name' => $filename,
-                    'file_path' => $disk->url($filename),
+                    'file_path' => $private ? $filename : $disk->url($filename),
                     'size' => $size,
                     'collection_name' => $collection,
                 ]);
                 if ($single && $old->isNotEmpty()) {
                     $this->media()->whereIn('id', $old->modelKeys())->delete();
-                    $files = $old->pluck('file_name')->all();
-                    DB::afterCommit(fn () => $disk->delete($files));
+                    DB::afterCommit(fn () => $old->each->deleteFile());
                 }
                 return $media;
             });
@@ -75,9 +78,8 @@ trait HasMedia
     public function deleteMedia(int $mediaId): ?bool
     {
         $media = $this->media()->findOrFail($mediaId);
-        $disk = Storage::disk('media');
-        if ($disk->exists($media->file_name)) {
-            $disk->delete($media->file_name);
+        if ($media->storage()->exists($media->file_name)) {
+            $media->deleteFile();
         }
 
         return $media->delete();

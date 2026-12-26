@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\CatalogProgram;
 use Modules\DataLibrary\Models\ProgramLevel;
+use Modules\DataLibrary\Models\University;
 use Modules\Academics\Models\SessionProgram;
 use Modules\IdentityAccess\Models\Menu;
 use Modules\IdentityAccess\Models\Role;
@@ -22,7 +23,7 @@ class AcademicSessionTest extends TestCase
 
     public function test_optional_letter_can_be_uploaded_previewed_and_replaced(): void
     {
-        Storage::fake('media');
+        Storage::fake('media_private');
         $this->seed(AcademicsMenuSeeder::class);
         $user = User::factory()->create();
         $role = Role::create(['name' => 'Manager', 'slug' => 'manager', 'is_active' => true]);
@@ -32,15 +33,16 @@ class AcademicSessionTest extends TestCase
         $level = ProgramLevel::create(['name' => 'Degree']);
         $program = CatalogProgram::create(['title' => 'Science', 'program_level_id' => $level->id]);
         $session = AcademicSession::create(['name' => 'Spring', 'code' => 'S1']);
-        $data = ['academic_session_id' => $session->id, 'program_id' => $program->id, 'is_active' => 1];
+        $university = University::create(['name' => 'Test University']);
+        $data = ['academic_session_id' => $session->id, 'program_id' => $program->id, 'university_id' => $university->id, 'allowed_seats' => 50, 'is_active' => 1];
 
-        $this->get(route('session-programs.create'))->assertOk()->assertSee('Letter Image');
-        $this->post(route('session-programs.store'), $data + ['letter' => UploadedFile::fake()->create('invalid.pdf', 10, 'application/pdf')])
+        $this->get(route('session-programs.create'))->assertOk()->assertSee('Letter File');
+        $this->post(route('session-programs.store'), $data + ['letter' => UploadedFile::fake()->create('invalid.txt', 10, 'text/plain')])
             ->assertSessionHasErrors('letter');
         $this->post(route('session-programs.store'), $data + ['letter' => UploadedFile::fake()->image('first.jpg')])->assertRedirect();
         $link = SessionProgram::firstOrFail();
         $first = $link->media()->firstOrFail();
-        Storage::disk('media')->assertExists($first->file_name);
+        Storage::disk('media_private')->assertExists($first->file_name);
         $this->get(route('session-programs.index'))->assertOk()
             ->assertSee('Letter')
             ->assertSee('letter-modal-'.$link->id)
@@ -52,12 +54,13 @@ class AcademicSessionTest extends TestCase
         $this->put(route('session-programs.update', $link), $data + ['letter' => UploadedFile::fake()->image('second.png')])->assertRedirect();
         $second = $link->media()->firstOrFail();
         $this->assertNotSame($first->id, $second->id);
-        Storage::disk('media')->assertMissing($first->file_name);
-        Storage::disk('media')->assertExists($second->file_name);
+        Storage::disk('media_private')->assertMissing($first->file_name);
+        Storage::disk('media_private')->assertExists($second->file_name);
         $this->assertSame(1, $link->media()->count());
         $this->delete(route('session-programs.destroy', $link))->assertRedirect();
-        Storage::disk('media')->assertMissing($second->file_name);
-        $this->assertDatabaseMissing('media', ['id' => $second->id]);
+        // Session programs are soft deleted, so the letter stays available for a restore.
+        $this->assertSoftDeleted($link);
+        Storage::disk('media_private')->assertExists($second->file_name);
     }
 
     public function test_reseeding_moves_existing_academic_sessions_and_preserves_access(): void
@@ -103,7 +106,8 @@ class AcademicSessionTest extends TestCase
         $this->get(route('sessions.show', $session))->assertOk();
         $this->get(route('sessions.edit', $session))->assertOk();
         $this->get(route('session-programs.create'))->assertOk()->assertSee('Computer Science');
-        $assignment = ['academic_session_id' => $session->id, 'program_id' => $program->id, 'is_active' => 1];
+        $university = University::create(['name' => 'Test University']);
+        $assignment = ['academic_session_id' => $session->id, 'program_id' => $program->id, 'university_id' => $university->id, 'allowed_seats' => 50, 'is_active' => 1];
         $this->post(route('session-programs.store'), $assignment)->assertRedirect(route('session-programs.index'));
         $this->post(route('session-programs.store'), $assignment)->assertSessionHasErrors('program_id');
         $link = SessionProgram::firstOrFail();

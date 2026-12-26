@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Modules\Academics\Models\SessionProgram;
 use Modules\Admissions\Models\Student;
+use Modules\FinanceAccounting\Contracts\RegistrationFinance;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
 
 class StudentRegistrationController extends Controller
@@ -51,10 +52,15 @@ class StudentRegistrationController extends Controller
         return $data;
     }
     public function store(Request $request) { $registration = DB::transaction(fn () => ProgramEnrollment::create($this->validated($request))); return redirect()->route('registrations.show', $registration)->with('success', 'Student registered successfully.'); }
-    public function update(Request $request, ProgramEnrollment $registration) {
+    public function update(Request $request, ProgramEnrollment $registration, RegistrationFinance $finance) {
         $data = $this->validated($request, $registration);
-        if ($registration->feePackage()->withTrashed()->exists() && ($registration->student_id != $data['student_id'] || $registration->session_program_id != $data['session_program_id'])) return back()->withInput()->with('error', 'Student and program cannot be changed after a fee package is assigned.');
-        $registration->update($data); return redirect()->route('registrations.show', $registration)->with('success', 'Student registration updated successfully.');
+        $updated = DB::transaction(function () use ($registration, $data, $finance) {
+            $moves = $registration->student_id != $data['student_id'] || $registration->session_program_id != $data['session_program_id'];
+            if ($moves && $finance->hasFinancialActivity($registration->id)) return false;
+            return $registration->update($data);
+        });
+        if (! $updated) return back()->withInput()->with('error', 'Student and program cannot be changed after fees, challans, or a fee package have been recorded for this registration.');
+        return redirect()->route('registrations.show', $registration)->with('success', 'Student registration updated successfully.');
     }
     public function destroy(ProgramEnrollment $registration) {
         if ($registration->hasRecordedPayments()) return back()->with('error', 'Cannot delete a registration that already has recorded fee payments.');

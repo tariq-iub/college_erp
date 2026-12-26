@@ -11,6 +11,8 @@ use Modules\Admissions\Models\Student;
 use Modules\DataLibrary\Models\Institution;
 use Modules\FinanceAccounting\Models\Bank;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
+use Modules\IdentityAccess\Models\Menu;
+use Modules\IdentityAccess\Models\Role;
 use Tests\TestCase;
 
 class FeeVoucherTest extends TestCase
@@ -29,7 +31,11 @@ class FeeVoucherTest extends TestCase
         $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => SessionProgram::firstOrFail()->id, 'college_roll_number' => 'COL-0123', 'enrollment_date' => '2026-12-01', 'status' => 'active']);
         $challan = $enrollment->challans()->create(['challan_no' => 'CH-TEST', 'issue_date' => '2026-12-01', 'due_date' => '2026-12-10', 'subtotal' => 10000, 'fine_amount' => 500, 'total_amount' => 10500, 'paid_amount' => 0, 'status' => 'unpaid']);
         $challan->items()->create(['description' => 'First Installment', 'amount' => 10000]);
-        $this->actingAs(User::factory()->create());
+        $user = User::factory()->create();
+        $role = Role::create(['name' => 'Cashier', 'slug' => 'cashier', 'is_active' => true]);
+        $role->menus()->attach(Menu::firstOrCreate(['slug' => 'challans'], ['name' => 'Challan Directory', 'route_name' => 'challans.index', 'route_pattern' => 'challans.*', 'is_active' => true]));
+        $user->roles()->attach($role);
+        $this->actingAs($user);
         $print = $this->get(route('challans.print', $challan));
         $print->assertOk()->assertSee("Bank's Copy")->assertSee("College's Copy")->assertSee("Student's Copy")->assertSee('CH-TEST')->assertSee('Example College')->assertSee('Example Bank')->assertDontSee('Inactive Bank')->assertSee('AC-0123')->assertSee('Ayesha Khan')->assertSee('COL-0123')->assertSee('First Installment')->assertSee('10,500.00')->assertSee('data:image/png;base64,', false)->assertSee('id="include-fine"', false);
         $print->assertDontSee('class="status-stamp ', false);

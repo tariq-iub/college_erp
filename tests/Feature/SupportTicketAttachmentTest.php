@@ -64,7 +64,7 @@ class SupportTicketAttachmentTest extends TestCase
 
     public function test_student_can_create_ticket_with_attachment_stored_through_has_media(): void
     {
-        Storage::fake('media');
+        Storage::fake('media_private');
         [$user] = $this->studentUser();
 
         $response = $this->actingAs($user)->post(route('student.tickets.store'), $this->ticketPayload([
@@ -77,7 +77,7 @@ class SupportTicketAttachmentTest extends TestCase
         $media = $ticket->getFirstMedia('attachments');
         $this->assertNotNull($media);
         $this->assertSame('attachments', $media->collection_name);
-        Storage::disk('media')->assertExists($media->file_name);
+        Storage::disk('media_private')->assertExists($media->file_name);
         $this->assertDatabaseHas('media', [
             'model_type' => SupportTicket::class,
             'model_id' => $ticket->id,
@@ -93,7 +93,7 @@ class SupportTicketAttachmentTest extends TestCase
 
     public function test_attachment_validation_rejects_invalid_type_and_oversized_file_with_friendly_messages(): void
     {
-        Storage::fake('media');
+        Storage::fake('media_private');
         [$user] = $this->studentUser();
 
         $this->actingAs($user)->post(route('student.tickets.store'), $this->ticketPayload([
@@ -110,7 +110,7 @@ class SupportTicketAttachmentTest extends TestCase
 
     public function test_attachment_size_limit_is_strict_two_megabytes(): void
     {
-        Storage::fake('media');
+        Storage::fake('media_private');
         [$user] = $this->studentUser();
 
         $this->actingAs($user)->post(route('student.tickets.store'), $this->ticketPayload([
@@ -126,7 +126,7 @@ class SupportTicketAttachmentTest extends TestCase
 
     public function test_student_ticket_listing_shows_attachment_column_and_preview_modal(): void
     {
-        Storage::fake('media');
+        Storage::fake('media_private');
         [$user] = $this->studentUser();
 
         $this->actingAs($user)->post(route('student.tickets.store'), $this->ticketPayload([
@@ -154,7 +154,7 @@ class SupportTicketAttachmentTest extends TestCase
 
     public function test_ticket_can_be_created_without_an_attachment(): void
     {
-        Storage::fake('media');
+        Storage::fake('media_private');
         [$user] = $this->studentUser();
 
         $this->actingAs($user)->post(route('student.tickets.store'), $this->ticketPayload())->assertRedirect();
@@ -166,7 +166,7 @@ class SupportTicketAttachmentTest extends TestCase
 
     public function test_student_and_admin_ticket_pages_display_the_attachment(): void
     {
-        Storage::fake('media');
+        Storage::fake('media_private');
         $this->seed(MenuSeeder::class);
         [$studentUser] = $this->studentUser();
 
@@ -201,7 +201,7 @@ class SupportTicketAttachmentTest extends TestCase
 
     public function test_admin_can_reply_with_attachment_update_status_and_see_conversation(): void
     {
-        Storage::fake('media');
+        Storage::fake('media_private');
         $this->seed(MenuSeeder::class);
         [$studentUser] = $this->studentUser();
         $adminRole = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);
@@ -263,7 +263,7 @@ class SupportTicketAttachmentTest extends TestCase
 
     public function test_admin_reply_attachment_validation_rejects_invalid_and_oversized_files(): void
     {
-        Storage::fake('media');
+        Storage::fake('media_private');
         $this->seed(MenuSeeder::class);
         [$studentUser] = $this->studentUser();
         $adminRole = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);

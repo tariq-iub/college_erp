@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Modules\Academics\Models\AcademicSession;
-use Modules\Academics\Models\SessionProgram;
+use Modules\Academics\Contracts\ProgramCatalog;
 use Modules\Admissions\Models\Student;
-use Modules\Admissions\Models\StudentAdmissionTest;
+use Modules\Admissions\Models\StudentAcademic;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -48,33 +48,18 @@ class StudentDirectoryController extends Controller
         ]);
     }
 
-    public function show($id)
+    public function show($id, ProgramCatalog $catalog)
     {
         $student = Student::with(['media', 'academics.media', 'addresses'])->findOrFail($id);
         $cities = DB::table('mis_cities')->pluck('title', 'id');
         $student->religion_title = DB::table('religions')->where('id', $student->religion_id)->value('title');
         $student->domicile_title = DB::table('mis_cities')->where('id', $student->domicile)->value('title');
         // get admission test records for the student
-        $tests_history = DB::table('student_admission_tests as t')
-            ->join('academic_sessions as sess', 'sess.id', '=', 't.academic_session_id')
-            ->join('session_programs as sp', 'sp.id', '=', 't.session_program_id')
-            ->join('programs as p', 'p.id', '=', 'sp.program_id')
-            ->where('t.student_id', $id)
-            ->select([
-                't.id',
-                'sess.name as session_title',
-                'p.code as session_programs',
-                't.test_title',
-                't.roll_no',
-                't.obtained_marks',
-                't.total_marks',
-                't.status',
-                't.test_date',
-            ])
-            ->orderBy('t.id', 'desc')
-            ->get();
+        $tests_history = $student->admissionTests()->reorder()->orderByDesc('id')->get();
+        $sessionNames = $catalog->sessionNames($tests_history->pluck('academic_session_id')->filter()->unique()->all());
+        $programLabels = $catalog->programLabels($tests_history->pluck('session_program_id')->filter()->unique()->all());
         $testCount = $tests_history->count();
-        return view('admissions::students.show', compact('student', 'cities', 'tests_history', 'testCount'));
+        return view('admissions::students.show', compact('student', 'cities', 'tests_history', 'testCount', 'sessionNames', 'programLabels'));
     }
 
 
@@ -319,7 +304,7 @@ class StudentDirectoryController extends Controller
             (object) ['id' => 5, 'title' => 'Other'],
         ]);
     }
-    public function getSessionProgramsBySession(Request $request)
+    public function getSessionProgramsBySession(Request $request, ProgramCatalog $catalog)
     {
         $sessionId = (int) $request->query('academic_session_id');
 
@@ -327,48 +312,15 @@ class StudentDirectoryController extends Controller
             return response()->json([]);
         }
 
-        $programs = $this->querySessionPrograms($sessionId)->map(function ($program) {
-            $title = $program->name
-                ?? $program->title
-                ?? ($program->program->name ?? null)
-                ?? ('Session Program #' . $program->id);
-
-            return [
-                'id' => $program->id,
-                'name' => $title,
-            ];
-        })->values();
+        $programs = $catalog->programsForSession($sessionId)
+            ->map(fn ($program) => ['id' => $program->id, 'name' => $program->title])
+            ->values();
 
         return response()->json($programs);
     }
-    protected function querySessionPrograms(int $sessionId)
+
+    public function academicDocument(int $academic, int $media): StreamedResponse
     {
-        return DB::table('academic_sessions as s')
-            ->join('session_programs as sp', 's.id', '=', 'sp.academic_session_id')
-            ->join('programs as p', 'p.id', '=', 'sp.program_id')
-            ->where('s.id', $sessionId)
-            ->where('s.is_active', 1)
-            ->where('p.is_active', 1)
-            ->select(
-                'p.id',
-                'p.code',
-                'p.title'
-            )->orderBy('p.id')->get();
+        return StudentAcademic::findOrFail($academic)->media()->findOrFail($media)->inlineResponse();
     }
-    protected function querySessionPrograms_old(int $sessionId)
-    {
-
-        $query = SessionProgram::query();
-        $table = (new SessionProgram())->getTable();
-
-        if (Schema::hasColumn($table, 'academic_session_id')) {
-            $query->where('academic_session_id', $sessionId);
-        } elseif (Schema::hasColumn($table, 'session_id')) {
-            $query->where('session_id', $sessionId);
-        }
-
-        return $query->orderBy('id')->get();
-    }
-
 }
-

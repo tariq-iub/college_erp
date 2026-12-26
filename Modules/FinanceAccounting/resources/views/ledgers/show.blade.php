@@ -51,6 +51,15 @@
                             <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th scope="col">Fee Head</th><th scope="col" class="text-end">Amount</th></tr></thead><tbody>
                                 @foreach ($feeTemplate->heads as $head)<tr><td>{{ $head->feeHead?->title ?: '—' }}</td><td class="text-end">{{ $templateCanPost ? format_currency((int) $head->amount) : format_currency((float) $head->amount) }}</td></tr>@endforeach
                             </tbody><tfoot><tr><th scope="row">Total Amount</th><th class="text-end">{{ $templateCanPost ? format_currency($feeTemplate->heads->sum(fn ($head) => (int) $head->amount)) : format_currency($feeTemplate->heads->sum('amount')) }}</th></tr></tfoot></table></div>
+                            @if ($templateCanPost && $postedTemplateCharges > 0)
+                                <div class="alert alert-warning mt-3 mb-0">
+                                    <p class="mb-2">This ledger already has {{ $postedTemplateCharges }} {{ Str::plural('charge', $postedTemplateCharges) }} for these fee heads. Adding them again increases the student's balance.</p>
+                                    <div class="form-check mb-0">
+                                        <input type="checkbox" class="form-check-input" id="template-confirm-repeat" name="confirm_repeat" value="{{ $postedTemplateCharges }}" required>
+                                        <label class="form-check-label" for="template-confirm-repeat">I have reviewed the ledger and want to charge these fees again.</label>
+                                    </div>
+                                </div>
+                            @endif
                         @endif
                     </form>
                 </div>

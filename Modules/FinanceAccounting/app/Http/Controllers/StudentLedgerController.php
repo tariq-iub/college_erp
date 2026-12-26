@@ -40,6 +40,7 @@ class StudentLedgerController extends Controller
         $feeTemplate = $registration->sessionProgram?->program?->feeTemplate;
         $templateCanPost = $service->templateCanPost($feeTemplate);
         $templateFingerprint = $service->templateFingerprint($feeTemplate);
+        $postedTemplateCharges = $service->postedTemplateCharges($registration, $feeTemplate);
         $account = $service->ensureStudentAccount($registration);
         $totals = $account->lines()->whereHas('entry', fn ($q) => $q->whereNotNull('posted_at'))->selectRaw('COALESCE(SUM(debit), 0) as debit_total, COALESCE(SUM(credit), 0) as credit_total')->first();
         $debit = (int) $totals->debit_total; $credit = (int) $totals->credit_total; $balance = $debit - $credit;
@@ -51,10 +52,10 @@ class StudentLedgerController extends Controller
             $opening = (int) $prior->debit_total - (int) $prior->credit_total;
         }
         $challans = FeeChallan::where('program_enrollment_id', $registration->id)->whereNotNull('ledger_amount')->latest('id')->paginate((int) setting('rows_per_page', 15), ['*'], 'challans_page')->withQueryString();
-        return view('financeaccounting::ledgers.show', compact('registration', 'debit', 'credit', 'balance', 'statement', 'opening', 'challans', 'feeTemplate', 'templateCanPost', 'templateFingerprint'));
+        return view('financeaccounting::ledgers.show', compact('registration', 'debit', 'credit', 'balance', 'statement', 'opening', 'challans', 'feeTemplate', 'templateCanPost', 'templateFingerprint', 'postedTemplateCharges'));
     }
     public function charge(LedgerPostRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postFeeCharge($registration, (int) $d['amount'], $d['entry_date'], $d['narration'], $request->user()->id); return back()->with('success', 'Fee charge posted successfully.'); }
-    public function templateCharge(LedgerTemplateChargeRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postTemplateCharges($registration, $d['entry_date'], $request->user()->id, $d['template_fingerprint']); return back()->with('success', 'Program fee charges posted successfully.'); }
+    public function templateCharge(LedgerTemplateChargeRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postTemplateCharges($registration, $d['entry_date'], $request->user()->id, $d['template_fingerprint'], (int) ($d['confirm_repeat'] ?? 0)); return back()->with('success', 'Program fee charges posted successfully.'); }
     public function discount(LedgerPostRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postDiscount($registration, (int) $d['amount'], $d['entry_date'], $d['narration'], $request->user()->id); return back()->with('success', 'Discount posted successfully.'); }
     public function challan(LedgerChallanRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->generateChallan($registration, (int) $d['amount'], $d['due_date'], $d['narration']); return back()->with('success', 'Challan generated successfully.'); }
     public function pay(Request $request, ProgramEnrollment $registration, FeeChallan $challan, StudentLedgerService $service) { $service->markChallanPaid($registration, $challan, $request->user()->id); return back()->with('success', 'Challan marked as paid.'); }

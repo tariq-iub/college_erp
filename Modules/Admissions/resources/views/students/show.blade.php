@@ -94,7 +94,7 @@
                                             <th>Session Program</th>
                                             <th>Test Title</th>
                                             <th>Roll No</th>
-                                            <th>Obtaion Marks</th>
+                                            <th>Obtained Marks</th>
                                             <th>Total Marks</th>
                                             <th>Status</th>
                                             <th>Test Date</th>
@@ -103,20 +103,16 @@
                                     <tbody>
                                         @forelse($tests_history as $test)
                                             <tr>
-                                                <td>{{ $test->session_title }}</td>
-                                                <td>{{ $test->session_programs }}</td>
+                                                <td>{{ $sessionNames[$test->academic_session_id] ?? '—' }}</td>
+                                                <td>{{ $programLabels[$test->session_program_id] ?? '—' }}</td>
                                                 <td>{{ $test->test_title }}</td>
                                                 <td>{{ $test->roll_no }}</td>
                                                 <td>{{ $test->obtained_marks }}</td>
                                                 <td>{{ $test->total_marks }}</td>
                                                 <td>
-                                                    @if($test->status)
-                                                        <span class="badge bg-success">Passed</span>
-                                                    @else
-                                                        <span class="badge bg-danger">Failed</span>
-                                                    @endif
+                                                    <span @class(['badge', 'bg-success' => $test->status === 'passed', 'bg-danger' => $test->status === 'failed', 'bg-secondary' => ! in_array($test->status, ['passed', 'failed'], true)])>{{ Str::headline($test->status ?: 'pending') }}</span>
                                                 </td>
-                                                <td>{{ \Carbon\Carbon::parse($test->test_date)->format('Y-m-d') }}</td>
+                                                <td>{{ $test->test_date?->format('Y-m-d') ?? '—' }}</td>
                                             </tr>
                                         @empty
                                             <tr>

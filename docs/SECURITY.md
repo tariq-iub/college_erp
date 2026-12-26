@@ -24,3 +24,7 @@ Operational recommendations:
 - WAF/reverse proxy rate limiting.
 - Database backups and tested restore.
 - Alerting on repeated unauthorized events.
+
+## Private uploads
+
+Affiliation letters, marksheets, admission-test result cards, and support-ticket attachments are stored on the `media_private` disk, outside the web root. A model opts in by implementing `App\Contracts\HasPrivateMedia`, and its owning module serves the file through an authorized route. Student photos, avatars, the institution logo, and announcement attachments stay on the public `media` disk.

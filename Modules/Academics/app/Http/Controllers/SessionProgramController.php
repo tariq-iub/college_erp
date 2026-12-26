@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\CatalogProgram;
 use Modules\Academics\Models\SessionProgram;
 use Modules\DataLibrary\Models\University;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class SessionProgramController extends Controller
@@ -52,6 +52,12 @@ class SessionProgramController extends Controller
         return view('academics::session-programs.create', compact('sessions', 'programs', 'universities'));
     }
 
+    /** Shared by create and update. */
+    private function letterRules(): array
+    {
+        return ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'];
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -68,7 +74,7 @@ class SessionProgramController extends Controller
             'allowed_seats' => ['required', 'integer', 'min:1', 'max:100000'],
             'remarks' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['nullable', 'boolean'],
-            'letter' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'letter' => $this->letterRules(),
         ], [
             'program_id.unique' => 'This program from the selected university is already assigned to this academic session.',
         ]);
@@ -85,12 +91,12 @@ class SessionProgramController extends Controller
                     'is_active' => $request->boolean('is_active'),
                 ]);
                 if ($request->hasFile('letter')) {
-                    $storedFile = $sessionProgram->addMedia($request->file('letter'))->file_name;
+                    $storedFile = $sessionProgram->addMedia($request->file('letter'));
                 }
             });
         } catch (Throwable $exception) {
             if ($storedFile) {
-                Storage::disk('media')->delete($storedFile);
+                $storedFile->deleteFile();
             }
             throw $exception;
         }
@@ -102,9 +108,14 @@ class SessionProgramController extends Controller
 
     public function show(SessionProgram $sessionProgram): View
     {
-        $sessionProgram->load(['academicSession', 'program', 'university', 'media']);
+        $sessionProgram->load(['academicSession' => fn ($query) => $query->withTrashed(), 'program', 'university', 'media']);
 
         return view('academics::session-programs.show', compact('sessionProgram'));
+    }
+
+    public function letter(int $id, int $media): StreamedResponse
+    {
+        return SessionProgram::withTrashed()->findOrFail($id)->media()->findOrFail($media)->inlineResponse();
     }
 
     public function edit(SessionProgram $sessionProgram): View
@@ -135,15 +146,15 @@ class SessionProgramController extends Controller
             'allowed_seats' => ['required', 'integer', 'min:1', 'max:100000'],
             'remarks' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['nullable', 'boolean'],
-            'letter' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'letter' => $this->letterRules(),
         ], [
             'program_id.unique' => 'This program from the selected university is already assigned to this academic session.',
         ]);
 
         $storedFile = null;
-        $oldFiles = [];
+        $oldMedia = collect();
         try {
-            DB::transaction(function () use ($sessionProgram, $validated, $request, &$storedFile, &$oldFiles) {
+            DB::transaction(function () use ($sessionProgram, $validated, $request, &$storedFile, &$oldMedia) {
                 $sessionProgram = SessionProgram::whereKey($sessionProgram->id)->lockForUpdate()->firstOrFail();
                 $sessionProgram->update([
                     'academic_session_id' => $validated['academic_session_id'],
@@ -155,20 +166,17 @@ class SessionProgramController extends Controller
                 ]);
                 if ($request->hasFile('letter')) {
                     $oldMedia = $sessionProgram->media()->get();
-                    $storedFile = $sessionProgram->addMedia($request->file('letter'))->file_name;
-                    $oldFiles = $oldMedia->pluck('file_name')->all();
+                    $storedFile = $sessionProgram->addMedia($request->file('letter'));
                     $sessionProgram->media()->whereIn('id', $oldMedia->modelKeys())->delete();
                 }
             });
         } catch (Throwable $exception) {
             if ($storedFile) {
-                Storage::disk('media')->delete($storedFile);
+                $storedFile->deleteFile();
             }
             throw $exception;
         }
-        foreach ($oldFiles as $oldFile) {
-            Storage::disk('media')->delete($oldFile);
-        }
+        $oldMedia->each->deleteFile();
 
         return redirect()
             ->route('session-programs.index')

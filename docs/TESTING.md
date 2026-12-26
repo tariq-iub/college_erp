@@ -23,3 +23,5 @@ For query-performance observations locally:
 5. assert navigation does not perform a query per node.
 
 Add application-specific tests for each new menu/route family.
+
+Module tests live in `Modules/<Module>/tests` and run as the `Modules` suite. When running several PHPUnit processes at once, give each a different `TEST_TOKEN` environment variable, because `Storage::fake()` otherwise shares one directory.

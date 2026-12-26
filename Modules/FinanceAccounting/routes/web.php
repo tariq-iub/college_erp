@@ -33,7 +33,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('finance')->na
     Route::resource('banks', BankController::class);
 });
 
-Route::middleware(['auth', 'active.user'])
+Route::middleware(['auth', 'active.user', 'menu.access'])
     ->group(function () {
         // 3. Fee Challans & Printable Voucher
         Route::get('challans/{challan}/print', [FeeChallanController::class, 'print'])

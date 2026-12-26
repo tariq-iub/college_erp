@@ -1,5 +1,13 @@
 # Module dependencies
 
+Modules communicate through published contracts, as described under Module Boundaries in `AGENTS.md`. Existing direct model relationships are being replaced gradually.
+
+| Contract | Owner | Used by |
+| --- | --- | --- |
+| `Modules\FinanceAccounting\Contracts\RegistrationFinance` | FinanceAccounting | Academics, Admissions |
+| `Modules\Academics\Contracts\ProgramCatalog` | Academics | Admissions |
+| `App\Contracts\HasPrivateMedia` | Shared core | Models in any module whose uploads must stay private |
+
 - IdentityAccess supplies user accounts and the menu authorization used by Data Library, Academics, Admissions, and FacultyHR routes.
 - Data Library owns institutions, universities, program levels, faculties, fee heads, fee templates, designations, and student document types. Academics catalog programs refer to program levels, faculties, and optional fee templates; FacultyHR employees reference designations, and Admissions uses the document types for student checklists.
 - Academics owns programs, academic sessions, and session programs. Session programs reference catalog programs and universities, and can store an affiliation or renewal letter through shared media.

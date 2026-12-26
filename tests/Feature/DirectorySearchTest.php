@@ -18,10 +18,19 @@ class DirectorySearchTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function actingAsChallanUser(): void
+    {
+        $role = Role::create(['name' => 'Cashier', 'slug' => 'cashier', 'is_active' => true]);
+        $role->menus()->attach(Menu::firstOrCreate(['slug' => 'challans'], ['name' => 'Challan Directory', 'route_name' => 'challans.index', 'route_pattern' => 'challans.*', 'is_active' => true]));
+        $user = User::factory()->create();
+        $user->roles()->attach($role);
+        $this->actingAs($user);
+    }
+
     public function test_challan_filters_search_dates_status_and_preserve_pagination(): void
     {
         $this->seed(DemoSeeder::class);
-        $this->actingAs(User::factory()->create());
+        $this->actingAsChallanUser();
         $student = Student::where('cnic', '35202-4587192-4')->firstOrFail();
         $offering = SessionProgram::firstOrFail();
         $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => $offering->id, 'college_roll_number' => 'COL-FILTER-42', 'enrollment_date' => '2026-11-01', 'status' => 'active']);
@@ -119,7 +128,7 @@ class DirectorySearchTest extends TestCase
     public function test_finance_directories_search_a_students_full_name(): void
     {
         $this->seed(DemoSeeder::class);
-        $this->actingAs(User::factory()->create());
+        $this->actingAsChallanUser();
         $student = Student::where('cnic', '35202-4587192-4')->firstOrFail();
         $enrollment = ProgramEnrollment::create(['student_id' => $student->id, 'session_program_id' => SessionProgram::firstOrFail()->id, 'registration_no' => 'R-01', 'roll_no' => 'ROLL-01', 'college_roll_number' => 'COL-01', 'enrollment_date' => '2026-11-01', 'status' => 'active']);
         $enrollment->feePackage()->create(['gross_amount' => 100, 'discount_amount' => 0, 'net_amount' => 100, 'paid_amount' => 0, 'status' => 'unpaid']);

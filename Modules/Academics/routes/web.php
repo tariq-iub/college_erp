@@ -33,6 +33,7 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::delete('study-plans/{sessionProgram}/courses/{mapping}/outline', [StudyPlanController::class, 'removeOutline'])->name('study-plans.outlines.destroy');
     Route::get('study-plans/{sessionProgram}/courses/{mapping}/outline', [StudyPlanController::class, 'preview'])->name('study-plans.outlines.show');
     Route::get('study-plans/{sessionProgram}/courses/{mapping}/outline/download', [StudyPlanController::class, 'download'])->name('study-plans.outlines.download');
+    Route::get('/session-programs/{id}/letter/{media}', [SessionProgramController::class, 'letter'])->whereNumber(['id', 'media'])->name('session-programs.letter');
     Route::post('/session-programs/{id}/restore', [SessionProgramController::class, 'restore'])->name('session-programs.restore');
     Route::post('/sessions/{id}/restore', [AcademicSessionController::class, 'restore'])->name('sessions.restore');
     Route::delete('/sessions/{id}/force-delete', [AcademicSessionController::class, 'forceDelete'])->name('sessions.force-delete');
