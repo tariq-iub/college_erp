@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>{{ $certificate->title }}</title><style>
+<html lang="en"><head><meta charset="utf-8"><title>{{ $certificate->title }}</title>
+@include('partials.favicon')
+<style>
 @page { size: A4; margin: 18mm }
 * { box-sizing: border-box }
 body { margin: 0; color: #222; font-family: Georgia, "Times New Roman", serif; font-size: 13pt; line-height: 1.9 }

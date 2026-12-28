@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Payslip</title><style>
+<html lang="en"><head><meta charset="utf-8"><title>Payslip</title>
+@unless ($isPdf) @include('partials.favicon') @endunless
+<style>
 @page { size: A4; margin: 14mm }
 * { box-sizing: border-box }
 body { margin: 0; color: #222; font-family: DejaVu Sans, sans-serif; font-size: 9.5pt; line-height: 1.4 }

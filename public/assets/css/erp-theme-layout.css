@@ -270,8 +270,22 @@ body.error-page {
     box-shadow: var(--erp-shadow-raised);
 }
 
+/* Pre-login pages: campus photo under a dark shade. A fixed layer, because phones handle fixed backgrounds poorly. */
+.auth-page::before {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(rgba(15, 23, 42, .48), rgba(15, 23, 42, .58)), url('../img/campusone-bg.webp') center / cover no-repeat;
+    content: '';
+}
+.auth-page { background: #0f172a; }
+/* The card itself is clear so the photo shows through the purple panel; the form side keeps the solid surface. */
+.auth-card { background: transparent; }
+.auth-form-panel { background: var(--erp-surface); }
 .auth-intro {
-    background: radial-gradient(70% 55% at 100% 100%, rgba(45, 212, 191, .28), transparent 70%), linear-gradient(150deg, rgba(67, 56, 202, .95), rgba(30, 27, 75, .96) 60%, rgba(15, 23, 42, .97)), url('../img/College.png') center / cover;
+    background: radial-gradient(70% 55% at 100% 100%, rgba(45, 212, 191, .28), transparent 70%), linear-gradient(150deg, rgba(67, 56, 202, .74), rgba(30, 27, 75, .8) 60%, rgba(15, 23, 42, .82));
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
 }
 /* Sign-in lockup: the square mark is as tall as the name plus the institution line. */
 .auth-lockup {
@@ -293,9 +307,8 @@ body.error-page {
     .auth-lockup { --lockup-word: 150px; --lockup-name: .8125rem; gap: 11px; }
     .auth-intro { padding: 32px; }
 }
-.auth-brand-dark .brand-logo--full { width: 190px; }
-.auth-brand-dark { align-items: center; }
 .error-brand .brand-logo--full { width: 180px; }
+.error-brand .brand-logo--mark { width: 42px; height: 42px; }
 .auth-intro small { display: block; max-width: 520px; margin-top: 14px; color: #d5dcf5; font-size: .875rem; line-height: 1.65; }
 
 .auth-intro h1 {

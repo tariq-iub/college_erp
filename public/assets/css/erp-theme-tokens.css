@@ -78,6 +78,8 @@
     --erp-hero: radial-gradient(60% 120% at 100% 0, rgba(45, 212, 191, .3), transparent 65%), linear-gradient(115deg, #312e81, #4338ca 62%, #4f46e5);
     --brand-ink: #0f172a;
     --brand-accent: #4f46e5;
+    --brand-tile: linear-gradient(145deg, #6366f1, #4338ca 55%, #312e81); /* keeps the white part of the logo visible on light surfaces */
+    --brand-tile-pad: 5px;
 
     /* Shape, type, and motion */
     --erp-radius: 16px;
@@ -197,6 +199,8 @@
         --erp-hero: radial-gradient(60% 120% at 100% 0, rgba(45, 212, 191, .2), transparent 65%), linear-gradient(115deg, #1e1b4b, #312e81 62%, #3730a3);
         --brand-ink: #f1f5f9;
         --brand-accent: #2dd4bf;
+        --brand-tile: none;
+        --brand-tile-pad: 0px;
         --bs-primary-rgb: 99, 102, 241;
     }
 }
@@ -212,4 +216,8 @@ a:hover { color: var(--erp-primary-text); }
 .brand-logo { display: block; height: auto; flex-shrink: 0; }
 .brand-logo-ink { stroke: var(--brand-ink); }
 .brand-logo-accent { stroke: var(--brand-accent); }
-.sidebar, .auth-intro { --brand-ink: #fff; --brand-accent: #5eead4; }
+.brand-logo--mark { box-sizing: border-box; aspect-ratio: 1; padding: var(--brand-tile-pad); border-radius: 26%; background: var(--brand-tile); object-fit: contain; }
+.brand-logo--full { display: inline-flex; align-items: center; gap: 6%; }
+.brand-logo--full .brand-logo--mark { width: 23%; }
+.brand-logo--full .brand-logo--wordmark { width: 71%; }
+.sidebar, .auth-intro { --brand-ink: #fff; --brand-accent: #5eead4; --brand-tile: none; --brand-tile-pad: 0px; }

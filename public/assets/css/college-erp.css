@@ -981,15 +981,6 @@ ul.pagination.pagination-sm .page-link {
     color: #fff;
 }
 
-.auth-brand img,
-.auth-mobile-brand img {
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
-    background: #fff;
-    object-fit: contain;
-}
-
 .auth-brand-dark {
     margin: 0 auto 28px;
     color: var(--erp-heading);

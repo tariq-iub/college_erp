@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="{{ asset('assets/plugins/tabler-icons/tabler-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/plugins/icons/bootstrap/bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=campusone-1">
-    <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}?v=campusone-1">
+    <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}?v=campusone-2">
     @include('partials.theme-styles')
 
     @stack('css')
