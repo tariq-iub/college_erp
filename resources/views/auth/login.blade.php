@@ -3,13 +3,12 @@
 @section('title', 'Sign In')
 
 @section('content')
-@php($institutionLogo = app(\Modules\Settings\Services\SettingsService::class)->institution()?->getFirstMediaUrl('logo'))
+@php($institutionName = app(\Modules\Settings\Services\SettingsService::class)->institution()?->name)
 <main class="auth-shell">
     <div class="auth-card">
         <section class="auth-intro" aria-labelledby="auth-intro-title">
             <div class="auth-brand">
-                <a href="{{ route('login') }}"><x-brand-logo label="CampusOne" /></a>
-                <span class="auth-institution">@if ($institutionLogo)<img src="{{ $institutionLogo }}" alt="">@endif {{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</span>
+                @include('partials.auth-lockup')
             </div>
             <div>
                 <h1 id="auth-intro-title">One Platform. Every Campus.</h1>
@@ -23,8 +22,7 @@
 
         <section class="auth-form-panel" aria-labelledby="sign-in-title">
             <div class="auth-mobile-brand">
-                <x-brand-logo label="CampusOne" />
-                <span>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</span>
+                @include('partials.auth-lockup')
             </div>
             <div class="mb-4">
                 <h2 id="sign-in-title" class="fs-26 mb-2">Welcome Back</h2>
