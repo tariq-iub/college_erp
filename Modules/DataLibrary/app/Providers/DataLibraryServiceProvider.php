@@ -3,7 +3,9 @@ namespace Modules\DataLibrary\Providers;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\DataLibrary\Contracts\EmployeeDocumentTypes;
 use Modules\DataLibrary\Contracts\FeeCatalog;
+use Modules\DataLibrary\Services\EmployeeDocumentTypeService;
 use Modules\DataLibrary\Services\FeeCatalogService;
 
 class DataLibraryServiceProvider extends ServiceProvider
@@ -11,6 +13,7 @@ class DataLibraryServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(FeeCatalog::class, FeeCatalogService::class);
+        $this->app->bind(EmployeeDocumentTypes::class, EmployeeDocumentTypeService::class);
     }
 
     public function boot(): void

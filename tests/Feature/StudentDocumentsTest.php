@@ -33,6 +33,11 @@ class StudentDocumentsTest extends TestCase {
         $this->delete(route('student-document-types.destroy', $type))->assertRedirect(); $this->assertSoftDeleted($type);
         $this->post(route('student-document-types.restore', $type->id))->assertRedirect(); $this->assertNotSoftDeleted($type);
     }
+    public function test_directory_shows_the_created_time_under_the_date(): void {
+        $this->actingAs($this->admin()); $student = $this->student();
+        $student->forceFill(['created_at' => '2026-11-05 14:37:00'])->save();
+        $this->get(route('students.index'))->assertOk()->assertSee('<span class="d-block">05-11-2026</span>', false)->assertSeeInOrder(['05-11-2026', '14:37']);
+    }
     public function test_upload_replace_private_access_and_validation(): void {
         Storage::fake('local'); $this->actingAs($this->admin()); $student = $this->student(); $other = $this->student('OTHER-DOC');
         $type = StudentDocumentType::where('title', 'CNIC Front')->firstOrFail();

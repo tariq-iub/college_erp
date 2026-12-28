@@ -16,6 +16,12 @@ Network sync uses `msaied/zkteco` 0.2.x over TCP. Its Laravel auto-discovery is 
 
 Other modules read teachers through `Contracts\TeacherDirectory`, bound in the service provider. An employee can open classes in the Teaching module when their linked login has the Teacher role.
 
+## Employee Documents and Logins
+
+The records menu on each `/hr` row opens Employee Documents, where users with Employees access upload, replace, preview, download, or delete one JPG, PNG, WebP, or PDF file up to 5 MB per document type. Files are stored on the private local disk and served only through authorized routes. The types belong to Data Library and are read through its `EmployeeDocumentTypes` contract.
+
+Employees without a linked login also show Create Login. It uses the name and email on the employee record, assigns the Employee or Teacher role, and links the new account, through IdentityAccess's `LoginAccounts` contract.
+
 ## Leave
 
 **Leave Requests** is where the office approves staff leave, adds it for an employee, and sets the leave types with their yearly days. **My Leave** lets an employee with a linked login request leave and see what is left; the Teacher role has it by default. Nobody can decide their own leave.

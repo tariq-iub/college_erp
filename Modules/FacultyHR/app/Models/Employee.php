@@ -49,6 +49,11 @@ class Employee extends Model
         return $this->belongsTo(Designation::class);
     }
 
+    public function documents()
+    {
+        return $this->hasMany(EmployeeDocument::class);
+    }
+
     public function getPhotoUrlAttribute(): ?string
     {
         $mediaRelation = $this->media;

@@ -11,5 +11,6 @@ class RoleSeeder extends Seeder {
    ['Auditor','auditor','Read-only audit/reporting access.'],
    ['Report Viewer','report-viewer','Reports access.'],
    ['Student','student','Student self-service access.'],
+   ['Employee','employee','Employee self-service access.'],
   ] as [$name,$slug,$description]) Role::updateOrCreate(['slug'=>$slug],compact('name','slug','description')+['is_active'=>true]);
  }}

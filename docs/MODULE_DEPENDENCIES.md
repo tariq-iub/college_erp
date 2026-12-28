@@ -27,19 +27,21 @@ Modules communicate through published contracts, as described under Module Bound
 | `Modules\Academics\Contracts\StudentProgress` | Academics | Admissions, FinanceAccounting |
 | `Modules\Admissions\Contracts\StudentDirectory` | Admissions | Academics, FinanceAccounting, Teaching, Examinations, Certificates, ReportsAnalytics, Scholarships, Library, Alerts |
 | `Modules\DataLibrary\Contracts\FeeCatalog` | DataLibrary | FinanceAccounting |
+| `Modules\DataLibrary\Contracts\EmployeeDocumentTypes` | DataLibrary | FacultyHR |
+| `Modules\IdentityAccess\Contracts\LoginAccounts` | IdentityAccess | FacultyHR |
 | `App\Contracts\CurrentSemesters` | Shared core, implemented by Academics | Student portal, Certificates, ReportsAnalytics, Alerts |
 | `App\Contracts\StudentResults` | Shared core, implemented by Examinations | Student portal |
 | `App\Contracts\HomePage` | Shared core, implemented by IdentityAccess | Sign-in |
 | `App\Contracts\HasPrivateMedia` | Shared core | Models in any module whose uploads must stay private |
 
 - IdentityAccess supplies user accounts and the menu authorization used by Data Library, Academics, Admissions, and FacultyHR routes.
-- Data Library owns institutions, universities, program levels, faculties, fee heads, fee templates, designations, and student document types. Academics catalog programs refer to program levels, faculties, and optional fee templates; FacultyHR employees reference designations, and Admissions uses the document types for student checklists.
+- Data Library owns institutions, universities, program levels, faculties, fee heads, fee templates, designations, and student and employee document types. Academics catalog programs refer to program levels, faculties, and optional fee templates; FacultyHR employees reference designations, and Admissions uses the document types for student checklists.
 - Academics owns programs, academic sessions, and session programs. Session programs reference catalog programs and universities, and can store an affiliation or renewal letter through shared media.
 - Admissions owns student records, qualifications, addresses, emergency contacts, and admission-test records. Academic sessions and session programs are used by admission-test entry.
 - FinanceAccounting uses registrations that reference students and session programs. Historical installment challans, packages, and any existing legacy payment data are retained; the legacy Fee Payments workflow has been removed.
 - Student directory and registration routes, controllers, and views belong to Admissions. Student Ledger, challan, expense, and expense-voucher routes, controllers, and views belong to FinanceAccounting; the modules share registration models through Eloquent relationships.
 - FinanceAccounting manages Banks independently of its student fee workflows; challan payments can record the bank and deposit slip. BankReconciliation matches them to bank statements.
-- FacultyHR owns employees and their leave. Payroll reads approved unpaid leave through `EmployeeDirectory`.
+- FacultyHR owns employees, their documents, and their leave. Payroll reads approved unpaid leave through `EmployeeDirectory`.
 - Scholarships owns scholarship types and awards. Library owns books, loans, and lending rules. Finance posts their discounts and fines through `StudentCharges`.
 - Alerts owns messaging provider settings, wording, and the record of messages. It finds recipients only through contracts.
 - Payroll owns salaries, payslips, and salary payments. Finance posts them to the ledger through `PayrollLedger`.

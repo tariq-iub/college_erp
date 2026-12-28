@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Modules\DataLibrary\Models\Designation;
 use Modules\FacultyHR\Models\Employee;
+use Modules\IdentityAccess\Contracts\LoginAccounts;
 use Throwable;
 
 class EmployeeController extends Controller
@@ -21,7 +22,7 @@ class EmployeeController extends Controller
         Employee::onlyTrashed()->findOrFail($id)->restore();
         return back()->with('success', 'Employee restored successfully.');
     }
-    public function index(Request $request)
+    public function index(Request $request, LoginAccounts $accounts)
     {
         $query = Employee::with(['designation', 'media']);
         if ($request->boolean('show_deleted')) $query->withTrashed();
@@ -49,7 +50,9 @@ class EmployeeController extends Controller
         $employees = $query->orderBy('name')->paginate((int) setting('rows_per_page', 15))->withQueryString();
         $designations = Designation::where('is_active', true)->orderBy('title')->get();
 
-        return view('facultyhr::employees.index', compact('employees', 'designations'));
+        $loginRoles = $accounts->roleOptions(EmployeeLoginController::ROLES);
+
+        return view('facultyhr::employees.index', compact('employees', 'designations', 'loginRoles'));
     }
 
     public function create()

@@ -35,6 +35,9 @@ class MenuSeeder extends Seeder
             ] as $index => [$slug, $name, $route, $icon]) {
                 $this->menu($slug, $name, "$route.index", "$route.*", $icon, ($index + 2) * 10, $library);
             }
+            // Between Student Documents and Expense Heads, without moving either.
+            $employeeDocuments = $this->menu('employee-document-types', 'Employee Documents', 'employee-document-types.index', 'employee-document-types.*', 'bi-file-earmark-person', 85, $library);
+            if (! $employeeDocuments->trashed()) \Modules\IdentityAccess\Models\Role::whereIn('slug', [config('rbac.super_admin_slug'), 'administrator'])->get()->each(fn ($role) => $role->menus()->syncWithoutDetaching([$employeeDocuments->id]));
 
             foreach ([
                 ['academic-sessions', 'Sessions', 'sessions', 'bi-calendar3', 20],

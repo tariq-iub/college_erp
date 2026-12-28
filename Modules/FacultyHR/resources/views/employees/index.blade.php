@@ -85,7 +85,17 @@
                                 </td>
                                 <td class="text-end text-nowrap">@if($employee->created_at)<span class="d-block">{{ $employee->created_at->format(setting('date_format', 'd-m-Y')) }}</span><span class="text-secondary small"><i class="ti ti-clock me-1" aria-hidden="true"></i>{{ $employee->created_at->format(setting('time_format', 'H:i')) }}</span>@else<span class="text-secondary">—</span>@endif</td>
                                 <td class="text-end">
-                                    <div class="action-group">@if($employee->trashed())<form method="POST" action="{{ route('facultyhr.restore', $employee->id) }}" data-confirm-restore="Restore this employee?">@csrf<button type="submit" class="action-btn action-success" title="Restore Employee" aria-label="Restore Employee"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else<a href="{{ route('facultyhr.show', $employee) }}" class="action-btn" title="View Employee" aria-label="View Employee"><i class="ti ti-eye" aria-hidden="true"></i></a>
+                                    <div class="action-group">@if($employee->trashed())<form method="POST" action="{{ route('facultyhr.restore', $employee->id) }}" data-confirm-restore="Restore this employee?">@csrf<button type="submit" class="action-btn action-success" title="Restore Employee" aria-label="Restore Employee"><i class="ti ti-restore" aria-hidden="true"></i></button></form>@else
+                                    <div class="dropdown">
+                                        <button type="button" class="action-btn" data-bs-toggle="dropdown" data-bs-config='{"popperConfig":{"strategy":"fixed"}}' aria-expanded="false" title="Employee Records" aria-label="Employee Records for {{ $employee->name }}"><i class="ti ti-dots" aria-hidden="true"></i></button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item" href="{{ route('facultyhr.documents.index', $employee) }}"><i class="ti ti-folder me-2" aria-hidden="true"></i>Employee Documents</a></li>
+                                            @if (! $employee->user_id)
+                                                <li><a class="dropdown-item" href="#employee-login-{{ $employee->id }}" data-bs-toggle="modal" data-bs-target="#employee-login-{{ $employee->id }}"><i class="ti ti-user-plus me-2" aria-hidden="true"></i>Create Login</a></li>
+                                            @endif
+                                        </ul>
+                                    </div>
+                                    <a href="{{ route('facultyhr.show', $employee) }}" class="action-btn" title="View Employee" aria-label="View Employee"><i class="ti ti-eye" aria-hidden="true"></i></a>
                                     <a href="{{ route('facultyhr.edit', $employee) }}" class="action-btn" title="Edit Employee" aria-label="Edit Employee"><i class="ti ti-edit" aria-hidden="true"></i></a>
                                     <form action="{{ route('facultyhr.destroy', $employee) }}"
                                           method="POST"
@@ -103,5 +113,16 @@
                         @endforelse
                         </tbody>
         </x-directory-table>
+        @foreach ($employees as $employee)
+            @if (! $employee->trashed() && ! $employee->user_id)
+                @include('facultyhr::employees.partials.login-modal', ['employee' => $employee, 'loginRoles' => $loginRoles])
+            @endif
+        @endforeach
     </div>
 @endsection
+
+@if ($errors->any() && old('_login_employee'))
+    @push('scripts')
+        <script>document.addEventListener('DOMContentLoaded', () => { const modal = document.getElementById(@json('employee-login-'.old('_login_employee'))); if (modal) bootstrap.Modal.getOrCreateInstance(modal).show(); });</script>
+    @endpush
+@endif

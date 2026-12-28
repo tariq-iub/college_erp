@@ -6,6 +6,7 @@ use Modules\DataLibrary\Http\Controllers\DesignationController;
 use Modules\DataLibrary\Http\Controllers\FeeTemplateController;
 use Modules\DataLibrary\Http\Controllers\UniversityController;
 use Modules\DataLibrary\Http\Controllers\StudentDocumentTypeController;
+use Modules\DataLibrary\Http\Controllers\EmployeeDocumentTypeController;
 use Modules\DataLibrary\Http\Controllers\ExpenseHeadController;
 
 Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
@@ -14,6 +15,9 @@ Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::post('student-document-types/{id}/restore', [StudentDocumentTypeController::class, 'restore'])->name('student-document-types.restore');
     Route::post('student-document-types/reorder', [StudentDocumentTypeController::class, 'reorder'])->name('student-document-types.reorder');
     Route::resource('student-document-types', StudentDocumentTypeController::class)->except('show');
+    Route::post('employee-document-types/{id}/restore', [EmployeeDocumentTypeController::class, 'restore'])->whereNumber('id')->name('employee-document-types.restore');
+    Route::post('employee-document-types/reorder', [EmployeeDocumentTypeController::class, 'reorder'])->name('employee-document-types.reorder');
+    Route::resource('employee-document-types', EmployeeDocumentTypeController::class)->except('show');
     Route::post('designations/{id}/restore', [DesignationController::class, 'restore'])->name('designations.restore');
     Route::resource('designations', DesignationController::class)->except(['show']);
     Route::resource('universities', UniversityController::class)->except('show');
