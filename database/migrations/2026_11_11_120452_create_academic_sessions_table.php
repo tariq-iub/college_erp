@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -11,16 +10,13 @@ return new class extends Migration
     {
         Schema::create('academic_sessions', function (Blueprint $table) {
             $table->id();
-
             $table->string('name', 50)->unique();
             $table->string('code', 50)->unique();
-
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();
-
+            $table->string('intake_type', 20)->nullable();
             $table->boolean('is_current')->default(false);
             $table->boolean('is_active')->default(true);
-
             $table->timestamps();
             $table->softDeletes();
         });

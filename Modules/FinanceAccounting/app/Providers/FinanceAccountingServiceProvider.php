@@ -26,6 +26,8 @@ class FinanceAccountingServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        $this->app->bind('dashboard.FinanceAccounting', \Modules\FinanceAccounting\Services\DashboardData::class);
+
         $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations');
         $this->loadViewsFrom(__DIR__ . '/../../resources/views', 'financeaccounting');
         ProgramEnrollment::observe(StudentLedgerObserver::class);

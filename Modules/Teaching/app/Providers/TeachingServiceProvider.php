@@ -22,6 +22,8 @@ class TeachingServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->bind('dashboard.Teaching', \Modules\Teaching\Services\DashboardData::class);
+
         $this->loadViewsFrom(module_path('Teaching', 'resources/views'), 'teaching');
         $this->loadMigrationsFrom(module_path('Teaching', 'database/migrations'));
         Route::middleware('web')->group(module_path('Teaching', 'routes/web.php'));

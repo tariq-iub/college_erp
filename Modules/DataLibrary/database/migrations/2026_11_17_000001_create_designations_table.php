@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->string('code', 50)->nullable()->unique();
-            $table->string('scale', 50)->nullable(); // e.g., BPS-17, BPS-18, Lecturer, Professor
+            $table->string('scale', 50)->nullable();
             $table->text('description')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();

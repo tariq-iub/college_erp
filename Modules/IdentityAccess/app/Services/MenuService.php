@@ -34,21 +34,12 @@ class MenuService implements HomePage
                 ->get();
 
             // Include visual-only ancestors so an authorized child is not orphaned.
-            $ancestorIds = [];
-            foreach ($menus as $menu) {
-                $parentId = $menu->parent_id;
-                $guard = 0;
-                while ($parentId && $guard++ < 20) {
-                    $parent = Menu::query()->whereKey($parentId)
-                        ->where('is_active', true)->where('is_visible', true)->first();
-                    if (!$parent) break;
-                    $ancestorIds[] = $parent->id;
-                    $parentId = $parent->parent_id;
-                }
-            }
-            if ($ancestorIds) {
-                $menus = $menus->merge(Menu::query()->whereIn('id', array_unique($ancestorIds))
-                    ->where('is_active', true)->where('is_visible', true)->get())->unique('id');
+            // Fetch ancestors in batches, independent of the number of visible links.
+            $pending = $menus->pluck('parent_id')->filter()->unique()->diff($menus->modelKeys());
+            for ($depth = 0; $pending->isNotEmpty() && $depth < 20; $depth++) {
+                $parents = Menu::whereKey($pending->all())->where('is_active', true)->where('is_visible', true)->get();
+                $menus = $menus->merge($parents);
+                $pending = $parents->pluck('parent_id')->filter()->unique()->diff($menus->modelKeys());
             }
 
             return $this->buildTree($menus)->toArray();

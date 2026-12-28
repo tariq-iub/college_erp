@@ -18,7 +18,7 @@ class EnsureActiveUser
             $request->session()->regenerateToken();
             abort(403, 'Your account is inactive.');
         }
-        if ($user->hasRole('student') && ! $request->routeIs('student.*', 'my-account.*', 'impersonate.leave')) {
+        if ($user->hasRole('student') && ! $request->routeIs('student.*', 'dashboard', 'dashboard.home', 'my-account.*', 'impersonate.leave')) {
             abort(403, 'Forbidden');
         }
         return $next($request);

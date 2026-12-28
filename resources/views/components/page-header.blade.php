@@ -14,9 +14,12 @@
         </div>
     </div>
 
-    <ul @class(['table-top-head', 'has-deleted-toggle' => $showDeleted]) aria-label="Page Controls">
+    <ul @class(['table-top-head', 'd-flex align-self-center ms-auto' => isset($attendanceMenu), 'has-deleted-toggle' => $showDeleted]) aria-label="Page Controls">
+        @isset($attendanceMenu)
+            @include($attendanceMenu)
+        @endisset
         <li>
-            <button type="button" class="page-control" id="collapse-header" title="Collapse Header" aria-label="Collapse Header">
+            <button type="button" @class(['page-control', 'd-inline-flex' => isset($attendanceMenu)]) id="collapse-header" title="Collapse Header" aria-label="Collapse Header">
                 <i class="ti ti-chevron-up" aria-hidden="true"></i>
             </button>
         </li>

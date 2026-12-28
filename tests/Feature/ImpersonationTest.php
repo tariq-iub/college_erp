@@ -21,6 +21,26 @@ class ImpersonationTest extends TestCase
         return $user;
     }
 
+    public function test_employee_dashboard_header_attendance_during_impersonation(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+        $admin = $this->userWithRole(config('rbac.super_admin_slug'));
+        $employee = User::whereEmail('employee@campusone.edu.pk')->sole();
+        $this->actingAs($admin)->get(route('impersonate', $employee->id))->assertRedirect(route('dashboard'));
+
+        $response = $this->get(route('dashboard'))->assertOk()->assertViewIs('dashboards.employee')
+            ->assertSeeInOrder(['</header>', 'aria-label="Page Controls"', 'aria-label="Attendance"', 'action="'.route('attendance.self').'"', 'id="collapse-header"'], false);
+        $this->assertSame(1, substr_count($response->getContent(), route('attendance.self')));
+        $this->post(route('attendance.self'), ['action'=>'in'])->assertSessionHasNoErrors();
+        $this->get(route('dashboard'))->assertSee('Checked In ·');
+        $this->travel(2)->minutes();
+        $this->post(route('attendance.self'), ['action'=>'out'])->assertSessionHasNoErrors();
+        $this->get(route('dashboard'))->assertSee('Checked Out ·');
+        $this->get(route('impersonate.leave'))->assertRedirect(route('admin.users.index'));
+        $this->assertAuthenticatedAs($admin);
+        $this->get(route('admin.users.index'))->assertDontSee(route('attendance.self'));
+    }
+
     public function test_super_admin_can_take_and_leave_without_target_menu_permissions(): void
     {
         $this->seed(MenuSeeder::class);
@@ -32,11 +52,11 @@ class ImpersonationTest extends TestCase
             ->assertDontSee('Impersonate '.$otherAdmin->name)
             ->assertDontSee('Impersonate '.$admin->name);
 
-        $this->get(route('impersonate', $target->id))->assertRedirect(route('my-account.show'));
+        $this->get(route('impersonate', $target->id))->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($target);
         $this->get(route('my-account.show'))->assertOk()->assertSee('Return to Parent');
         $this->get(route('impersonate', $otherAdmin->id))->assertForbidden();
-        $this->get(route('impersonate.leave'))->assertRedirect(route('admin.users.index'));
+        $this->withSession(['laravel-impersonate:leave_redirect_to' => 'dashboard'])->get(route('impersonate.leave'))->assertRedirect(route('admin.users.index'));
         $this->assertAuthenticatedAs($admin);
         $this->get(route('my-account.show'))->assertOk()->assertDontSee('Return to Parent');
     }

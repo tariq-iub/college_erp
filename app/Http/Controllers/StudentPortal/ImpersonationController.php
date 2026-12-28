@@ -1,16 +1,16 @@
 <?php
+
 namespace App\Http\Controllers\StudentPortal;
 
-use Illuminate\Http\Request;
+use Lab404\Impersonate\Controllers\ImpersonateController;
 
-class ImpersonationController extends \Lab404\Impersonate\Controllers\ImpersonateController
+class ImpersonationController extends ImpersonateController
 {
-    public function take(Request $request, $id, $guardName = null)
+    public function leave()
     {
-        $response = parent::take($request, $id, $guardName);
-        if (app('impersonate')->isImpersonating() && auth()->user()?->hasRole('student')) {
-            return redirect()->route('student.dashboard');
-        }
-        return $response;
+        // The package otherwise gives a session override precedence over the Users directory.
+        session()->forget('laravel-impersonate:leave_redirect_to');
+
+        return parent::leave();
     }
 }

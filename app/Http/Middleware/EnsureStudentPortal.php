@@ -8,7 +8,7 @@ class EnsureStudentPortal
 {
     public function handle(Request $request, Closure $next)
     {
-        abort_unless($request->user()?->hasRole('student') && $request->user()->student()->exists(), 403);
+        abort_unless($request->user()?->hasRole('student') && ($request->routeIs('student.dashboard') || $request->user()->student()->exists()), 403);
         return $next($request);
     }
 }

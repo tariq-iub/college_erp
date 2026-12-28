@@ -17,6 +17,7 @@ class DemoSeeder extends Seeder
                 DemoAcademicsSeeder::class,
                 DemoCourseSeeder::class,
                 DemoStudentsSeeder::class,
+                DemoRolesSeeder::class,
                 DemoEmployeesSeeder::class,
                 DemoBanksSeeder::class,
                 DemoVendorsSeeder::class,

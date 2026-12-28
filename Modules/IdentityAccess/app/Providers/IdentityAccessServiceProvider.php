@@ -12,10 +12,13 @@ class IdentityAccessServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(HomePage::class, MenuService::class);
+        $this->app->bind(\App\Contracts\DemoRoleAccess::class, \Modules\IdentityAccess\Services\DemoRoleService::class);
     }
 
     public function boot(): void
     {
+        $this->app->bind('dashboard.IdentityAccess', \Modules\IdentityAccess\Services\DashboardData::class);
+
         // Existing named routes and middleware are preserved for backward compatibility.
         Route::middleware('web')->group(module_path('IdentityAccess', 'routes/web.php'));
     }

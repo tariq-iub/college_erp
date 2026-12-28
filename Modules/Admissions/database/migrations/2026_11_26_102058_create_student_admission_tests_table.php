@@ -8,34 +8,22 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('student_admission_tests')) return;
         Schema::create('student_admission_tests', function (Blueprint $table) {
             $table->id();
-
-            // Foreign Keys
-            $table->foreignId('student_id')
-                ->constrained('students')
-                ->cascadeOnDelete();
-
+            $table->foreignId('student_id')->constrained('students')->cascadeOnDelete();
             $table->unsignedBigInteger('academic_session_id')->nullable()->index();
             $table->unsignedBigInteger('session_program_id')->nullable()->index();
-
-            // Test Details & Marks
             $table->string('test_title')->default('Admission Test');
             $table->string('roll_no')->nullable();
             $table->date('test_date')->nullable();
             $table->decimal('obtained_marks', 8, 2)->default(0);
             $table->decimal('total_marks', 8, 2)->default(100);
             $table->decimal('percentage', 5, 2)->default(0);
-
-            // Status & Audit
             $table->enum('status', ['pending', 'passed', 'failed'])->default('pending');
             $table->text('remarks')->nullable();
             $table->unsignedBigInteger('recorded_by')->nullable();
-
             $table->timestamps();
             $table->softDeletes();
-
         });
     }
 

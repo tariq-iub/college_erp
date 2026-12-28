@@ -2,9 +2,6 @@
     $currentUser = auth()->user();
     $homeRoute = $currentUser->hasRole('student') ? 'student.dashboard' : 'dashboard';
     $avatarUrl = $currentUser->avatarUrl();
-    $canMarkAttendance = $currentUser && ! $currentUser->hasRole('student') && Route::has('attendance.self')
-        && \Illuminate\Support\Facades\Schema::hasColumn('employees', 'user_id')
-        && \Modules\FacultyHR\Models\Employee::where('user_id', $currentUser->id)->where('status', 'active')->exists();
 @endphp
 
 <header class="header" aria-label="Application Header">
@@ -44,9 +41,6 @@
         @endImpersonating
 
         <ul class="nav user-menu">
-            @if ($canMarkAttendance)
-                <li class="nav-item dropdown"><a href="#" class="nav-link" data-bs-toggle="dropdown" aria-expanded="false">Attendance</a><div class="dropdown-menu dropdown-menu-end"><form method="POST" action="{{ route('attendance.self') }}">@csrf<button class="dropdown-item" name="action" value="in">Check In</button><button class="dropdown-item" name="action" value="out">Check Out</button></form></div></li>
-            @endif
             <li class="nav-item">
                 @include('partials.theme-toggle')
             </li>
@@ -96,9 +90,6 @@
                 <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
             </a>
             <div class="dropdown-menu dropdown-menu-end">
-                @if ($canMarkAttendance)
-                    <form method="POST" action="{{ route('attendance.self') }}">@csrf<button class="dropdown-item" name="action" value="in">Check In</button><button class="dropdown-item" name="action" value="out">Check Out</button></form>
-                @endif
                 <button type="button" class="dropdown-item" data-theme-toggle><span class="theme-label-light">Dark Mode</span><span class="theme-label-dark">Light Mode</span></button>
                 <a class="dropdown-item" href="{{ route('my-account.show') }}">My Account</a>
                 <a class="dropdown-item" href="{{ route($homeRoute) }}">Dashboard</a>

@@ -12,11 +12,8 @@
     "Library": true,
     "Scholarships": true,
     "Alerts": true,
-    "AcademicsAssessment": false,
     "Payroll": true,
     "FinanceAccounting": true,
-    "Expenses": false,
     "BankReconciliation": true,
-    "ReportsAnalytics": true,
-    "WorkflowVisualization": false
+    "ReportsAnalytics": true
 }

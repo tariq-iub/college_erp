@@ -14,13 +14,12 @@ return new class extends Migration
             $table->foreignId('session_program_id')->constrained('session_programs')->cascadeOnDelete();
             $table->string('registration_no', 100)->nullable()->unique();
             $table->string('roll_no', 100)->nullable();
-            $table->string('college_roll_number', 100);
+            $table->string('college_roll_number', 100)->nullable();
             $table->date('enrollment_date');
-            $table->string('status', 30)->default('active'); // active, completed, dropped, frozen
+            $table->string('status', 30)->default('active');
             $table->text('remarks')->nullable();
             $table->timestamps();
             $table->softDeletes();
-
             $table->unique(['student_id', 'session_program_id'], 'unique_student_session_program');
             $table->unique(['session_program_id', 'roll_no'], 'unique_session_program_roll_no');
         });

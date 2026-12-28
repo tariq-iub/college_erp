@@ -10,34 +10,17 @@ return new class extends Migration
     {
         Schema::create('addresses', function (Blueprint $table) {
             $table->id();
-
-            // Entity References (Nullable so one table can handle both Students & Employees)
-            $table->foreignId('student_id')
-                ->nullable()
-                ->constrained('students')
-                ->cascadeOnDelete();
-
+            $table->foreignId('student_id')->nullable()->constrained('students')->cascadeOnDelete();
             $table->string('employee_id')->nullable();
-
-            // Location reference
-            $table->foreignId('mis_city_id')
-                ->nullable()
-                ->constrained('mis_cities')
-                ->nullOnDelete();
-
-            // Address information
-            $table->string('address_type', 30); // e.g., 'present', 'permanent', 'postal'
+            $table->foreignId('mis_city_id')->nullable()->constrained('mis_cities')->nullOnDelete();
+            $table->string('address_type', 30);
             $table->string('house_no', 50)->nullable();
             $table->string('street', 100)->nullable();
             $table->string('mohalla', 100)->nullable();
             $table->string('village', 100)->nullable();
             $table->string('postal_code', 20)->nullable();
-
             $table->text('address_line')->nullable();
-
             $table->timestamps();
-
-            // Indexes for fast lookups
             $table->index('address_type');
             $table->unique(['student_id', 'address_type']);
             $table->index(['employee_id', 'address_type']);

@@ -1,12 +1,12 @@
 # COLLEGE MANAGEMENT ERP — CONSOLIDATED DEVELOPMENT CONTRACT
 
 ## Primary specification
-The College Management ERP master requirements from the conversation are authoritative and must be retained: affiliation/university-specific program templates, admissions, student lifecycle, academic assessment and LMS-lite, HR, payroll, double-entry finance, expenses, banking/reconciliation, dashboards, animated interactive workflow visualization, RBAC, auditing and reporting. Do not substitute the unrelated IUB Affiliation Portal specification.
+Retain university-specific program templates, admissions, student lifecycle, teaching and assessments, HR, payroll, double-entry finance, expense management, banking and reconciliation, dashboards, RBAC, auditing and reporting. Do not substitute the unrelated IUB Affiliation Portal specification.
 
 ## Mandatory continuation rules
 1. This repository is an EXISTING Laravel 12 project, not a greenfield application. Inspect it before any change.
 2. The custom `User → Role → Menu` RBAC and `EnsureMenuAccess` middleware already exist. Preserve and extend them. Do not introduce Spatie Permission or a parallel RBAC system.
-3. Use `nwidart/laravel-modules` for each new domain module. `IdentityAccess` has been prepared as the initial migrated module. Planned modules are disabled until implemented.
+3. Use `nwidart/laravel-modules` for each new domain module. Register modules when implemented.
 4. At the start of EVERY session, read `docs/DEVELOPMENT_STATUS.md`, `docs/MIGRATION_NOTES.md`, git status/diff, Composer dependencies, module status, route list, migrations, tests, and relevant existing source. Verify actual code over documentation.
 5. Do not duplicate implemented features. First identify completed, incomplete, broken and missing work. Resume from the first unfinished checkpoint.
 6. Implement only ONE approved module/phase at a time. Explain requirements, data model, integration contracts, route/menu registration, authorization, UI and tests before writing code.
@@ -21,7 +21,7 @@ The College Management ERP master requirements from the conversation are authori
 First install compatible Nwidart dependencies and validate the RBAC modularization. Run regression tests, inspect route names and middleware, verify migrations, and repair any issues. Produce an existing-system analysis and a dependency-ordered module roadmap. STOP for approval before implementing the first business module.
 
 ## Business module inventory (planning only)
-Institution; Academics; Admissions; Students; FacultyHR; AcademicsAssessment; Payroll; FinanceAccounting; Expenses; BankReconciliation; ReportsAnalytics; WorkflowVisualization. Refine boundaries after inspecting the repository and requirements.
+See MODULE_ROADMAP.md for domain ownership and modules_statuses.json for enabled modules.
 
 ## Handover checklist after EVERY phase
 - Exact modules and files changed; commands executed; tests actually run and outcomes.

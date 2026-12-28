@@ -10,6 +10,9 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('designation_id')->nullable()->constrained('designations')->nullOnDelete();
+            $table->string('biometric_id', 50)->nullable()->unique();
+            $table->foreignId('user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
             $table->string('employee_code', 50)->unique();
             $table->string('name');
             $table->string('father_name')->nullable();
@@ -19,13 +22,12 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('phone', 30)->nullable();
             $table->text('address')->nullable();
-            $table->foreignId('designation_id')->nullable()->constrained('designations')->nullOnDelete();
             $table->string('department')->nullable();
             $table->string('qualification')->nullable();
-            $table->string('employment_type', 30)->default('permanent'); // permanent, contract, visiting
+            $table->string('employment_type', 30)->default('permanent');
             $table->date('joining_date')->nullable();
             $table->decimal('basic_salary', 12, 2)->nullable();
-            $table->string('status', 30)->default('active'); // active, on_leave, inactive
+            $table->string('status', 30)->default('active');
             $table->timestamps();
             $table->softDeletes();
         });

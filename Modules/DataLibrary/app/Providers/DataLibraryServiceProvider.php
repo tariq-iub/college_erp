@@ -15,6 +15,8 @@ class DataLibraryServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->bind('dashboard.DataLibrary', \Modules\DataLibrary\Services\DashboardData::class);
+
         $this->loadViewsFrom(module_path('DataLibrary', 'resources/views'), 'data-library');
         $this->loadMigrationsFrom(module_path('DataLibrary', 'database/migrations'));
         Route::middleware('web')->group(module_path('DataLibrary', 'routes/web.php'));

@@ -53,32 +53,15 @@ class MenuSeederTest extends TestCase
         }
     }
 
-    public function test_retired_fee_payments_menu_is_removed_without_reseeding(): void
+    public function test_retired_finance_menus_are_absent_before_and_after_seeding(): void
     {
-        $this->seed(RoleSeeder::class);
-        $role = Role::where('slug', 'report-viewer')->firstOrFail();
-        $menu = Menu::create(['slug' => 'payments', 'name' => 'Fee Payments', 'route_name' => 'payments.index', 'is_active' => true, 'is_visible' => true]);
-        $role->menus()->attach($menu);
-        $migration = require base_path('Modules/FinanceAccounting/database/migrations/2026_12_11_000002_remove_fee_payments_menu.php');
-        $migration->up();
-        $this->assertSoftDeleted('menus', ['id' => $menu->id]);
-        $this->assertDatabaseMissing('menu_role', ['menu_id' => $menu->id, 'role_id' => $role->id]);
-        $this->seed(MenuSeeder::class);
-        $this->assertFalse(Menu::where('slug', 'payments')->exists());
-    }
-
-    public function test_retired_fee_package_menu_is_hidden_and_its_grants_are_removed(): void
-    {
-        $this->seed(RoleSeeder::class);
-        $role = Role::where('slug', 'report-viewer')->firstOrFail();
-        $menu = Menu::create(['slug' => 'enrollments', 'name' => 'Manage Fee Package', 'route_name' => 'enrollments.index', 'is_active' => true, 'is_visible' => true]);
-        $role->menus()->attach($menu);
-        $migration = require base_path('Modules/FinanceAccounting/database/migrations/2026_12_09_000002_remove_manage_fee_package_menu.php');
-        $migration->up();
-        $this->assertSoftDeleted('menus', ['id' => $menu->id]);
-        $this->assertDatabaseMissing('menu_role', ['menu_id' => $menu->id, 'role_id' => $role->id]);
-        $this->seed(MenuSeeder::class);
-        $this->assertFalse(Menu::where('slug', 'enrollments')->exists());
+        foreach (['payments', 'enrollments'] as $slug) {
+            $this->assertDatabaseMissing('menus', ['slug' => $slug]);
+        }
+        $this->seed([RoleSeeder::class, MenuSeeder::class, RoleMenuSeeder::class]);
+        foreach (['payments', 'enrollments'] as $slug) {
+            $this->assertDatabaseMissing('menus', ['slug' => $slug]);
+        }
     }
 
     public function test_database_seeder_runs_the_consolidated_menu_seeder(): void

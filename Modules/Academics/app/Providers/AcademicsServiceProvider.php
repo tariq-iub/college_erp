@@ -11,5 +11,7 @@ use Modules\Academics\Services\ProgramCatalogService;
 use Modules\Academics\Services\StudentProgressService;
 class AcademicsServiceProvider extends ServiceProvider {
  public function register(): void { $this->app->bind(ProgramCatalog::class, ProgramCatalogService::class); $this->app->bind(CourseRoster::class, CourseRosterService::class); $this->app->bind(StudentProgress::class, StudentProgressService::class); $this->app->bind(CurrentSemesters::class, StudentProgressService::class); }
- public function boot(): void { $this->loadViewsFrom(module_path('Academics','resources/views'),'academics'); $this->loadMigrationsFrom(module_path('Academics','database/migrations')); Route::middleware('web')->group(module_path('Academics','routes/web.php')); }
+ public function boot(): void {
+        $this->app->bind('dashboard.Academics', \Modules\Academics\Services\DashboardData::class);
+ $this->loadViewsFrom(module_path('Academics','resources/views'),'academics'); $this->loadMigrationsFrom(module_path('Academics','database/migrations')); Route::middleware('web')->group(module_path('Academics','routes/web.php')); }
 }

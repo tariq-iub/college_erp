@@ -5,6 +5,6 @@ return [
     'session_guard' => 'impersonator_guard',
     'session_guard_using' => 'impersonator_guard_using',
     'default_impersonator_guard' => 'web',
-    'take_redirect_to' => 'my-account.show',
+    'take_redirect_to' => 'dashboard',
     'leave_redirect_to' => 'admin.users.index',
 ];

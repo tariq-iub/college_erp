@@ -25,7 +25,7 @@ Route::post('/logout',[AuthenticatedSessionController::class,'destroy'])->middle
 
 Route::middleware(['auth', 'active.user'])->group(function () {
  Route::get('/impersonate/take/{id}/{guardName?}', [\App\Http\Controllers\StudentPortal\ImpersonationController::class, 'take'])->name('impersonate');
- Route::get('/impersonate/leave', [\Lab404\Impersonate\Controllers\ImpersonateController::class, 'leave'])->name('impersonate.leave');
+ Route::get('/impersonate/leave', [\App\Http\Controllers\StudentPortal\ImpersonationController::class, 'leave'])->name('impersonate.leave');
 });
 
 Route::middleware(['auth', 'active.user'])->prefix('my-account')->name('my-account.')->group(function () {
@@ -36,7 +36,7 @@ Route::middleware(['auth', 'active.user'])->prefix('my-account')->name('my-accou
 });
 
 Route::middleware(['auth', 'active.user', 'student.portal'])->prefix('student')->name('student.')->group(function () {
- Route::get('/dashboard', [PortalController::class, 'dashboard'])->name('dashboard');
+ Route::get('/dashboard', DashboardController::class)->name('dashboard');
  Route::get('/ledger', [PortalController::class, 'ledger'])->name('ledger');
  Route::get('/study-plan', [PortalController::class, 'studyPlan'])->name('study-plan');
  Route::get('/study-plan/outlines/{mapping}', [PortalController::class, 'outline'])->name('study-plan.outline');
@@ -56,8 +56,9 @@ Route::middleware(['auth', 'active.user', 'student.portal'])->prefix('student')-
  Route::post('/announcements/{announcement}/read', [StudentAnnouncementController::class, 'markRead'])->name('announcements.read');
 });
 
-Route::middleware(['auth','active.user','menu.access'])->group(function(){
- Route::get('/',DashboardController::class)->name('dashboard');
+Route::middleware(['auth', 'active.user'])->group(function () {
+ Route::get('/', DashboardController::class)->name('dashboard.home');
+ Route::get('/dashboard', DashboardController::class)->name('dashboard');
 });
 
 Route::middleware(['auth', 'active.user', 'menu.access'])->prefix('admin')->name('admin.')->group(function () {

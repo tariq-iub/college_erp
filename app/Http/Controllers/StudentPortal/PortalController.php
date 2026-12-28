@@ -1,7 +1,6 @@
 <?php
 namespace App\Http\Controllers\StudentPortal;
 
-use App\Contracts\CurrentSemesters;
 use App\Contracts\StudentResults;
 use App\Http\Controllers\Controller;
 use App\Models\SupportTicket;
@@ -30,22 +29,6 @@ class PortalController extends Controller
         return ['billed' => (int)$totals->billed, 'credited' => (int)$totals->credited, 'balance' => (int)$totals->billed - (int)$totals->credited];
     }
     private function challanQuery($student) { return FeeChallan::whereHas('enrollment', fn($q) => $q->where('student_id', $student->id)); }
-    public function dashboard(Request $request) {
-        $student=$this->student($request); $registration=$this->registration($student); $summary=$this->summary($student);
-        $unpaidQuery=$this->challanQuery($student)->whereIn('status',['unpaid','partial']);
-        $unpaidCount=(clone $unpaidQuery)->count(); $latestChallan=(clone $unpaidQuery)->latest('id')->first(); $unpaid=$unpaidQuery->orderBy('due_date')->limit(5)->get();
-        $recent=$this->lines($student)->with('entry')->latest('id')->limit(5)->get();
-        $tickets=SupportTicket::where('student_id',$student->id)->where('user_id',$request->user()->id)->latest()->limit(5)->get();
-        $openTickets=SupportTicket::where('student_id',$student->id)->where('user_id',$request->user()->id)->whereIn('status',['open','in_progress'])->count();
-        $courses=$registration?->sessionProgram?->sessionProgramCourses()->with('course')->get() ?? collect();
-        $semester=$registration ? app(CurrentSemesters::class)->current([$registration->id])[$registration->id] ?? null : null;
-        $unreadAnnouncements=app(\App\Services\AnnouncementService::class)->unreadFor($student)
-            ->with('media')
-            ->orderByRaw('COALESCE(published_at, created_at) DESC')
-            ->orderByDesc('id')
-            ->get();
-        return view('student-portal.dashboard', compact('student','registration','summary','unpaid','unpaidCount','latestChallan','recent','tickets','openTickets','courses','unreadAnnouncements','semester'));
-    }
     public function ledger(Request $request) {
         $student=$this->student($request); $summary=$this->summary($student);
         $lines=$this->lines($student)->with('entry')->latest('id')->paginate((int) setting('rows_per_page', 15))->withQueryString();

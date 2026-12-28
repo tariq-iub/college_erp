@@ -65,9 +65,9 @@ class StudentPortalTest extends TestCase
         $this->actingAs($admin)->post(route('students.portal-login.store',$student),['password'=>'StudentPass123!','password_confirmation'=>'StudentPass123!'])->assertRedirect();
         $user=$student->fresh()->user; $this->assertNotNull($user); $this->assertTrue($user->hasRole('student'));
         $this->get(route('students.index',['search'=>$student->cnic]))->assertOk()->assertDontSee('Create Login');
-        $this->get(route('impersonate',$user->id))->assertRedirect(route('student.dashboard'));
+        $this->get(route('impersonate',$user->id))->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($user);
-        $this->get(route('student.dashboard'))->assertOk()->assertSee('Return to Parent')->assertDontSee('Student Directory')->assertDontSee('Expense Management');
+        $this->get(route('dashboard'))->assertOk()->assertViewIs('dashboards.student')->assertSee('Return to Parent')->assertDontSee('Student Directory')->assertDontSee('Expense Management');
         $this->get(route('impersonate.leave'))->assertRedirect(route('admin.users.index')); $this->assertAuthenticatedAs($admin);
         $this->post(route('logout'))->assertRedirect(route('login'));
         $this->post(route('login.store'),['email'=>'portal.student@example.test','password'=>'StudentPass123!'])->assertRedirect(route('student.dashboard'));

@@ -30,19 +30,20 @@ Module enablement is controlled by [`modules_statuses.json`](modules_statuses.js
 | `IdentityAccess` | Enabled | RBAC models, services, admin controllers, and admin routes |
 | DataLibrary | Enabled | Institutions, universities, program levels, faculties, fee heads and fee templates |
 | Academics | Enabled | Catalog programs, academic sessions and session programs |
-| `Admissions` | Disabled / planned | Manifest and placeholder README only |
-| Students | Enabled | Student directory, registration and admission-test marks |
+| Admissions | Enabled | Student directory, registration and admission-test marks |
 | FacultyHR | Enabled | Employees and designations |
-| `AcademicsAssessment` | Disabled / planned | Manifest and placeholder README only |
+| Teaching | Enabled | Class teaching and assessments |
 | Payroll | Enabled | Employee salaries, monthly payroll, payslips, and salary payments |
 | FinanceAccounting | Enabled | Student ledgers, banks, challans, expenses and payment vouchers |
-| `Expenses` | Disabled / planned | Manifest and placeholder README only |
+| Examinations | Enabled | Examinations and results |
 | BankReconciliation | Enabled | Bank statements matched to Finance transactions |
 | ReportsAnalytics | Enabled | Academic and financial reports |
 | Library | Enabled | Book catalog, issue and return, and library fines |
 | Scholarships | Enabled | Scholarships posted as fee discounts |
 | Alerts | Enabled | SMS and WhatsApp alerts for fees, attendance, and results |
-| `WorkflowVisualization` | Disabled / planned | Manifest and placeholder README only |
+| Certificates | Enabled | Student certificates and clearance |
+| Settings | Enabled | Institution and application preferences |
+| Correspondence | Enabled | Official letters and dispatch |
 
 The Finance module owns `/finance`, and ReportsAnalytics owns `/reports`. Certificates, Teaching, and Examinations are also enabled; see each module's README.
 
@@ -111,7 +112,7 @@ Modules/
 │   ├── app/Services/        # Authorization, menu, cache, audit, safety services
 │   ├── app/Providers/
 │   └── routes/web.php       # /admin users, roles, menus, and activity logs
-└── <planned modules>/       # Disabled manifests and status READMEs only
+└── <other modules>/         # See the enabled module inventory above
 
 database/
 ├── migrations/              # Core, RBAC, pivot, session, queue, cache, and audit tables

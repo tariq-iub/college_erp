@@ -79,8 +79,7 @@ class OfficialCorrespondenceTest extends TestCase
         $this->seed(MenuSeeder::class); $this->actingAs($this->admin());
         $custom = '<div>{{to}} {{subject}} {{content}} {{from}}</div>';
         \Modules\Settings\Models\Setting::create(['group' => 'letter_format', 'key' => 'letter_html_template', 'value' => $custom]);
-        $migration = require database_path('migrations/2026_12_21_000003_refresh_default_letterhead.php');
-        $migration->up();
+        $this->seed(\Database\Seeders\SettingSeeder::class);
         $this->assertSame($custom, \Modules\Settings\Models\Setting::where('key', 'letter_html_template')->value('value'));
         $this->post(route('admin.settings.letter-format.reset'))->assertRedirect();
         $this->assertStringContainsString('Ref. No.: {{ref_no}}', \Modules\Settings\Models\Setting::where('key', 'letter_html_template')->value('value'));

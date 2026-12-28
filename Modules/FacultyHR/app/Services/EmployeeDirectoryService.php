@@ -8,8 +8,13 @@ use Modules\FacultyHR\Models\Attendance;
 use Modules\FacultyHR\Models\Employee;
 use Modules\FacultyHR\Models\LeaveRequest;
 
-class EmployeeDirectoryService implements EmployeeDirectory
+class EmployeeDirectoryService implements EmployeeDirectory, \App\Contracts\DemoEmployeeProfile
 {
+    public function ensure(int $userId, array $attributes): void
+    {
+        Employee::firstOrCreate(['user_id' => $userId], $attributes);
+    }
+
     public function employedBy(string $date): array
     {
         return Employee::where('status', '!=', 'inactive')->where(fn ($query) => $query->whereNull('joining_date')->orWhereDate('joining_date', '<=', $date))

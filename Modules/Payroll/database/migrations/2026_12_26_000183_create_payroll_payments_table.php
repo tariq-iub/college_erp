@@ -1,0 +1,31 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('payroll_payments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('run_id')->constrained('payroll_runs')->restrictOnDelete();
+            $table->unsignedBigInteger('bank_id')->nullable();
+            $table->unsignedBigInteger('posting_id')->nullable();
+            $table->date('paid_on');
+            $table->string('reference', 100)->nullable();
+            $table->unsignedBigInteger('amount');
+            $table->string('reversal_reason')->nullable();
+            $table->boolean('is_deductions')->default(false);
+            $table->timestamp('reversed_at')->nullable();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('payroll_payments');
+    }
+};

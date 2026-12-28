@@ -14,6 +14,8 @@ class StudentServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        $this->app->bind('dashboard.Admissions', \Modules\Admissions\Services\DashboardData::class);
+
         $this->loadViewsFrom(module_path('Admissions', 'resources/views'), 'admissions');
         $this->loadMigrationsFrom(module_path('Admissions', 'database/migrations'));
         Event::listen(RegistrationFeePaid::class, ConfirmPaidAdmission::class);

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('file_path');
             $table->string('collection_name')->default('default')->index();
             $table->unsignedBigInteger('size')->default(0);
+            $table->string('disk', 50)->default('media');
             $table->unsignedInteger('order_column')->default(0);
             $table->timestamps();
         });
