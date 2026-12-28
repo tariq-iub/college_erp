@@ -1,10 +1,9 @@
 @php
     $children = collect($item['children'] ?? []);
-    $pattern = $item['route_pattern'] ?? $item['route_name'] ?? null;
     $active = $menuIsActive($item);
     $routeName = $item['route_name'] ?? null;
     $hasRoute = $routeName && Route::has($routeName);
-    $icon = $item['icon'] ?: 'bi-circle';
+    $icon = $item['icon'] ?: 'bi-file-earmark';
     $itemId = 'sidebar-menu-'.$item['id'];
 @endphp
 

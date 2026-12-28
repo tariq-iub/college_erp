@@ -5,21 +5,29 @@
         ? app(\App\Services\AnnouncementService::class)->unreadCountForUser(auth()->user())
         : 0;
 
-    $menuIsActive = function (array $node) use (&$menuIsActive): bool {
-        $pattern = $node['route_pattern'] ?? $node['route_name'] ?? null;
-
-        if ($pattern && request()->routeIs($pattern)) {
-            return true;
-        }
-
-        foreach ($node['children'] ?? [] as $child) {
-            if ($menuIsActive($child)) {
-                return true;
+    // Prefer an exact destination, then the most specific matching action pattern.
+    $activePath = [];
+    $bestMatch = -1;
+    $findSelection = function ($nodes, array $path = []) use (&$findSelection, &$activePath, &$bestMatch) {
+        foreach ($nodes as $node) {
+            $branch = [...$path, $node['id']];
+            if (count($node['children'] ?? [])) {
+                $findSelection($node['children'], $branch);
+                continue;
+            }
+            $name = $node['route_name'] ?? null;
+            $pattern = $node['route_pattern'] ?? null;
+            if (!$name || !Route::has($name)) continue;
+            $score = request()->routeIs($name) ? PHP_INT_MAX
+                : ($pattern && request()->routeIs($pattern) ? strlen(str_replace('*', '', $pattern)) : -1);
+            if ($score > $bestMatch) {
+                $bestMatch = $score;
+                $activePath = $branch;
             }
         }
-
-        return false;
     };
+    $findSelection($nav);
+    $menuIsActive = fn (array $node): bool => in_array($node['id'], $activePath, true);
 @endphp
 
 <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">

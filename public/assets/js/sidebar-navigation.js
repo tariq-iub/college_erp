@@ -5,6 +5,36 @@
     if (!sidebar || !toggle) return;
 
     const desktop = window.matchMedia('(min-width: 992px)');
+    const pane = sidebar.querySelector('.sidebar-inner');
+    function revealSelection() {
+        const selected = pane.querySelector('a[aria-current="page"]');
+        if (!selected || !pane.clientHeight) return;
+        const parent = selected.closest('.submenu-open > ul > li')?.firstElementChild || selected;
+        const target = desktop.matches && collapsed ? parent : selected;
+        if (!target.offsetHeight) return;
+        const box = pane.getBoundingClientRect();
+        const row = target.getBoundingClientRect();
+        const start = parent.getBoundingClientRect().top;
+        const fits = row.bottom - start <= pane.clientHeight - 24;
+        if (row.bottom <= box.bottom - 12 && (fits ? start : row.top) >= box.top + 12) return;
+        const center = (row.top + row.bottom - box.top - box.bottom) / 2;
+        pane.scrollTop += fits ? Math.min(center, start - box.top - 12) : center;
+    }
+
+    // Wait for the existing jQuery accordion, including closing sibling groups.
+    pane.addEventListener('click', event => {
+        const header = event.target.closest('a[aria-expanded="true"]');
+        if (!header || (desktop.matches && collapsed)) return;
+        const list = header.nextElementSibling;
+        window.jQuery(header.closest('ul')).find('ul').promise('fx').done(() => {
+            if (!list.offsetHeight || header.getAttribute('aria-expanded') !== 'true') return;
+            const box = pane.getBoundingClientRect();
+            const top = header.getBoundingClientRect().top - box.top - 8;
+            const bottom = list.getBoundingClientRect().bottom - box.bottom + 8;
+            const delta = Math.min(top, Math.max(0, bottom));
+            if (delta) pane.scrollBy({ top: delta, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        });
+    });
     const key = 'college-erp-sidebar';
     let collapsed = document.body.classList.contains('mini-sidebar');
     try { collapsed = localStorage.getItem(key) === 'collapsed'; } catch (_) { /* Storage can be unavailable. */ }
@@ -22,6 +52,7 @@
         toggle.setAttribute('aria-expanded', String(!collapsed));
         toggle.setAttribute('aria-label', collapsed ? 'Expand Navigation Menu' : 'Collapse Navigation Menu');
         close();
+        revealSelection();
     }
     function addLinks(list, container) {
         for (const item of list.children) {
