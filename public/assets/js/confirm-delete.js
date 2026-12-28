@@ -11,8 +11,8 @@
             showCancelButton: true,
             confirmButtonText: button,
             cancelButtonText: 'Cancel',
-            confirmButtonColor: '#a12648',
-            cancelButtonColor: '#6c757d',
+            confirmButtonColor: '#be123c',
+            cancelButtonColor: '#475569',
             reverseButtons: true,
         })).isConfirmed;
     };
@@ -26,8 +26,8 @@
             showCancelButton: true,
             confirmButtonText: button,
             cancelButtonText: 'Cancel',
-            confirmButtonColor: '#198754',
-            cancelButtonColor: '#6c757d',
+            confirmButtonColor: '#047857',
+            cancelButtonColor: '#475569',
             reverseButtons: true,
         })).isConfirmed;
     };

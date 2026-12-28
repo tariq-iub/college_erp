@@ -7,12 +7,12 @@
 
     <title>@yield('title', 'Error') · {{ config('app.name') }}</title>
 
-    <link rel="icon" href="{{ asset('assets/img/favicon.ico') }}" type="image/x-icon">
+    @include('partials.theme-head')
     <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/plugins/tabler-icons/tabler-icons.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=campusone-1">
+    <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}?v=campusone-1">
     @include('partials.theme-styles')
 </head>
 <body class="error-page">

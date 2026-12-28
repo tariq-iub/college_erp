@@ -6,8 +6,7 @@
 <main class="auth-shell">
     <section class="auth-single-card" aria-labelledby="new-password-title">
         <a href="{{ route('login') }}" class="auth-brand auth-brand-dark">
-            <img src="{{ asset('assets/img/logo.png') }}" alt="">
-            <span>{{ config('app.name') }}</span>
+            <x-brand-logo label="CampusOne" />
         </a>
         <div class="resource-tree-icon mx-auto mb-3" style="width: 56px; height: 56px;">
             <i class="ti ti-lock-open fs-24" aria-hidden="true"></i>

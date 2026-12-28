@@ -27,12 +27,12 @@
         <button type="button" class="erp-drawer-close" aria-label="Close Navigation">
             <i class="ti ti-x" aria-hidden="true"></i>
         </button>
-        <a href="{{ route(auth()->user()->hasRole('student') ? 'student.dashboard' : 'dashboard') }}" class="logo logo-normal erp-brand" aria-label="College ERP dashboard">
-            <img src="{{ asset('assets/img/logo.png') }}" alt="">
-            <span class="erp-brand-text"><strong>CampusONE</strong><small>{{ app(\Modules\Settings\Services\SettingsService::class)->institution()?->name }}</small></span>
+        <a href="{{ route(auth()->user()->hasRole('student') ? 'student.dashboard' : 'dashboard') }}" class="logo logo-normal erp-brand" aria-label="CampusOne dashboard">
+            <x-brand-logo variant="mark" />
+            <span class="erp-brand-text"><x-brand-logo variant="wordmark" /><small>{{ app(\Modules\Settings\Services\SettingsService::class)->institution()?->name }}</small></span>
         </a>
         <a href="{{ route(auth()->user()->hasRole('student') ? 'student.dashboard' : 'dashboard') }}" class="logo-small erp-brand-small" aria-label="{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }} dashboard">
-            <img src="{{ asset('assets/img/logo.png') }}" alt="">
+            <x-brand-logo variant="mark" />
         </a>
     </div>
 

@@ -4,8 +4,7 @@
 <main class="error-shell">
     <section class="error-card" aria-labelledby="error-title">
         <a href="{{ url('/') }}" class="error-brand">
-            <img src="{{ asset('assets/img/logo.png') }}" alt="">
-            <span>{{ config('app.name') }}</span>
+            <x-brand-logo label="CampusOne" />
         </a>
 
         <div class="resource-tree-icon mx-auto mb-4" style="width: 84px; height: 84px; border-radius: 22px;">

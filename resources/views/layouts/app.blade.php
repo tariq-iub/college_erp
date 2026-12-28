@@ -8,7 +8,7 @@
 
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
 
-    <link rel="icon" href="{{ asset('assets/img/favicon.ico') }}" type="image/x-icon">
+    @include('partials.theme-head')
     <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/animate.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/fontawesome.min.css') }}">
@@ -16,8 +16,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/feather.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/plugins/tabler-icons/tabler-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/plugins/icons/bootstrap/bootstrap-icons.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}?v=compact-pagination-1">
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v=campusone-1">
+    <link rel="stylesheet" href="{{ asset('assets/css/college-erp.css') }}?v=campusone-1">
     @include('partials.theme-styles')
 
     @stack('css')
@@ -47,7 +47,8 @@
 <script src="{{ asset('assets/js/sidebar-navigation.js') }}?v=1"></script>
 <script src="{{ asset('assets/js/input-masks.js') }}?v=2"></script>
 <script src="{{ asset('assets/plugins/sweetalert2/sweetalert2.all.min.js') }}"></script>
-<script src="{{ asset('assets/js/confirm-delete.js') }}"></script>
+<script src="{{ asset('assets/js/confirm-delete.js') }}?v=campusone-1"></script>
+<script src="{{ asset('assets/js/theme.js') }}"></script>
 @include('partials.success-alert', ['message' => session('success')])
 
 @stack('js')
