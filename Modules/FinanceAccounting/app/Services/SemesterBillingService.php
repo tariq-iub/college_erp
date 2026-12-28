@@ -8,6 +8,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Academics\Contracts\ProgramCatalog;
 use Modules\Academics\Contracts\StudentProgress;
 use Modules\DataLibrary\Contracts\FeeCatalog;
+use Modules\FinanceAccounting\Models\LedgerPosting;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
 use Modules\FinanceAccounting\Models\SemesterBill;
 use Modules\FinanceAccounting\Models\SemesterFee;
@@ -130,6 +131,7 @@ class SemesterBillingService
             $bill = SemesterBill::active()->with('challan')->whereKey($billId)->lockForUpdate()->first();
             if (! $bill) $this->fail('bill', 'This bill is already reversed.');
             if ($bill->challan?->status === 'paid') $this->fail('bill', 'The challan of this bill is paid, so the bill cannot be reversed.');
+            if (LedgerPosting::activeScholarships([$bill->id])->lockForUpdate()->exists()) $this->fail('bill', 'A scholarship is posted against this bill. Reverse the scholarship first.');
             if ($bill->challan?->status === 'unpaid') $this->ledger->cancelChallan($registration, $bill->challan);
             if ($bill->amount > $this->ledger->balance($this->ledger->ensureStudentAccount($registration))) {
                 $this->fail('bill', 'Payments or discounts already cover part of this bill, so it cannot be reversed.');
@@ -153,13 +155,16 @@ class SemesterBillingService
     {
         $open = (int) $registration->challans()->whereNotNull('ledger_amount')->where('status', 'unpaid')->sum('ledger_amount');
         $available = $this->ledger->balance($this->ledger->ensureStudentAccount($registration)) - $open;
-        $amount = $withArrears ? $available : min($available, $bill->amount);
+        $scholarship = (int) LedgerPosting::activeScholarships([$bill->id])->sum('amount');
+        $due = $bill->amount - $scholarship;
+        $amount = $withArrears ? $available : min($available, $due);
         if ($amount < 1) return false;
 
         $items = $plan->isEmpty()
             ? [['description' => 'Semester '.$bill->semester_number.' Fee', 'amount' => $bill->amount]]
             : $plan->map(fn ($fee) => ['description' => $fee->title, 'amount' => $fee->amount])->all();
-        $difference = $amount - $bill->amount;
+        if ($scholarship > 0) $items[] = ['description' => 'Less: Scholarship', 'amount' => -$scholarship];
+        $difference = $amount - $due;
         if ($difference !== 0) $items[] = ['description' => $difference > 0 ? 'Previous Balance' : 'Less: Already Settled or on Another Challan', 'amount' => $difference];
         $challan = $this->ledger->generateChallan($registration, $amount, $dueDate, 'Semester '.$bill->semester_number.' Fee', $bill->semester_number, $items);
         $bill->update(['fee_challan_id' => $challan->id]);

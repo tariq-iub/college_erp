@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Academic Transcript</title>@include('examinations::partials.document-head')</head><body>
+<html lang="en"><head><meta charset="utf-8"><title>Academic Transcript</title>
+@unless ($isPdf) @include('partials.favicon') @endunless
+@include('examinations::partials.document-head')</head><body>
 @unless ($isPdf)<div class="toolbar"><button type="button" onclick="window.print()">Print</button> @if ($transcript->published_on)<a href="{{ route('examinations.transcripts.pdf', $transcript->registration->id) }}">Download PDF</a>@endif</div>@endunless
 @include('examinations::partials.letterhead')
 <div class="heading">Academic Transcript</div>

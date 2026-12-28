@@ -17,7 +17,7 @@ interface StudentDirectory
      * Personal details keyed by student ID, including deleted students, for documents and returns.
      *
      * @param  array<int, int>  $studentIds
-     * @return array<int, object{name: string, father_name: ?string, cnic: ?string, date_of_birth: ?string, gender: ?string, domicile: ?string, contact_no: ?string, photo_url: ?string}>
+     * @return array<int, object{name: string, father_name: ?string, cnic: ?string, date_of_birth: ?string, gender: ?string, domicile: ?string, contact_no: ?string, emergency_contact_phone: ?string, photo_url: ?string}>
      */
     public function profiles(array $studentIds): array;
 

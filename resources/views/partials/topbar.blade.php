@@ -10,12 +10,12 @@
 <header class="header" aria-label="Application Header">
     <div class="main-header">
         <div class="header-left active">
-            <a href="{{ route($homeRoute) }}" class="logo logo-normal erp-brand" aria-label="CampusONE dashboard">
-                <img src="{{ asset('assets/img/logo.png') }}" alt="">
-                <span class="erp-brand-text"><strong>CampusONE</strong><small>{{ app(\Modules\Settings\Services\SettingsService::class)->institution()?->name }}</small></span>
+            <a href="{{ route($homeRoute) }}" class="logo logo-normal erp-brand" aria-label="CampusOne dashboard">
+                <x-brand-logo variant="mark" />
+                <span class="erp-brand-text"><x-brand-logo variant="wordmark" /><small>{{ app(\Modules\Settings\Services\SettingsService::class)->institution()?->name }}</small></span>
             </a>
             <a href="{{ route($homeRoute) }}" class="logo-small erp-brand-small"  aria-label="{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }} dashboard">
-                <img src="{{ asset('assets/img/logo.png') }}" alt="">
+                <x-brand-logo variant="mark" />
             </a>
         </div>
 
@@ -47,6 +47,9 @@
             @if ($canMarkAttendance)
                 <li class="nav-item dropdown"><a href="#" class="nav-link" data-bs-toggle="dropdown" aria-expanded="false">Attendance</a><div class="dropdown-menu dropdown-menu-end"><form method="POST" action="{{ route('attendance.self') }}">@csrf<button class="dropdown-item" name="action" value="in">Check In</button><button class="dropdown-item" name="action" value="out">Check Out</button></form></div></li>
             @endif
+            <li class="nav-item">
+                @include('partials.theme-toggle')
+            </li>
             <li class="nav-item nav-item-box">
                 <a href="javascript:void(0);" id="btnFullscreen" class="win-maximize" title="Toggle Full Screen" aria-label="Toggle Full Screen">
                     <i class="ti ti-maximize" aria-hidden="true"></i>
@@ -96,6 +99,7 @@
                 @if ($canMarkAttendance)
                     <form method="POST" action="{{ route('attendance.self') }}">@csrf<button class="dropdown-item" name="action" value="in">Check In</button><button class="dropdown-item" name="action" value="out">Check Out</button></form>
                 @endif
+                <button type="button" class="dropdown-item" data-theme-toggle><span class="theme-label-light">Dark Mode</span><span class="theme-label-dark">Light Mode</span></button>
                 <a class="dropdown-item" href="{{ route('my-account.show') }}">My Account</a>
                 <a class="dropdown-item" href="{{ route($homeRoute) }}">Dashboard</a>
                 <form method="POST" action="{{ route('logout') }}">

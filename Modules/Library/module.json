@@ -1,0 +1,9 @@
+{
+    "name": "Library",
+    "alias": "library",
+    "description": "Book catalog, issue and return, and library fines",
+    "keywords": [],
+    "priority": 11,
+    "providers": ["Modules\\Library\\Providers\\LibraryServiceProvider"],
+    "files": []
+}

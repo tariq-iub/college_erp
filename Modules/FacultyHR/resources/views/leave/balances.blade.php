@@ -1,0 +1,1 @@
+<div class="row g-3">@foreach ($balances as $balance)<div class="col-md-4"><small class="text-muted d-block">{{ $balance->name }}</small><span class="fw-bold">{{ $balance->left === null ? $balance->used.' '.Str::plural('Day', $balance->used).' Used' : $balance->left.' Left, '.$balance->used.' Used' }}</span></div>@endforeach</div>

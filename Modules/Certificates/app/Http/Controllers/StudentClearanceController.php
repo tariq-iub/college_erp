@@ -37,11 +37,10 @@ class StudentClearanceController extends Controller
         $size = (int) setting('rows_per_page', 15);
         $page = LengthAwarePaginator::resolveCurrentPage();
         $people = $this->certificates->describe($found->forPage($page, $size));
-        $departments = ClearanceDepartment::where('is_active', true)->pluck('id');
 
         return view('certificates::students.index', [
-            'people' => new LengthAwarePaginator($people, $found->count(), $size, $page, ['path' => $request->url(), 'query' => $request->query()]), 'programs' => $offerings, 'filters' => $filters, 'departments' => $departments->count(),
-            'cleared' => ClearanceCheck::whereIn('registration_id', $people->keys())->whereIn('department_id', $departments)->groupBy('registration_id')->selectRaw('registration_id, COUNT(*) AS total')->pluck('total', 'registration_id'),
+            'people' => new LengthAwarePaginator($people, $found->count(), $size, $page, ['path' => $request->url(), 'query' => $request->query()]), 'programs' => $offerings, 'filters' => $filters, 'departments' => ClearanceDepartment::where('is_active', true)->count(),
+            'cleared' => $this->certificates->clearedCounts($people->keys()->all()),
         ]);
     }
 
@@ -58,6 +57,7 @@ class StudentClearanceController extends Controller
         $data = $request->validate(['remarks' => ['nullable', 'string', 'max:255']]);
         $this->person($registration);
         ClearanceDepartment::where('is_active', true)->findOrFail($department);
+        if ($this->certificates->automaticDepartments()->contains($department)) return back()->with('error', 'This department is checked automatically.');
         ClearanceCheck::updateOrCreate(['registration_id' => $registration, 'department_id' => $department], ['remarks' => $data['remarks'] ?? null, 'cleared_by' => $request->user()->id]);
 
         return back()->with('success', 'Clearance recorded.');

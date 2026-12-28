@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Roll Number Slip</title>@include('examinations::partials.document-head')</head><body>
+<html lang="en"><head><meta charset="utf-8"><title>Roll Number Slip</title>
+@unless ($isPdf) @include('partials.favicon') @endunless
+@include('examinations::partials.document-head')</head><body>
 @unless ($isPdf)<div class="toolbar"><button type="button" onclick="window.print()">Print</button></div>@endunless
 @foreach ($slips as $slip)
     <div class="page">

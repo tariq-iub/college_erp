@@ -3,23 +3,17 @@
 @section('title', 'Sign In')
 
 @section('content')
+@php($institutionName = app(\Modules\Settings\Services\SettingsService::class)->institution()?->name)
 <main class="auth-shell">
     <div class="auth-card">
         <section class="auth-intro" aria-labelledby="auth-intro-title">
-            <a href="{{ route('login') }}" class="auth-brand">
-                <div class="auth-brand-logo">
-                    <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}"
-                         alt="CampusOne Logo">
-                </div>
-                <span class="erp-brand-text">
-                    <strong>CampusONE</strong>
-                    <small>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</small>
-                </span>
-            </a>
+            <div class="auth-brand">
+                @include('partials.auth-lockup')
+            </div>
             <div>
-                <h1 id="auth-intro-title">CampusONE</h1>
+                <h1 id="auth-intro-title">One Platform. Every Campus.</h1>
                 <p>{{ setting('tagline') ?: 'From Admissions to Graduation—All in One Place.' }}</p>
-                <small> CampusOne — One Platform. Every Campus. A centralized ERP solution for seamless admissions, academics, communication, and administration across multiple colleges. </small>
+                <small>A centralized ERP solution for seamless admissions, academics, communication, and administration across multiple colleges.</small>
             </div>
             <div class="auth-security-note align-self-center justify-content-center text-center">
                 <span>{{ setting('footer_text', 'Developed by Vision Technologies') }}</span>
@@ -28,8 +22,7 @@
 
         <section class="auth-form-panel" aria-labelledby="sign-in-title">
             <div class="auth-mobile-brand">
-                <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}" alt="">
-                <span>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</span>
+                @include('partials.auth-lockup')
             </div>
             <div class="mb-4">
                 <h2 id="sign-in-title" class="fs-26 mb-2">Welcome Back</h2>

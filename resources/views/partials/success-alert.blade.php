@@ -8,7 +8,7 @@
                 title: 'Success',
                 text: {{ Illuminate\Support\Js::from($message) }},
                 confirmButtonText: 'OK',
-                confirmButtonColor: '#4249bb'
+                confirmButtonColor: '#4f46e5'
             });
         } else {
             document.getElementById('success-alert-fallback').hidden = false;

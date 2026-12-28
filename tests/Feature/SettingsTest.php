@@ -86,7 +86,7 @@ class SettingsTest extends TestCase
         $this->assertStringContainsString('data:image/svg+xml;base64,', app(\Modules\Settings\Services\SettingsService::class)->logoDataUri());
         $this->get(route('admin.settings.index'))->assertOk()->assertSee($logo->url);
         auth()->logout();
-        $this->get(route('login'))->assertOk()->assertSee($logo->url);
+        $this->get(route('login'))->assertOk()->assertDontSee($logo->url)->assertSee('<span class="auth-lockup-name fw-normal">College</span>', false);
         $this->actingAs($this->admin());
         $unsafe = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
         $this->put(route('admin.settings.institution'), ['name' => 'College', 'logo' => UploadedFile::fake()->createWithContent('bad.svg', $unsafe)])->assertSessionHasErrors('logo');

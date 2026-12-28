@@ -6,8 +6,7 @@
 <main class="error-shell">
     <section class="error-card" aria-labelledby="error-title">
         <a href="{{ url('/') }}" class="error-brand">
-            <img src="{{ asset('assets/img/logo.png') }}" alt="">
-            <span>{{ config('app.name') }}</span>
+            <x-brand-logo label="CampusOne" />
         </a>
         <img src="{{ asset('assets/img/authentication/error-403.png') }}" class="error-illustration" alt="Forbidden access illustration">
         <div class="error-code">Error 403</div>

@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Fee Voucher - {{ $challan->challan_no }}</title>
+@unless ($isPdf) @include('partials.favicon') @endunless
+
     <style>
         @if(!$isPdf)
         @font-face { font-family: 'DejaVu Sans'; src: url('{{ asset('assets/fonts/voucher-dejavu-sans.ttf') }}') format('truetype'); font-weight: 400; }

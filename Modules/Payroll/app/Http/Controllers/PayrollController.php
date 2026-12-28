@@ -43,6 +43,7 @@ class PayrollController extends Controller
         return view('payroll::runs.show', [
             'run' => $run, 'missing' => $run->approved_at ? [] : $this->payroll->missing($run), 'held' => $this->payroll->deductionsHeld($run),
             'present' => $employees->daysPresent($run->payslips->pluck('employee_id')->all(), $run->month->toDateString(), $run->month->copy()->endOfMonth()->toDateString()),
+            'leave' => $employees->unpaidLeaveDays($run->payslips->pluck('employee_id')->all(), $run->month->toDateString(), $run->month->copy()->endOfMonth()->toDateString()),
             'banks' => $banks->banks(true), 'bankNames' => $banks->banks(),
         ]);
     }

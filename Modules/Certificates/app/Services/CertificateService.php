@@ -15,6 +15,7 @@ use Modules\Certificates\Models\ClearanceDepartment;
 use Modules\FinanceAccounting\Contracts\FeeClearance;
 use Modules\FinanceAccounting\Contracts\RegistrationRoster;
 use Modules\IdentityAccess\Services\AuditService;
+use Modules\Library\Contracts\LibraryClearance;
 use Modules\Settings\Services\SettingsService;
 
 class CertificateService
@@ -29,7 +30,7 @@ class CertificateService
 
     public function __construct(
         private RegistrationRoster $registrations, private StudentDirectory $students, private ProgramCatalog $programs, private CurrentSemesters $semesters,
-        private FeeClearance $fees, private SettingsService $settings, private AuditService $audit,
+        private FeeClearance $fees, private SettingsService $settings, private AuditService $audit, private LibraryClearance $library,
     ) {}
 
     public function request(int $typeId, int $registrationId, ?string $purpose, int $userId): Certificate
@@ -95,7 +96,7 @@ class CertificateService
         $fee = $this->fees->check([$registrationId])[$registrationId] ?? null;
         if ($type->needs_full_clearance) {
             if ($fee && $fee->balance > 0 && ! $fee->overridden) $problems[] = 'Fees of '.format_currency($fee->balance).' are unpaid.';
-            if ($left = $this->clearance($registrationId)->whereNull('check')->pluck('name')->all()) $problems[] = 'Clearance is missing from '.implode(', ', $left).'.';
+            if ($left = $this->clearance($registrationId)->where('cleared', false)->pluck('name')->all()) $problems[] = 'Clearance is missing from '.implode(', ', $left).'.';
         } elseif ($type->needs_fee_clearance && $fee?->blocked) {
             $problems[] = 'Fees of '.format_currency($fee->arrears).' are overdue.';
         }
@@ -103,12 +104,39 @@ class CertificateService
         return $problems;
     }
 
-    /** @return Collection<int, object{id: int, name: string, check: ?ClearanceCheck}> */
+    /** Departments that are checked by the system for now, and cannot be cleared by hand. */
+    public function automaticDepartments(): Collection
+    {
+        return $this->library->isInUse() ? ClearanceDepartment::where(['is_active' => true, 'checked_by' => 'library'])->pluck('id') : collect();
+    }
+
+    /**
+     * How many departments have cleared each student, keyed by registration ID.
+     *
+     * @return Collection<int, int>
+     */
+    public function clearedCounts(array $registrationIds): Collection
+    {
+        $automatic = $this->automaticDepartments();
+        $manual = ClearanceCheck::whereIn('registration_id', $registrationIds)->whereIn('department_id', ClearanceDepartment::where('is_active', true)->whereNotIn('id', $automatic)->select('id'))->groupBy('registration_id')->selectRaw('registration_id, COUNT(*) AS total')->pluck('total', 'registration_id');
+        $out = $automatic->isEmpty() ? [] : $this->library->booksOut($registrationIds);
+
+        return collect($registrationIds)->mapWithKeys(fn (int $id) => [$id => (int) ($manual[$id] ?? 0) + (isset($out[$id]) ? 0 : $automatic->count())]);
+    }
+
+    /** @return Collection<int, object{id: int, name: string, automatic: bool, books: int, cleared: bool, check: ?ClearanceCheck}> */
     public function clearance(int $registrationId): Collection
     {
+        $automatic = $this->automaticDepartments();
+        $books = $automatic->isEmpty() ? 0 : $this->library->booksOut([$registrationId])[$registrationId] ?? 0;
         $checks = ClearanceCheck::with('clearedBy')->where('registration_id', $registrationId)->get()->keyBy('department_id');
 
-        return ClearanceDepartment::where('is_active', true)->orderBy('name')->get()->toBase()->map(fn ($department) => (object) ['id' => $department->id, 'name' => $department->name, 'check' => $checks[$department->id] ?? null]);
+        return ClearanceDepartment::where('is_active', true)->orderBy('name')->get()->toBase()->map(function ($department) use ($checks, $automatic, $books) {
+            $check = $checks[$department->id] ?? null;
+            $isAutomatic = $automatic->contains($department->id);
+
+            return (object) ['id' => $department->id, 'name' => $department->name, 'automatic' => $isAutomatic, 'books' => $books, 'cleared' => $isAutomatic ? $books === 0 : $check !== null, 'check' => $check];
+        });
     }
 
     public function wording(CertificateType $type, int $registrationId, ?string $purpose): string

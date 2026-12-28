@@ -170,14 +170,17 @@ class PayrollService
         $components = SalaryComponent::where('is_active', true)->orderBy('id')->get()->keyBy('id');
         $employees = $this->employees->employedBy($run->month->copy()->endOfMonth()->toDateString());
         $existing = $run->payslips()->pluck('id', 'employee_id');
+        $leave = $this->employees->unpaidLeaveDays(array_keys($employees), $run->month->toDateString(), $run->month->copy()->endOfMonth()->toDateString());
         $count = 0;
         foreach ($this->salaries(array_keys($employees), $run->month) as $id => $salary) {
             if (isset($existing[$id])) continue;
             $employee = $employees[$id];
             $items = $components->filter(fn ($component) => ($salary->items[$component->id] ?? 0) > 0)->map(fn ($component) => ['name' => $component->name, 'kind' => $component->kind, 'amount' => (int) $salary->items[$component->id]])->values()->all();
             // Someone who joined during the month is not paid for the days before.
-            $unpaid = $employee->joining_date > $run->month->toDateString() ? (float) (Carbon::parse($employee->joining_date)->day - 1) : 0.0;
-            $run->payslips()->create(['employee_id' => $id, 'name' => $employee->name, 'code' => $employee->code, 'designation' => $employee->designation, 'basic' => $salary->basic, 'items' => $items, 'unpaid_days' => $unpaid, 'remarks' => $unpaid > 0 ? 'Joined during the month' : null]
+            $before = $employee->joining_date > $run->month->toDateString() ? (float) (Carbon::parse($employee->joining_date)->day - 1) : 0.0;
+            $unpaid = min((float) $run->month->daysInMonth, $before + ($leave[$id] ?? 0.0));
+            $remarks = implode(', ', array_filter([$before > 0 ? 'Joined during the month' : null, isset($leave[$id]) ? 'Unpaid leave: '.$leave[$id].' '.($leave[$id] == 1 ? 'day' : 'days') : null])) ?: null;
+            $run->payslips()->create(['employee_id' => $id, 'name' => $employee->name, 'code' => $employee->code, 'designation' => $employee->designation, 'basic' => $salary->basic, 'items' => $items, 'unpaid_days' => $unpaid, 'remarks' => $remarks]
                 + $this->amounts($salary->basic, $items, $unpaid, $run->month->daysInMonth, $employee->name));
             $count++;
         }

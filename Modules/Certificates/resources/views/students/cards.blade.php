@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Student ID Cards</title><style>
+<html lang="en"><head><meta charset="utf-8"><title>Student ID Cards</title>
+@include('partials.favicon')
+<style>
 @page { size: A4; margin: 10mm }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact }
 body { margin: 0; color: #222; font-family: Arial, sans-serif; font-size: 7.5pt; line-height: 1.35 }

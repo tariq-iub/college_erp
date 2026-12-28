@@ -15,3 +15,9 @@ The USB bridge accepts `POST /api/attendance/usb-sync` with a bearer token from 
 Network sync uses `msaied/zkteco` 0.2.x over TCP. Its Laravel auto-discovery is disabled because this project only uses the socket client and does not enable the package's optional push endpoints. Run `php artisan attendance:sync-zkteco` manually or add it to the Laravel scheduler. Hardware interoperability has not been verified against an actual device; test the specific device and firmware before relying on the import. Device configurations can be edited or deactivated from Manage Devices.
 
 Other modules read teachers through `Contracts\TeacherDirectory`, bound in the service provider. An employee can open classes in the Teaching module when their linked login has the Teacher role.
+
+## Leave
+
+**Leave Requests** is where the office approves staff leave, adds it for an employee, and sets the leave types with their yearly days. **My Leave** lets an employee with a linked login request leave and see what is left; the Teacher role has it by default. Nobody can decide their own leave.
+
+Every calendar day counts, as in payroll, and a request stays within one calendar year. Whether leave is paid is fixed on approval. Payroll reads approved unpaid days through `Contracts\EmployeeDirectory`. Leave does not change attendance records.

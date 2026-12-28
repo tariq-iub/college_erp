@@ -22,4 +22,12 @@ interface EmployeeDirectory
      * @return array<int, int>
      */
     public function daysPresent(array $employeeIds, string $from, string $to): array;
+
+    /**
+     * Days of approved unpaid leave between two dates, keyed by employee ID. Employees without any are left out.
+     *
+     * @param  array<int, int>  $employeeIds
+     * @return array<int, float>
+     */
+    public function unpaidLeaveDays(array $employeeIds, string $from, string $to): array;
 }

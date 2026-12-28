@@ -1,35 +1,223 @@
+/*
+ * CampusOne theme tokens. Every color in the interface comes from here.
+ * Light is the default; dark applies to screens only, so printed pages stay light.
+ * data-theme is set on <html> by partials/theme-head before the first paint.
+ */
 :root {
-    --erp-primary: #4249bb;
-    --erp-primary-dark: #303698;
-    --erp-navy: #182343;
-    --erp-canvas: #f3f5fc;
+    color-scheme: light;
+
+    /* Brand */
+    --erp-primary: #4f46e5;
+    --erp-primary-dark: #4338ca;
+    --erp-primary-text: #4338ca;
+    --erp-link: #4f46e5;
+    --erp-on-primary: #fff;
+    --erp-on-primary-hover: #fff;
+    --erp-primary-soft: #eef2ff;
+    --erp-primary-soft-2: #e0e7ff;
+    --erp-primary-border: #c7d2fe;
+    --erp-primary-gradient: linear-gradient(135deg, #5b53ee, #4338ca);
+    --erp-accent: #0d9488;
+    --erp-accent-text: #0f766e;
+    --erp-accent-soft: #f0fdfa;
+    --erp-accent-border: #99f6e4;
+
+    /* Surfaces */
+    --erp-canvas: #f8fafc;
     --erp-surface: #fff;
-    --erp-border: #e0e5f1;
-    --erp-input-border: #8995b2;
-    --erp-text: #232e48;
-    --erp-muted: #53617b;
-    --erp-focus: #4b54ca;
-    --erp-nav: #171f3b;
-    --erp-nav-text: #dae1fa;
-    --erp-nav-hover: #293354;
-    --erp-nav-active: #343e79;
+    --erp-surface-2: #f8fafc;
+    --erp-surface-3: #eef2f7;
+    --erp-hover: #f1f5f9;
+    --erp-border: #e2e8f0;
+    --erp-input-bg: #fff;
+    --erp-input-border: #8594ab;
+
+    /* Text */
+    --erp-heading: #0f172a;
+    --erp-text: #1e293b;
+    --erp-muted: #475569;
+    --erp-placeholder: #64748b;
+    --erp-navy: #0f172a;
+
+    /* Status: fill, text on a surface, soft background, border */
+    --erp-success: #047857;
+    --erp-success-text: #047857;
+    --erp-success-soft: #ecfdf5;
+    --erp-success-border: #a7f3d0;
+    --erp-warning: #f59e0b;
+    --erp-warning-text: #a34a07;
+    --erp-warning-soft: #fffbeb;
+    --erp-warning-border: #fde68a;
+    --erp-danger: #be123c;
+    --erp-danger-dark: #9f1239;
+    --erp-danger-text: #be123c;
+    --erp-danger-soft: #fff1f2;
+    --erp-danger-border: #fecdd3;
+    --erp-info: #0369a1;
+    --erp-info-text: #0369a1;
+    --erp-info-soft: #f0f9ff;
+    --erp-info-border: #bae6fd;
+
+    /* Focus and depth */
+    --erp-focus: #4f46e5;
+    --erp-ring: rgba(79, 70, 229, .2);
+    --erp-shadow-color: rgba(15, 23, 42, .1);
+    --erp-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 20px rgba(15, 23, 42, .045);
+    --erp-shadow-raised: 0 4px 10px rgba(15, 23, 42, .05), 0 16px 40px rgba(15, 23, 42, .12);
+
+    /* Sidebar */
+    --erp-nav: #1e1b4b;
+    --erp-nav-gradient: radial-gradient(120% 40% at 0 0, rgba(129, 140, 248, .28), transparent 70%), linear-gradient(185deg, #312e81 0%, #1e1b4b 42%, #0f172a 100%);
+    --erp-nav-text: #d5dcf5;
+    --erp-nav-muted: #a5b0d6;
+    --erp-nav-hover: rgba(255, 255, 255, .08);
+    --erp-nav-active: linear-gradient(90deg, rgba(129, 140, 248, .36), rgba(129, 140, 248, .13));
+    --erp-nav-indicator: #2dd4bf;
+    --erp-nav-line: rgba(255, 255, 255, .1);
+
+    --erp-hero: radial-gradient(60% 120% at 100% 0, rgba(45, 212, 191, .3), transparent 65%), linear-gradient(115deg, #312e81, #4338ca 62%, #4f46e5);
+    --brand-ink: #0f172a;
+    --brand-accent: #4f46e5;
+    --brand-tile: linear-gradient(145deg, #6366f1, #4338ca 55%, #312e81); /* keeps the white part of the logo visible on light surfaces */
+    --brand-tile-pad: 5px;
+
+    /* Shape, type, and motion */
     --erp-radius: 16px;
     --erp-radius-control: 10px;
-    --erp-shadow: 0 1px 2px #1823430a, 0 8px 24px #2235690a;
-    --erp-shadow-raised: 0 12px 32px #22356918;
-    --erp-hero: linear-gradient(115deg, #242c59, #353c84 67%, #4e4290);
     --erp-font: "Inter", "Segoe UI", system-ui, sans-serif;
+    --erp-font-display: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, sans-serif;
     --erp-gap: clamp(1rem, 2.5vw, 2rem);
     --erp-speed: 160ms;
+    --erp-ease: cubic-bezier(.2, .7, .3, 1);
+
+    /* Bootstrap */
+    --bs-primary: var(--erp-primary);
+    --bs-primary-rgb: 79, 70, 229;
+    --bs-body-font-family: var(--erp-font);
     --bs-body-color: var(--erp-text);
     --bs-body-bg: var(--erp-canvas);
+    --bs-heading-color: var(--erp-heading);
+    --bs-emphasis-color: var(--erp-heading);
+    --bs-secondary-color: var(--erp-muted);
+    --bs-secondary-bg: var(--erp-surface-3);
+    --bs-tertiary-bg: var(--erp-surface-2);
     --bs-border-color: var(--erp-border);
-    --bs-link-color: var(--erp-primary);
-    --bs-link-hover-color: var(--erp-primary-dark);
+    --bs-border-color-translucent: var(--erp-border);
+    --bs-link-color: var(--erp-link);
+    --bs-link-hover-color: var(--erp-primary-text);
+    --bs-code-color: var(--erp-danger-text);
+    --bs-form-invalid-color: var(--erp-danger-text);
+    --bs-form-invalid-border-color: var(--erp-danger-text);
+    --bs-form-valid-color: var(--erp-success-text);
+    --bs-form-valid-border-color: var(--erp-success-text);
+    --bs-primary-bg-subtle: var(--erp-primary-soft);
+    --bs-primary-border-subtle: var(--erp-primary-border);
+    --bs-primary-text-emphasis: var(--erp-primary-text);
+    --bs-secondary-bg-subtle: var(--erp-surface-3);
+    --bs-secondary-border-subtle: var(--erp-border);
+    --bs-secondary-text-emphasis: var(--erp-muted);
+    --bs-success-bg-subtle: var(--erp-success-soft);
+    --bs-success-border-subtle: var(--erp-success-border);
+    --bs-success-text-emphasis: var(--erp-success-text);
+    --bs-warning-bg-subtle: var(--erp-warning-soft);
+    --bs-warning-border-subtle: var(--erp-warning-border);
+    --bs-warning-text-emphasis: var(--erp-warning-text);
+    --bs-danger-bg-subtle: var(--erp-danger-soft);
+    --bs-danger-border-subtle: var(--erp-danger-border);
+    --bs-danger-text-emphasis: var(--erp-danger-text);
+    --bs-info-bg-subtle: var(--erp-info-soft);
+    --bs-info-border-subtle: var(--erp-info-border);
+    --bs-info-text-emphasis: var(--erp-info-text);
+    --bs-light-bg-subtle: var(--erp-surface-2);
+    --bs-light-border-subtle: var(--erp-border);
+    --bs-light-text-emphasis: var(--erp-muted);
 }
 
-body { font-family: var(--erp-font); font-size: .9375rem; line-height: 1.55; }
-a { color: var(--erp-primary); }
-a:hover { color: var(--erp-primary-dark); }
+@media screen {
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+
+        --erp-primary: #6366f1;
+        --erp-primary-dark: #818cf8;
+        --erp-primary-text: #a5b4fc;
+        --erp-link: #a5b4fc;
+        --erp-on-primary-hover: #0b1120;
+        --erp-primary-soft: rgba(99, 102, 241, .16);
+        --erp-primary-soft-2: rgba(99, 102, 241, .28);
+        --erp-primary-border: rgba(129, 140, 248, .38);
+        --erp-primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+        --erp-accent: #2dd4bf;
+        --erp-accent-text: #2dd4bf;
+        --erp-accent-soft: rgba(45, 212, 191, .12);
+        --erp-accent-border: rgba(45, 212, 191, .32);
+
+        --erp-canvas: #0b1120;
+        --erp-surface: #111827;
+        --erp-surface-2: #172033;
+        --erp-surface-3: #1e293b;
+        --erp-hover: #1a2438;
+        --erp-border: #263347;
+        --erp-input-bg: #0f172a;
+        --erp-input-border: #5b6b84;
+
+        --erp-heading: #f1f5f9;
+        --erp-text: #dbe3ee;
+        --erp-muted: #94a3b8;
+        --erp-placeholder: #8493a9;
+        --erp-navy: #1e293b;
+
+        --erp-success-text: #34d399;
+        --erp-success-soft: rgba(16, 185, 129, .13);
+        --erp-success-border: rgba(52, 211, 153, .32);
+        --erp-warning: #fbbf24;
+        --erp-warning-text: #fbbf24;
+        --erp-warning-soft: rgba(245, 158, 11, .13);
+        --erp-warning-border: rgba(251, 191, 36, .32);
+        --erp-danger: #e11d48;
+        --erp-danger-dark: #be123c;
+        --erp-danger-text: #fb8296;
+        --erp-danger-soft: rgba(244, 63, 94, .14);
+        --erp-danger-border: rgba(251, 113, 133, .36);
+        --erp-info-text: #38bdf8;
+        --erp-info-soft: rgba(14, 165, 233, .13);
+        --erp-info-border: rgba(56, 189, 248, .32);
+
+        --erp-focus: #a5b4fc;
+        --erp-ring: rgba(129, 140, 248, .3);
+        --erp-shadow-color: rgba(0, 0, 0, .35);
+        --erp-shadow: none;
+        --erp-shadow-raised: 0 0 0 1px rgba(148, 163, 184, .08), 0 18px 44px rgba(0, 0, 0, .5);
+
+        --erp-nav: #0a0d18;
+        --erp-nav-gradient: radial-gradient(110% 38% at 0 0, rgba(99, 102, 241, .2), transparent 70%), linear-gradient(185deg, #12142b 0%, #0a0d18 48%, #070a13 100%);
+        --erp-nav-text: #c3cce0;
+        --erp-nav-muted: #8e9bb8;
+        --erp-nav-hover: rgba(148, 163, 184, .1);
+        --erp-nav-active: linear-gradient(90deg, rgba(99, 102, 241, .34), rgba(99, 102, 241, .1));
+        --erp-nav-line: rgba(148, 163, 184, .14);
+
+        --erp-hero: radial-gradient(60% 120% at 100% 0, rgba(45, 212, 191, .2), transparent 65%), linear-gradient(115deg, #1e1b4b, #312e81 62%, #3730a3);
+        --brand-ink: #f1f5f9;
+        --brand-accent: #2dd4bf;
+        --brand-tile: none;
+        --brand-tile-pad: 0px;
+        --bs-primary-rgb: 99, 102, 241;
+    }
+}
+
+body { font-family: var(--erp-font); font-size: .9375rem; line-height: 1.58; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .card-title, .modal-title { font-family: var(--erp-font-display); color: var(--erp-heading); letter-spacing: -.012em; }
+a { color: var(--erp-link); }
+a:hover { color: var(--erp-primary-text); }
 .text-secondary, .text-muted { color: var(--erp-muted) !important; }
-::selection { background: #dedfff; color: var(--erp-navy); }
+::selection { background: #c7d2fe; color: #0f172a; }
+
+/* The logo follows the surface it sits on. */
+.brand-logo { display: block; height: auto; flex-shrink: 0; }
+.brand-logo-ink { stroke: var(--brand-ink); }
+.brand-logo-accent { stroke: var(--brand-accent); }
+.brand-logo--mark { box-sizing: border-box; aspect-ratio: 1; padding: var(--brand-tile-pad); border-radius: 26%; background: var(--brand-tile); object-fit: contain; }
+.brand-logo--full { display: inline-flex; align-items: center; gap: 6%; }
+.brand-logo--full .brand-logo--mark { width: 23%; }
+.brand-logo--full .brand-logo--wordmark { width: 71%; }
+.sidebar, .auth-intro { --brand-ink: #fff; --brand-accent: #5eead4; --brand-tile: none; --brand-tile-pad: 0px; }

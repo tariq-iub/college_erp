@@ -4,11 +4,27 @@ use Illuminate\Support\Facades\Route;
 use Modules\FacultyHR\Http\Controllers\EmployeeController;
 use Modules\FacultyHR\Http\Controllers\AttendanceController;
 use Modules\FacultyHR\Http\Controllers\BiometricDeviceController;
+use Modules\FacultyHR\Http\Controllers\LeaveController;
+use Modules\FacultyHR\Http\Controllers\MyLeaveController;
 
 Route::middleware(['auth', 'active.user'])->post('my-attendance', [AttendanceController::class, 'self'])->name('attendance.self');
 
 Route::middleware(['auth', 'active.user', 'menu.access'])
     ->group(function () {
+        Route::prefix('leave')->name('leave.requests.')->whereNumber(['leave', 'type'])->controller(LeaveController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('types', 'saveType')->name('types.store');
+            Route::put('types/{type}', 'saveType')->name('types.update');
+            Route::get('{leave}', 'show')->name('show');
+            Route::post('{leave}/approve', 'approve')->name('approve');
+            Route::post('{leave}/refuse', 'refuse')->name('refuse');
+        });
+        Route::prefix('my-leave')->name('leave.my.')->whereNumber('leave')->controller(MyLeaveController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::delete('{leave}', 'destroy')->name('destroy');
+        });
         Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
         Route::post('attendance/sync', [AttendanceController::class, 'sync'])->name('attendance.sync');
         Route::post('attendance/import', [AttendanceController::class, 'import'])->name('attendance.import');

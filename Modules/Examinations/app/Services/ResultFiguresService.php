@@ -20,4 +20,9 @@ class ResultFiguresService implements ResultFigures
                 ];
             })->all();
     }
+
+    public function registrations(int $examId): array
+    {
+        return Exam::whereNotNull('published_at')->find($examId)?->results()->distinct()->pluck('registration_id')->map(fn ($id) => (int) $id)->all() ?? [];
+    }
 }

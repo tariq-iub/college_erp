@@ -3,26 +3,14 @@
 @section('title', 'Forgot Password')
 
 @section('content')
+@php($institutionName = app(\Modules\Settings\Services\SettingsService::class)->institution()?->name)
 <main class="auth-shell">
     <div class="auth-card">
-        <section class="auth-intro" aria-labelledby="auth-intro-title">
-            <a href="{{ route('login') }}" class="auth-brand">
-                <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}" alt="">
-                <span>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</span>
-            </a>
-            <div>
-                <h1 id="auth-intro-title">College Administration</h1>
-                <p>{{ setting('tagline') ?: 'Access your institution’s academic and administrative tools from one workspace.' }}</p>
-            </div>
-            <div class="auth-security-note align-self-center justify-content-center text-center">
-                <span>{{ setting('footer_text', 'Developed by Vision Technologies') }}</span>
-            </div>
-        </section>
+        @include('partials.auth-panel')
 
         <section class="auth-form-panel" aria-labelledby="reset-title">
             <div class="auth-mobile-brand">
-                <img src="{{ app(\Modules\Settings\Services\SettingsService::class)->logoUrl() }}" alt="">
-                <span>{{ app(\Modules\Settings\Services\SettingsService::class)->businessName() }}</span>
+                @include('partials.auth-lockup')
             </div>
             <div class="mb-4">
                 <h2 id="reset-title" class="fs-26 mb-2">Forgot Password</h2>

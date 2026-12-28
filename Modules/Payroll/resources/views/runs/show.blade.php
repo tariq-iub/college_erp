@@ -36,6 +36,9 @@
     @php($without = collect($missing)->where('has_salary', false)->pluck('name'))
     @if ($without->isNotEmpty())<div class="alert alert-info">No salary is set for {{ $without->take(5)->join(', ') }}{{ $without->count() > 5 ? ' and '.($without->count() - 5).' more' : '' }}, so {{ $without->count() === 1 ? 'this employee is' : 'they are' }} not in this payroll.</div>@endif
 
+    @php($late = $run->payslips->filter(fn ($slip) => $slip->unpaid_days < ($leave[$slip->employee_id] ?? 0)))
+    @if ($late->isNotEmpty())<div class="alert alert-info">Unpaid leave was approved after these payslips were prepared: {{ $late->map(fn ($slip) => $slip->name.' ('.$leave[$slip->employee_id].')')->join(', ') }}. {{ $draft ? 'Edit the payslips to include it.' : 'Adjust it in the next payroll.' }}</div>@endif
+
     <x-directory-table title="Payslips" :records="$run->payslips" record-label="employee" class="mb-4">
         <thead><tr>@if ($manage && ! $draft && $unpaid->isNotEmpty())<th scope="col"><input type="checkbox" class="form-check-input" id="select-all" checked aria-label="Select All Unpaid Payslips"></th>@endif<th scope="col">Employee</th><th scope="col">Days Marked Present</th><th scope="col">Unpaid Days</th><th scope="col">Gross</th><th scope="col">Deductions</th><th scope="col">Net</th><th scope="col">Payment</th><th scope="col" class="text-end">Actions</th></tr></thead>
         <tbody>

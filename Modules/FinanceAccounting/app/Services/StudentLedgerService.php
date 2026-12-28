@@ -1,6 +1,7 @@
 <?php
 namespace Modules\FinanceAccounting\Services;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\IdentityAccess\Services\AuditService;
@@ -129,23 +130,31 @@ class StudentLedgerService
         });
     }
 
-    public function postDiscount(ProgramEnrollment $registration, mixed $amount, string $date, string $narration, ?int $userId): JournalEntry
+    public function postDiscount(ProgramEnrollment $registration, mixed $amount, string $date, string $narration, ?int $userId, ?Model $reference = null): JournalEntry
     {
-        return DB::transaction(function () use ($registration, $amount, $date, $narration, $userId) {
+        return DB::transaction(function () use ($registration, $amount, $date, $narration, $userId, $reference) {
             $this->validateAmount($amount); $this->lockRegistration($registration); $student = $this->ensureStudentAccount($registration);
             if ($amount > $this->balance($student)) throw ValidationException::withMessages(['amount' => 'The discount cannot exceed the pending balance.']);
-            return $this->post($date, $narration, 'discount', $this->system('FEE-DISCOUNT'), $student, $amount, $userId);
+            return $this->post($date, $narration, 'discount', $this->system('FEE-DISCOUNT'), $student, $amount, $userId, $reference);
         });
     }
 
-    public function postAdjustment(ProgramEnrollment $registration, mixed $amount, string $date, string $narration, ?int $userId, string $offsetCode, string $studentSide, ?int $semester = null): JournalEntry
+    public function postFine(ProgramEnrollment $registration, mixed $amount, string $date, string $narration, ?int $userId, ?Model $reference = null): JournalEntry
     {
-        return DB::transaction(function () use ($registration, $amount, $date, $narration, $userId, $offsetCode, $studentSide, $semester) {
+        return DB::transaction(function () use ($registration, $amount, $date, $narration, $userId, $reference) {
+            $this->validateAmount($amount); $this->lockRegistration($registration);
+            return $this->post($date, $narration, 'fee_charge', $this->ensureStudentAccount($registration), $this->system('STUDENT-FINE'), $amount, $userId, $reference);
+        });
+    }
+
+    public function postAdjustment(ProgramEnrollment $registration, mixed $amount, string $date, string $narration, ?int $userId, string $offsetCode, string $studentSide, ?int $semester = null, ?Model $reference = null): JournalEntry
+    {
+        return DB::transaction(function () use ($registration, $amount, $date, $narration, $userId, $offsetCode, $studentSide, $semester, $reference) {
             $this->validateAmount($amount);
-            if (! in_array($offsetCode, ['FEE-REVENUE', 'FEE-DISCOUNT', 'BANK-CASH'], true) || ! in_array($studentSide, ['debit', 'credit'], true)) throw ValidationException::withMessages(['adjustment' => 'Select a valid adjustment account and direction.']);
+            if (! in_array($offsetCode, ['FEE-REVENUE', 'FEE-DISCOUNT', 'BANK-CASH', 'STUDENT-FINE'], true) || ! in_array($studentSide, ['debit', 'credit'], true)) throw ValidationException::withMessages(['adjustment' => 'Select a valid adjustment account and direction.']);
             $this->lockRegistration($registration); $student = $this->ensureStudentAccount($registration); $offset = $this->system($offsetCode);
             if ($studentSide === 'credit' && $amount > $this->balance($student)) throw ValidationException::withMessages(['amount' => 'The adjustment cannot exceed the pending balance.']);
-            return $this->post($date, $narration, 'adjustment', $studentSide === 'debit' ? $student : $offset, $studentSide === 'credit' ? $student : $offset, $amount, $userId, semester: $semester);
+            return $this->post($date, $narration, 'adjustment', $studentSide === 'debit' ? $student : $offset, $studentSide === 'credit' ? $student : $offset, $amount, $userId, $reference, $semester);
         });
     }
 
@@ -205,7 +214,7 @@ class StudentLedgerService
         });
     }
 
-    private function post(string $date, string $narration, string $type, LedgerAccount $debit, LedgerAccount $credit, int $amount, ?int $userId, ?FeeChallan $reference = null, ?int $semester = null): JournalEntry
+    private function post(string $date, string $narration, string $type, LedgerAccount $debit, LedgerAccount $credit, int $amount, ?int $userId, ?Model $reference = null, ?int $semester = null): JournalEntry
     {
         $this->validateNarration($narration);
         if ($debit->id === $credit->id || ! $debit->is_active || ! $credit->is_active) throw new \LogicException('Journal accounts must be distinct and active.');
