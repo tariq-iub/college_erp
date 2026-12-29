@@ -153,8 +153,7 @@ class SemesterBillingService
      */
     private function addChallan(ProgramEnrollment $registration, SemesterBill $bill, Collection $plan, string $dueDate, bool $withArrears): bool
     {
-        $open = (int) $registration->challans()->whereNotNull('ledger_amount')->where('status', 'unpaid')->sum('ledger_amount');
-        $available = $this->ledger->balance($this->ledger->ensureStudentAccount($registration)) - $open;
+        $available = $this->ledger->challanable($registration)->remaining;
         $scholarship = (int) LedgerPosting::activeScholarships([$bill->id])->sum('amount');
         $due = $bill->amount - $scholarship;
         $amount = $withArrears ? $available : min($available, $due);

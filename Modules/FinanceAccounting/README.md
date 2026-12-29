@@ -20,7 +20,7 @@ Add Fee Charge offers a manual entry or the registered program's fee template. T
 
 New ledger challans use a transactionally locked yearly number sequence in `YYYY0001` format, limited to 9,999 numbers per year. Existing challan numbers are retained, including in voucher previews and PDFs. The ledger migration must be applied before issuing new challans because it creates the sequence table.
 
-Posted entries and lines cannot be changed or deleted through the models; SQLite, MySQL, and PostgreSQL also have database triggers enforcing immutability. Corrections use `StudentLedgerService::postAdjustment`. Historical fee packages, installment challans, and legacy payments are not automatically imported into Student Ledger balances. Multiple unpaid ledger challans can be issued against the same balance, but a payment is rejected if the balance has since fallen below its amount. Assign Student Ledgers menu access to the appropriate roles after migration.
+Posted entries and lines cannot be changed or deleted through the models; SQLite, MySQL, and PostgreSQL also have database triggers enforcing immutability. Corrections use `StudentLedgerService::postAdjustment`. Historical fee packages, installment challans, and legacy payments are not automatically imported into Student Ledger balances. A new ledger challan can only ask for the part of the balance that is not on another unpaid challan (`StudentLedgerService::challanable`); cancelling a challan frees its amount. A payment is rejected if the balance has since fallen below its amount. Assign Student Ledgers menu access to the appropriate roles after migration.
 
 ## Workflow
 

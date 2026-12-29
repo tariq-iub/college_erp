@@ -49,6 +49,12 @@ class FeeChallan extends Model
         return $this->belongsTo(ProgramEnrollment::class, 'program_enrollment_id');
     }
 
+    /** Unpaid student ledger challans. A paid one is already credited to the ledger, and an installment challan never is. */
+    public function scopeOpenOnLedger($query)
+    {
+        return $query->whereNotNull('ledger_amount')->where('status', 'unpaid');
+    }
+
     public function items()
     {
         return $this->hasMany(FeeChallanItem::class);

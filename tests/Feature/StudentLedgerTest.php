@@ -170,12 +170,11 @@ class StudentLedgerTest extends TestCase
     public function test_outstanding_challans_cannot_overpay_and_permissions_are_enforced(): void {
         $registration = $this->registration(); $service = app(StudentLedgerService::class);
         $service->postFeeCharge($registration, 1000, '2026-12-01', 'Fee', auth()->id());
-        $first = $service->generateChallan($registration, 700, now()->addDay()->toDateString(), 'First');
-        $second = $service->generateChallan($registration, 700, now()->addDay()->toDateString(), 'Second');
-        $service->markChallanPaid($registration, $first, auth()->id());
-        $this->post(route('finance.ledgers.challans.pay', [$registration, $second]))->assertSessionHasErrors('challan');
-        $this->assertSame('unpaid', $second->fresh()->status);
-        $this->assertSame(300, $service->balance($registration->ledgerAccount));
+        $challan = $service->generateChallan($registration, 700, now()->addDay()->toDateString(), 'First');
+        $service->postDiscount($registration, 400, '2026-12-02', 'Discount', auth()->id());
+        $this->post(route('finance.ledgers.challans.pay', [$registration, $challan]))->assertSessionHasErrors('challan');
+        $this->assertSame('unpaid', $challan->fresh()->status);
+        $this->assertSame(600, $service->balance($registration->ledgerAccount));
         $this->actingAs(User::factory()->create())->get(route('finance.ledgers.index'))->assertForbidden();
         $this->post(route('finance.ledgers.charges.store', $registration), ['amount' => 1, 'entry_date' => now()->toDateString(), 'narration' => 'Unauthorized'])->assertForbidden();
     }

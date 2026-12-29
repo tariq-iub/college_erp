@@ -33,6 +33,19 @@ class StudentLedgerService
     }
 
     /**
+     * How much of the pending balance is not on an unpaid challan yet.
+     *
+     * @return object{balance: int, on_challans: int, remaining: int}
+     */
+    public function challanable(ProgramEnrollment $registration): object
+    {
+        $balance = $this->balance($this->ensureStudentAccount($registration));
+        $onChallans = (int) $registration->challans()->openOnLedger()->sum('ledger_amount');
+
+        return (object) ['balance' => $balance, 'on_challans' => $onChallans, 'remaining' => max(0, $balance - $onChallans)];
+    }
+
+    /**
      * Balances keyed by registration ID. Registrations without a ledger are left out.
      *
      * @param  array<int, int>  $registrationIds
@@ -161,8 +174,15 @@ class StudentLedgerService
     public function generateChallan(ProgramEnrollment $registration, mixed $amount, string $dueDate, string $narration, ?int $semester = null, ?array $items = null): FeeChallan
     {
         return DB::transaction(function () use ($registration, $amount, $dueDate, $narration, $semester, $items) {
-            $this->validateAmount($amount); $this->validateNarration($narration); $this->lockRegistration($registration); $account = $this->ensureStudentAccount($registration);
-            if ($amount > $this->balance($account)) throw ValidationException::withMessages(['amount' => 'The challan amount cannot exceed the pending balance.']);
+            $this->validateAmount($amount); $this->validateNarration($narration); $this->lockRegistration($registration);
+            $available = $this->challanable($registration);
+            if ($amount > $available->remaining) {
+                throw ValidationException::withMessages(['amount' => match (true) {
+                    $available->on_challans === 0 => 'The challan amount cannot exceed the pending balance.',
+                    $available->remaining === 0 => 'Unpaid challans already cover the pending balance. Cancel one before generating another.',
+                    default => 'The challan amount cannot exceed '.format_currency($available->remaining).'. The rest of the pending balance is on unpaid challans.',
+                }]);
+            }
             $challan = FeeChallan::create(['challan_no' => app(ChallanNumberService::class)->next(), 'program_enrollment_id' => $registration->id, 'issue_date' => now()->toDateString(), 'due_date' => $dueDate, 'subtotal' => $amount, 'fine_amount' => 0, 'total_amount' => $amount, 'paid_amount' => 0, 'status' => 'unpaid', 'remarks' => $narration, 'ledger_amount' => $amount, 'semester_number' => $semester]);
             $items ??= [['description' => $narration, 'amount' => $amount]];
             if (array_sum(array_column($items, 'amount')) !== $amount) throw new \LogicException('Challan items must add up to its amount.');

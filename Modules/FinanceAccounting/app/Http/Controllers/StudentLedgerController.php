@@ -59,7 +59,7 @@ class StudentLedgerController extends Controller
         }
         $challans = FeeChallan::where('program_enrollment_id', $registration->id)->whereNotNull('ledger_amount')->latest('id')->paginate((int) setting('rows_per_page', 15), ['*'], 'challans_page')->withQueryString();
         return view('financeaccounting::ledgers.show', compact('registration', 'debit', 'credit', 'balance', 'statement', 'opening', 'challans', 'feeTemplate', 'templateCanPost', 'templateFingerprint', 'postedTemplateCharges') + [
-            'semesterBalances' => $service->semesterBalances($account), 'currentSemester' => ($progress->current([$registration->id])[$registration->id] ?? null)?->number, 'semesterCount' => $catalog->semesterCount($registration->session_program_id),
+            'challanable' => $service->challanable($registration), 'semesterBalances' => $service->semesterBalances($account), 'currentSemester' => ($progress->current([$registration->id])[$registration->id] ?? null)?->number, 'semesterCount' => $catalog->semesterCount($registration->session_program_id),
         ]);
     }
     public function charge(LedgerPostRequest $request, ProgramEnrollment $registration, StudentLedgerService $service) { $d = $request->validated(); $service->postFeeCharge($registration, (int) $d['amount'], $d['entry_date'], $d['narration'], $request->user()->id, isset($d['semester_number']) ? (int) $d['semester_number'] : null); return back()->with('success', 'Fee charge posted successfully.'); }

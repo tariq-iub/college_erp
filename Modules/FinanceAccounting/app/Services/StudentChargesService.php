@@ -73,7 +73,7 @@ class StudentChargesService implements StudentCharges
         $totals = DB::table('journal_lines')->where('ledger_account_id', $this->ledger->ensureStudentAccount($registration)->id)->lockForUpdate()->selectRaw('COALESCE(SUM(debit), 0) - COALESCE(SUM(credit), 0) AS balance')->first();
         $balance = (int) $totals->balance;
         if ($amount > $balance) $this->fail('Only '.format_currency(max(0, $balance)).' is unpaid, so '.format_currency($amount).' cannot be taken off.');
-        $open = (int) $registration->challans()->whereNotNull('ledger_amount')->where('status', 'unpaid')->lockForUpdate()->sum('ledger_amount');
+        $open = (int) $registration->challans()->openOnLedger()->lockForUpdate()->sum('ledger_amount');
         if ($amount > $balance - $open) $this->fail('An unpaid challan already asks for this money. Cancel the challan, try again, and then generate it again.');
     }
 
