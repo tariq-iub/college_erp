@@ -39,7 +39,7 @@
                             @endfor
                         </tr>
                     @empty
-                        <x-directory-empty :columns="$semesters + 1" title="No Active Fee Heads" icon="ti-tags-off">Add fee heads in Data Library first.</x-directory-empty>
+                        <x-directory-empty :columns="$semesters + 1" title="No Active Fee Heads" icon="ti-tags-off">Add fee heads in Master Data first.</x-directory-empty>
                     @endforelse
                     </tbody>
                     <tfoot><tr><td class="fw-bold">Total</td>@for ($semester = 1; $semester <= $semesters; $semester++)<td class="fw-bold" data-total="{{ $semester }}"></td>@endfor</tr></tfoot>

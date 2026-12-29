@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\FacultyHR\Http\Controllers\EmployeeController;
 use Modules\FacultyHR\Http\Controllers\EmployeeDocumentController;
 use Modules\FacultyHR\Http\Controllers\EmployeeLoginController;
+use Modules\FacultyHR\Http\Controllers\EmployeePhotoController;
 use Modules\FacultyHR\Http\Controllers\AttendanceController;
 use Modules\FacultyHR\Http\Controllers\BiometricDeviceController;
 use Modules\FacultyHR\Http\Controllers\LeaveController;
@@ -36,6 +37,8 @@ Route::middleware(['auth', 'active.user', 'menu.access'])
         Route::put('attendance/devices/{device}', [BiometricDeviceController::class, 'update'])->name('attendance.devices.update');
         Route::post('hr/{id}/restore', [EmployeeController::class, 'restore'])->name('facultyhr.restore');
         Route::post('hr/{employee}/login', [EmployeeLoginController::class, 'store'])->name('facultyhr.login.store');
+        Route::post('hr/{employee}/photo', [EmployeePhotoController::class, 'store'])->name('facultyhr.photo.store');
+        Route::delete('hr/{employee}/photo', [EmployeePhotoController::class, 'destroy'])->name('facultyhr.photo.destroy');
         Route::prefix('hr/{employee}/documents')->name('facultyhr.documents.')->whereNumber(['type', 'document'])->controller(EmployeeDocumentController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('{type}', 'store')->name('store');

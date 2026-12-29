@@ -61,6 +61,16 @@ class ReportsTest extends TestCase
         $this->get(route('finance.index'))->assertOk()->assertSee('Owed by Students');
     }
 
+    public function test_the_reports_page_shows_both_groups_side_by_side(): void
+    {
+        $page = $this->as('administrator')->get(route('reports.index'))->assertOk()->assertSeeInOrder(['Academic Reports', 'Financial Reports']);
+        $this->assertSame(2, substr_count($page->getContent(), 'col-12 col-md-6'));
+        foreach (['academic-reports.strength', 'academic-reports.registration-return', 'academic-reports.attendance', 'academic-reports.results', 'financial-reports.defaulters', 'financial-reports.collections', 'financial-reports.income', 'financial-reports.trial-balance'] as $route) {
+            $page->assertSee('href="'.route($route).'" class="report-link"', false);
+        }
+        $this->as('finance-officer')->get(route('reports.index'))->assertSee('Financial Reports')->assertDontSee('col-12 col-md-6', false);
+    }
+
     public function test_financial_reports_agree_with_the_ledger(): void
     {
         $bank = Bank::create(['bank_name' => 'Test Bank', 'branch_code' => '1', 'account_title' => 'College', 'account_number' => '111', 'is_active' => true]);

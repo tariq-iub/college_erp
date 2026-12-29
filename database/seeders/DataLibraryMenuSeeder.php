@@ -10,7 +10,7 @@ class DataLibraryMenuSeeder extends Seeder
     public function run(): void
     {
         $library = Menu::withTrashed()->firstOrCreate(['slug' => 'data-library'], [
-            'name' => 'Data Library', 'icon' => 'bi-collection', 'sort_order' => 14,
+            'name' => 'Master Data', 'icon' => 'bi-collection', 'sort_order' => 20,
             'is_active' => true, 'is_visible' => true,
         ]);
         if ($library->trashed()) return;

@@ -12,7 +12,7 @@
 
     <x-directory-table title="University Directory" :records="$universities" record-label="university">
         <x-slot:tools><x-directory-search :action="route('universities.index')" placeholder="Search name, code, or location" /></x-slot:tools>
-        <thead><tr><th scope="col">University</th><th scope="col">Code</th><th scope="col">Location</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+        <thead><tr><th scope="col">University</th><th scope="col">Code</th><th scope="col">Location</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col" class="text-end">Created</th><th scope="col" class="text-end">Actions</th></tr></thead>
                 <tbody>
                     @forelse($universities as $university)
                         <tr @class(['table-light' => $university->trashed()])>
@@ -24,6 +24,7 @@
                                 {{ $university->phone ?? ($university->email ? '' : '—') }}
                             </td>
                             <td>@if($university->trashed()) <x-status-badge label="Deleted" /> @else <x-status-badge :active="$university->is_active" /> @endif</td>
+                            <td class="text-end text-nowrap">@if($university->created_at)<span class="d-block">{{ $university->created_at->format(setting('date_format', 'd-m-Y')) }}</span><span class="text-secondary small"><i class="ti ti-clock me-1" aria-hidden="true"></i>{{ $university->created_at->format(setting('time_format', 'H:i')) }}</span>@else<span class="text-secondary">—</span>@endif</td>
                             <td>
                                 <div class="action-group">
                                     @if ($university->trashed())
@@ -44,7 +45,7 @@
                             </td>
                         </tr>
                     @empty
-            <x-directory-empty columns="6" title="No Universities Found" icon="ti-building" />
+            <x-directory-empty columns="7" title="No Universities Found" icon="ti-building" />
         @endforelse
                 </tbody>
     </x-directory-table>

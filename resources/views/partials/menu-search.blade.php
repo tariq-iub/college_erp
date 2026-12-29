@@ -3,7 +3,7 @@
 @endphp
 
 <div class="modal fade" id="menu-search-modal" tabindex="-1" aria-labelledby="menu-search-title" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title" id="menu-search-title">Search Menus</h2>
@@ -16,8 +16,8 @@
             <div class="modal-body">
                 <ul id="menu-search-results" class="list-group list-group-flush">
                     @foreach ($menuResults as $result)
-                        <li class="list-group-item px-0" data-menu-search-item>
-                            <a class="d-block py-1" href="{{ $result['url'] }}">
+                        <li class="list-group-item" data-menu-search-item>
+                            <a class="menu-search-link" href="{{ $result['url'] }}">
                                 <span class="fw-semibold">{{ $result['name'] }}</span>
                                 @if ($result['path'])
                                     <small class="d-block text-secondary">{{ $result['path'] }}</small>

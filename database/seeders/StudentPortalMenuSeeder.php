@@ -10,7 +10,7 @@ class StudentPortalMenuSeeder extends Seeder
     public function run(): void
     {
         $this->menu('student-portal-dashboard', 'Dashboard', 'student.dashboard', 'student.dashboard', 'bi-grid-1x2', 10);
-        $parent = $this->menu('student-portal-apps', 'My Apps', null, null, 'bi-grid', 12);
+        $parent = $this->menu('student-portal-apps', 'My Apps', null, null, 'bi-grid', 30);
         $this->menu('student-portal-classes', 'Classes', 'student.classes.index', 'student.classes.*', 'bi-easel', 5, $parent);
         foreach ([
             ['student-portal-account', 'Account', 'my-account.show', 'my-account.*', 'bi-person-circle'],

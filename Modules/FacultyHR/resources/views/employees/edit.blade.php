@@ -17,46 +17,14 @@
             </div>
         </div>
 
-        <form action="{{ route('facultyhr.update', $employee) }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('facultyhr.update', $employee) }}" method="POST">
             @csrf
             @method('PUT')
 
             <div class="row g-4">
                 {{-- Left Column: Employee Picture --}}
                 <div class="col-lg-3">
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-white fw-semibold">Employee Picture</div>
-                        <div class="card-body text-center">
-                            <div class="mb-3">
-                                <img id="photoPreview"
-                                     src="{{ $employee->photo_url ?? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Crect width='140' height='140' rx='70' fill='%23e9ecef'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%236c757d' font-family='sans-serif' font-size='14'%3ENo Photo%3C/text%3E%3C/svg%3E" }}"
-                                     alt="{{ $employee->name }}"
-                                     class="rounded-circle border"
-                                     style="width: 140px; height: 140px; object-fit: cover;">
-                            </div>
-
-                            <label for="photo" class="visually-hidden">Employee Picture</label>
-                            <input type="file"
-                                   id="photo"
-                                   name="photo"
-                                   accept="image/png,image/jpeg,image/jpg,image/webp"
-                                   class="form-control @error('photo') is-invalid @enderror"
-                                   onchange="previewEmployeePhoto(event)">
-                            @error('photo')
-                            <div class="invalid-feedback d-block">{{ $message }}</div>
-                            @enderror
-                            <small class="text-muted d-block mt-2">Leave empty to keep current picture</small>
-
-                            @if ($employee->photo)
-                                <div class="form-check d-inline-block mt-3 text-start">
-                                    <input class="form-check-input" type="checkbox" id="remove_photo" name="remove_photo" value="1">
-                                    <label class="form-check-label small text-danger" for="remove_photo">
-                                        Remove current picture
-                                    </label>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
+                    @include('facultyhr::employees.partials.photo-card')
                 </div>
 
                 {{-- Right Column: Employee Forms --}}
@@ -284,18 +252,6 @@
             </div>
         </form>
     </div>
-
-    <script>
-        function previewEmployeePhoto(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('photoPreview').src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-    </script>
 @endsection
 @push('css')<link rel="stylesheet" href="{{ asset('assets/plugins/select2/css/select2.min.css') }}">@endpush
 @push('scripts')<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script><script>$(function() {$('#user_id').select2({width:'100%',selectionCssClass:'form-select erp-select2-selection',dropdownCssClass:'erp-select2-dropdown'});});</script>@endpush

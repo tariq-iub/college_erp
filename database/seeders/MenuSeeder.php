@@ -11,16 +11,25 @@ class MenuSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function () {
+            // Top-level order: My Apps is third, placed by StudentPortalMenuSeeder. Slugs never change, because grants and other code use them.
             $this->menu('dashboard', 'Dashboard', 'dashboard', 'dashboard', 'bi-grid-1x2', 10);
-            $library = $this->menu('data-library', 'Data Library', null, null, 'bi-collection', 14);
-            $academics = $this->menu('academics', 'Academics', null, null, 'bi-mortarboard', 15);
-            $admissions = $this->menu('admissions', 'Admissions', null, null, 'bi-person-lines-fill', 18);
-            $this->menu('students', 'Student Directory', 'students.index', 'students.*', 'bi-people', 10, $admissions);
-            $this->menu('student-registration', 'Student Registration', 'registrations.index', 'registrations.*', 'bi-person-check', 20, $admissions);
-            $finance = $this->menu('finance', 'Finance', 'finance.index', 'finance.index', 'bi-cash-stack', 20);
-            $hr = $this->menu('faculty-hr', 'Faculty and HR', null, null, 'bi-person-workspace', 25);
-            $this->menu('reports', 'Reports', 'reports.index', 'reports.*', 'bi-bar-chart', 30);
-            $admin = $this->menu('administration', 'Administration', null, null, 'bi-shield-lock', 90);
+            $library = $this->menu('data-library', 'Master Data', null, null, 'bi-collection', 20);
+            $admissions = $this->menu('admissions', 'Admissions', null, null, 'bi-person-lines-fill', 40);
+            $academics = $this->menu('academics', 'Academics', null, null, 'bi-mortarboard', 50);
+            $this->menu('examinations', 'Examinations', null, null, 'bi-award', 60);
+            $this->menu('library', 'Library', null, null, 'bi-book', 70);
+            $finance = $this->menu('finance', 'Finance', 'finance.index', 'finance.index', 'bi-cash-stack', 80);
+            $hr = $this->menu('faculty-hr', 'HRMIS', null, null, 'bi-person-workspace', 90);
+            $this->menu('reports', 'Reports', 'reports.index', 'reports.*', 'bi-bar-chart', 100);
+            $admin = $this->menu('administration', 'Administration', null, null, 'bi-shield-lock', 110);
+            foreach ([
+                ['admission-inquiries', 'Admission Inquiries', 'admission-inquiries', 'bi-clipboard-check'],
+                ['admission-applications', 'Admission Applications', 'admission-applications', 'bi-file-earmark-person'],
+                ['students', 'Student Directory', 'students', 'bi-people'],
+                ['student-registration', 'Student Registration', 'registrations', 'bi-person-check'],
+            ] as $index => [$slug, $name, $route, $icon]) {
+                $this->menu($slug, $name, "$route.index", "$route.*", $icon, ($index + 1) * 10, $admissions);
+            }
             $this->call(StudentPortalMenuSeeder::class);
             // One My Apps parent for every role. The sidebar shows it to anyone granted a menu inside it.
             $apps = Menu::withTrashed()->where('slug', 'student-portal-apps')->firstOrFail();

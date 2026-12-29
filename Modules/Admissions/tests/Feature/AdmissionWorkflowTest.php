@@ -116,7 +116,8 @@ class AdmissionWorkflowTest extends TestCase
         $inquiry = AdmissionInquiry::create(['session_id' => $this->offering->academic_session_id, 'student_name' => 'Sara Ahmed Khan', 'father_name' => 'Ahmed Khan', 'cnic' => '31303-7654321-2', 'contact_number' => '0300-7654321']);
         $inquiry->programs()->attach($this->offering->program_id);
         $this->get(route('admission-inquiries.show', $inquiry))->assertOk()->assertSee('Start Application');
-        $this->get(route('admission-applications.create', ['inquiry' => $inquiry->id]))->assertOk()->assertSee('value="Sara"', false)->assertSee('value="Ahmed Khan"', false)->assertSee('(Interested)');
+        $this->get(route('admission-applications.create', ['inquiry' => $inquiry->id]))->assertOk()->assertSee('value="Sara"', false)->assertSee('value="Ahmed Khan"', false)->assertDontSee('(Interested)')
+            ->assertSee('<option value="'.$this->offering->id.'" data-program="'.e($this->offering->program->title).'" data-session="'.e($this->offering->academicSession->name).'" data-university="'.e($this->offering->university->name).'" selected', false);
 
         $data = ['admission_inquiry_id' => $inquiry->id, 'session_program_id' => $this->offering->id];
         $this->post(route('admission-applications.store'), $data)->assertSessionHasErrors(['first_name', 'dob', 'gender']);

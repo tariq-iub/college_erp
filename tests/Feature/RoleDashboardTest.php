@@ -41,7 +41,7 @@ class RoleDashboardTest extends TestCase
         foreach ($see as $role => $money) {
             // The student page needs a linked profile, which the demo account has.
             $user = $role === 'student' ? User::whereEmail('student@campusone.edu.pk')->sole() : $this->person($role);
-            $page = $this->actingAs($user)->get('/dashboard')->assertOk()->assertViewIs('dashboards.'.$role)->assertSee('dash-calendar', false)->assertDontSee('cdn.', false);
+            $page = $this->actingAs($user)->get('/dashboard')->assertOk()->assertViewIs('dashboards.'.$role)->assertSee('dash-calendar', false)->assertDontSee('cdn.', false)->assertDontSee('mail configuration')->assertDontSee('SMTP');
             $money ? $page->assertSee('Revenue Statistics')->assertSee('<span class="dash-currency">PKR</span>', false) : $page->assertDontSee('Revenue Statistics')->assertDontSee('Net Receivables');
             $this->assertSame(! in_array($role, ['accounts-officer', 'admission-manager'], true), str_contains($page->getContent(), 'Attendance Data Ready'), $role);
         }

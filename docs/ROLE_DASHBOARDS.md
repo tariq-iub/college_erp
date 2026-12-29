@@ -60,7 +60,7 @@ Revenue uses posted income and expense accounts. Attendance counts late as atten
 - [resources/views/components/dashboard/money.blade.php](../resources/views/components/dashboard/money.blade.php)
 - [resources/views/components/dashboard/month-nav.blade.php](../resources/views/components/dashboard/month-nav.blade.php)
 - [resources/views/components/dashboard/noticeboard-widget.blade.php](../resources/views/components/dashboard/noticeboard-widget.blade.php)
-- [resources/views/components/dashboard/ring.blade.php](../resources/views/components/dashboard/ring.blade.php)
+- [resources/views/components/dashboard/attendance-bar.blade.php](../resources/views/components/dashboard/attendance-bar.blade.php)
 - [resources/views/dashboards/student.blade.php](../resources/views/dashboards/student.blade.php)
 - [resources/views/dashboards/super-admin.blade.php](../resources/views/dashboards/super-admin.blade.php)
 - [resources/views/dashboards/teacher.blade.php](../resources/views/dashboards/teacher.blade.php)

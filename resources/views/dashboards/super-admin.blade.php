@@ -1,7 +1,4 @@
 @extends('dashboards.workspace', ['heading' => 'Super Administrator Dashboard'])
-@section('chips')
-    <li><i class="ti ti-mail-cog" aria-hidden="true"></i>{{ $mail }}</li>
-@endsection
 @section('panels')
 <div class="dash-kpis">
     @include('dashboards.partials.office-kpis')

@@ -28,6 +28,11 @@ class UniversityManagementTest extends TestCase
         $this->post(route('universities.store'), $data)->assertRedirect(route('universities.index'));
         $university = University::firstOrFail();
         $this->get(route('universities.index'))->assertOk()->assertSee('office@university.example');
+        $university->forceFill(['created_at' => '2026-03-04 15:06:00'])->save();
+        $this->get(route('universities.index'))->assertSeeInOrder(['Status</th>', 'Created</th>', 'Actions</th>', '04-03-2026', '15:06'], false);
+        University::whereKey($university->id)->toBase()->update(['created_at' => null]);
+        $this->get(route('universities.index'))->assertOk()->assertSee('<span class="text-secondary">—</span>', false);
+        $this->get(route('universities.index', ['search' => 'nothing-like-this']))->assertOk()->assertSee('colspan="7"', false);
         $this->assertDatabaseCount('institutions', 0);
         $this->assertDatabaseCount('affiliations', 0);
         $this->get(route('universities.edit', $university))->assertOk();

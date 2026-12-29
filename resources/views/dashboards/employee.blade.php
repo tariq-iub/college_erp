@@ -3,7 +3,7 @@
     <li><i class="ti ti-id" aria-hidden="true"></i>{{ $staffCode ? 'Employee '.$staffCode : 'Employee Profile Not Linked' }}</li>
 @endsection
 @section('hero')
-    <x-dashboard.ring :percent="$staffAttendance['rate']" title="My attendance this month" label="This Month" size="112" />
+    <x-dashboard.attendance-bar :percent="$staffAttendance['rate']" />
 @endsection
 @section('panels')
 @php($limited = collect($balances ?? [])->whereNotNull('left'))

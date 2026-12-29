@@ -1,6 +1,6 @@
 # Data Library
 
-Data Library manages Institutions, University Listing, Program Levels, Faculties, Fee Heads, Fee Templates, and Designations. These entries are grouped under Data Library in the sidebar. Designations retain their existing URLs, route names, and menu grants; employees reference the Data Library designation model.
+Data Library manages Institutions, University Listing, Program Levels, Faculties, Fee Heads, Fee Templates, and Designations. These entries are grouped under Master Data in the sidebar (menu slug `data-library`). Designations retain their existing URLs, route names, and menu grants; employees reference the Data Library designation model.
 
 Expense Heads provides a searchable, filterable directory with soft deletion and restoration. Each head automatically owns a distinct Finance expense ledger account; code, name, and active status stay synchronized without replacing the account or its journal history. Deleting a head deactivates its account, and restoring it restores the head's configured active status. Codes and names remain reserved after soft deletion, and existing unrelated or system ledger account codes cannot be reused. `ExpenseHeadSeeder` creates 34 standard heads after the Finance system accounts; rerunning it does not recreate deleted heads. Grant the Expense Heads menu to roles that should manage it.
 

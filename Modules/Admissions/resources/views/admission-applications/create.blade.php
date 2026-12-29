@@ -72,7 +72,7 @@
                     <select id="session_program_id" name="session_program_id" class="form-select erp-select2" required>
                         <option value="">Select Program</option>
                         @foreach ($offerings as $offering)
-                            <option value="{{ $offering->id }}" @selected((int) old('session_program_id', $preferred) === $offering->id)>{{ collect([$offering->program, $offering->session, $offering->university])->filter()->join(' — ') }}{{ in_array($offering->program_id, $interests) ? ' (Interested)' : '' }}</option>
+                            <option value="{{ $offering->id }}" data-program="{{ $offering->program }}" data-session="{{ $offering->session }}" data-university="{{ $offering->university }}" @selected((int) old('session_program_id', $preferred) === $offering->id)>{{ collect([$offering->program, $offering->session, $offering->university])->filter()->join(' — ') }}</option>
                         @endforeach
                     </select>
                     @error('session_program_id')<div class="text-danger small">{{ $message }}</div>@enderror
@@ -96,5 +96,27 @@
 @push('css')<link rel="stylesheet" href="{{ asset('assets/plugins/select2/css/select2.min.css') }}">@endpush
 @push('scripts')
 <script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
-<script>$(() => $('select.erp-select2').select2({width: '100%', selectionCssClass: 'form-select erp-select2-selection', dropdownCssClass: 'erp-select2-dropdown'}));</script>
+<script>
+$(() => {
+    const options = {width: '100%', selectionCssClass: 'form-select erp-select2-selection', dropdownCssClass: 'erp-select2-dropdown'};
+    $('#student_id').select2(options);
+    $('#session_program_id').select2({
+        ...options,
+        // Every word must appear somewhere in the program, session, or university.
+        matcher: (params, item) => {
+            const text = item.text.toLowerCase();
+            return (params.term ?? '').toLowerCase().split(/\s+/).every(word => text.includes(word)) ? item : null;
+        },
+        templateResult: item => {
+            if (!item.id) return item.text;
+            const {program, session, university} = item.element.dataset;
+            return $('<span>').addClass('d-flex flex-column').append(
+                $('<span>').addClass('fw-semibold').text(program),
+                [session, university].filter(Boolean).map(line => $('<small>').addClass('text-muted').text(line)),
+            );
+        },
+        templateSelection: item => item.id ? item.element.dataset.program : item.text,
+    });
+});
+</script>
 @endpush

@@ -2,7 +2,9 @@
 
 FacultyHR is enabled. The module provides employee resource routes at /hr; existing `facultyhr.*` route names and menu permissions are retained. Designation management at /designations belongs to Data Library. Both route groups use web, auth, active-user, and menu-access middleware.
 
-The FacultyHR service provider loads module views and migrations. Data Library designations store title, optional code, scale and description, active status, and soft-delete state. Employees store identity, contact, designation, employment details, salary, status, and soft-delete state. `MenuSeeder` places Employees under Faculty and HR and Designations under Data Library. Assign entries to appropriate roles in Administration; role access depends on configured menu grants.
+The FacultyHR service provider loads module views and migrations. Data Library designations store title, optional code, scale and description, active status, and soft-delete state. Employees store identity, contact, designation, employment details, salary, status, and soft-delete state. `MenuSeeder` places Employees under HRMIS (menu slug `faculty-hr`) and Designations under Master Data. Assign entries to appropriate roles in Administration; role access depends on configured menu grants.
+
+The employee picture on the edit page is saved as soon as a file is chosen, through `POST /hr/{employee}/photo`, and removed through `DELETE` on the same address. Both return JSON and use the Employees permission. The employee form never changes the picture.
 
 ## Employee Attendance (In Progress)
 

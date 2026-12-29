@@ -132,7 +132,6 @@ class EmployeeController extends Controller
             'user_id'         => ['nullable', 'integer', 'exists:users,id', Rule::unique('employees', 'user_id')->ignore($employee->id)],
             'name'            => ['required', 'string', 'max:255'],
             'father_name'     => ['nullable', 'string', 'max:255'],
-            'photo'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'cnic'            => ['nullable', 'string', 'max:30', Rule::unique('employees', 'cnic')->ignore($employee->id), new \App\Rules\UniqueNormalizedCnic('employees', $employee->id)],
             'gender'          => ['nullable', 'in:male,female,other'],
             'date_of_birth'   => ['nullable', 'date'],
@@ -148,37 +147,8 @@ class EmployeeController extends Controller
             'status'          => ['required', 'in:active,on_leave,inactive'],
         ]);
 
-        $storedFile = null;
-        $oldFilesToDelete = [];
-
-        try {
-            DB::transaction(function () use ($validated, $request, $employee, &$storedFile, &$oldFilesToDelete) {
-                $employee->update(Arr::except($validated, ['photo']));
-
-                if ($request->boolean('remove_photo') || $request->hasFile('photo')) {
-                    $existingMedia = $employee->media()->get();
-                    foreach ($existingMedia as $media) {
-                        if (! empty($media->file_name)) {
-                            $oldFilesToDelete[] = $media->file_name;
-                        }
-                        $media->delete();
-                    }
-                }
-
-                if ($request->hasFile('photo')) {
-                    $storedFile = $employee->addMedia($request->file('photo'))->file_name;
-                }
-            });
-
-            foreach ($oldFilesToDelete as $oldFile) {
-                Storage::disk('media')->delete($oldFile);
-            }
-        } catch (Throwable $exception) {
-            if ($storedFile) {
-                Storage::disk('media')->delete($storedFile);
-            }
-            throw $exception;
-        }
+        // The picture is saved separately by EmployeePhotoController.
+        $employee->update($validated);
 
         return redirect()
             ->route('facultyhr.index')

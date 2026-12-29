@@ -6,7 +6,7 @@ class AcademicsMenuSeeder extends Seeder
 {
     public function run(): void
     {
-        $academics = Menu::withTrashed()->firstOrCreate(['slug' => 'academics'], ['name' => 'Academics', 'icon' => 'bi-mortarboard', 'sort_order' => 15, 'is_active' => true, 'is_visible' => true]);
+        $academics = Menu::withTrashed()->firstOrCreate(['slug' => 'academics'], ['name' => 'Academics', 'icon' => 'bi-mortarboard', 'sort_order' => 50, 'is_active' => true, 'is_visible' => true]);
         if ($academics->trashed()) return;
         foreach ([
             ['academic-sessions', 'Sessions', 'sessions', 'bi-calendar3', 20],

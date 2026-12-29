@@ -179,4 +179,48 @@ class EmployeeRecordsTest extends TestCase
         }
         $this->assertSame($one, $count());
     }
+
+    public function test_the_picture_is_saved_separately_from_the_employee_form(): void
+    {
+        Storage::fake('media');
+        $employee = $this->employee(1, ['status' => 'on_leave']);
+        [$edit, $url] = [route('facultyhr.edit', $employee), route('facultyhr.photo.store', $employee)];
+
+        $this->get($edit)->assertOk()->assertSee('assets/img/user.jpg')->assertSee('Edit Employee Picture')->assertSee($url)
+            ->assertSeeInOrder(['Employee 1</h3>', 'e1@example.test</p>', 'On Leave'], false)
+            ->assertDontSee('name="photo"', false);
+
+        $this->postJson($url)->assertUnprocessable()->assertJsonValidationErrors('photo');
+        $this->postJson($url, ['photo' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')])->assertJsonValidationErrors('photo');
+        $this->postJson($url, ['photo' => UploadedFile::fake()->image('big.jpg')->size(2049)])->assertJsonValidationErrors('photo');
+
+        $first = $this->postJson($url, ['photo' => UploadedFile::fake()->image('one.jpg')])->assertOk()->json('photo_url');
+        $second = $this->postJson($url, ['photo' => UploadedFile::fake()->image('two.png')])->assertOk()->json('photo_url');
+        $this->assertNotSame($first, $second);
+        $this->assertSame([basename($second)], Storage::disk('media')->allFiles());
+        $this->assertSame([$second, 1], [$employee->fresh()->photo_url, $employee->media()->count()]);
+        $this->get($edit)->assertSee($second);
+
+        // A rejected file and the employee form both leave the picture alone.
+        $this->postJson($url, ['photo' => 'text'])->assertJsonValidationErrors('photo');
+        $this->put(route('facultyhr.update', $employee), ['department' => 'Nursing', 'remove_photo' => 1, 'photo' => UploadedFile::fake()->image('three.jpg')] + $employee->only(['employee_code', 'name', 'email', 'status', 'employment_type']))
+            ->assertSessionHasNoErrors()->assertRedirect(route('facultyhr.index'));
+        $this->assertSame(['Nursing', $second], [$employee->fresh()->department, $employee->fresh()->photo_url]);
+        $this->assertSame([basename($second)], Storage::disk('media')->allFiles());
+
+        $this->deleteJson(route('facultyhr.photo.destroy', $employee))->assertOk()->assertJson(['photo_url' => null]);
+        $this->assertSame([null, []], [$employee->fresh()->photo_url, Storage::disk('media')->allFiles()]);
+    }
+
+    public function test_the_picture_needs_the_employees_permission(): void
+    {
+        Storage::fake('media');
+        $url = route('facultyhr.photo.store', $this->employee());
+        $this->actingAs($this->user('admissions-only', ['students']));
+        $this->postJson($url, ['photo' => UploadedFile::fake()->image('one.jpg')])->assertForbidden();
+        $this->deleteJson($url)->assertForbidden();
+        auth()->logout();
+        $this->postJson($url)->assertUnauthorized();
+        $this->assertSame([], Storage::disk('media')->allFiles());
+    }
 }

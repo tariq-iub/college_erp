@@ -53,7 +53,7 @@ class AdmissionApplicationController extends Controller
         $interests = $inquiry?->programs->modelKeys() ?? [];
         $preferred = $offerings->whereIn('program_id', $interests)->first()?->id;
 
-        return view('admissions::admission-applications.create', compact('inquiry', 'student', 'students', 'offerings', 'interests', 'preferred'));
+        return view('admissions::admission-applications.create', compact('inquiry', 'student', 'students', 'offerings', 'preferred'));
     }
 
     public function store(Request $request): RedirectResponse

@@ -87,6 +87,8 @@
     --erp-hero-chip: rgba(255, 255, 255, .13);
     --erp-hero-line: rgba(255, 255, 255, .24);
     --erp-hero-accent: #5eead4;
+    --erp-hero-warning: #fcd34d;
+    --erp-hero-danger: #fda4af;
     --erp-hero: radial-gradient(60% 120% at 100% 0, rgba(45, 212, 191, .3), transparent 65%), linear-gradient(115deg, #312e81, #4338ca 62%, #4f46e5);
     --brand-ink: #0f172a;
     --brand-accent: #4f46e5;

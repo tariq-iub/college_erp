@@ -18,6 +18,8 @@ class MenuSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const TOP_LEVEL = ['Dashboard', 'Master Data', 'My Apps', 'Admissions', 'Academics', 'Examinations', 'Library', 'Finance', 'HRMIS', 'Reports', 'Administration'];
+
     public function test_seeder_updates_existing_menus_and_finance_order_without_losing_grants(): void
     {
         $this->seed(RoleSeeder::class);
@@ -81,9 +83,45 @@ class MenuSeederTest extends TestCase
             $node = $tree->firstWhere('slug', 'student-portal-apps');
             $this->assertSame($expected, $node ? array_column($node['children'], 'name') : null, $slug);
             if ($slug === 'administrator') {
-                $this->assertSame(['Dashboard', 'My Apps', 'Data Library', 'Academics', 'Examinations', 'Admissions', 'Finance', 'Faculty and HR', 'Library', 'Reports', 'Administration'], $tree->pluck('name')->all());
+                $this->assertSame(self::TOP_LEVEL, $tree->pluck('name')->all());
             }
         }
+    }
+
+    public function test_the_top_level_is_renamed_and_reordered_in_place(): void
+    {
+        $this->seed([RoleSeeder::class, MenuSeeder::class, RoleMenuSeeder::class]);
+        $user = User::factory()->create();
+        $user->roles()->attach(Role::where('slug', 'administrator')->firstOrFail());
+        $role = Role::where('slug', 'report-viewer')->firstOrFail();
+        $role->menus()->syncWithoutDetaching(Menu::whereIn('slug', ['data-library', 'library-books', 'employees'])->pluck('id'));
+        $children = fn () => Menu::whereNotNull('parent_id')->orderBy('id')->get(['id', 'parent_id', 'slug', 'name', 'route_name', 'route_pattern', 'sort_order'])->toArray();
+        $before = [$children(), Menu::withTrashed()->pluck('id', 'slug')->all(), DB::table('menu_role')->orderBy('menu_id')->orderBy('role_id')->get(['menu_id', 'role_id'])->toArray()];
+
+        $admissions = Menu::where('slug', 'admissions')->firstOrFail();
+        $this->assertSame(['Admission Inquiries', 'Admission Applications', 'Student Directory', 'Student Registration'], $admissions->children()->pluck('name')->all());
+
+        // The names and order of an installation from before this change.
+        foreach (['students' => 10, 'admission-applications' => 15, 'student-registration' => 20, 'admission-inquiries' => 30] as $slug => $sort) {
+            Menu::where('slug', $slug)->update(['sort_order' => $sort]);
+        }
+        foreach (['student-portal-apps' => ['My Apps', 12], 'data-library' => ['Data Library', 14], 'academics' => ['Academics', 15], 'examinations' => ['Examinations', 17], 'admissions' => ['Admissions', 18],
+            'finance' => ['Finance', 20], 'faculty-hr' => ['Faculty and HR', 25], 'library' => ['Library', 27], 'reports' => ['Reports', 30], 'administration' => ['Administration', 90]] as $slug => [$name, $sort]) {
+            Menu::where('slug', $slug)->update(['name' => $name, 'sort_order' => $sort]);
+        }
+        $menus = app(\Modules\IdentityAccess\Services\MenuService::class);
+        app(\Modules\IdentityAccess\Services\RbacCacheService::class)->forgetAll();
+        $this->assertSame('My Apps', $menus->forUser($user)[1]['name']);
+
+        // The cached sidebar changes as soon as the seeder has run, and a second run changes nothing.
+        $this->seed(MenuSeeder::class);
+        $this->assertSame(self::TOP_LEVEL, $menus->forUser($user)->pluck('name')->all());
+        $this->seed(MenuSeeder::class);
+        $this->assertEquals($before, [$children(), Menu::withTrashed()->pluck('id', 'slug')->all(), DB::table('menu_role')->orderBy('menu_id')->orderBy('role_id')->get(['menu_id', 'role_id'])->toArray()]);
+
+        $viewer = User::factory()->create();
+        $viewer->roles()->attach($role);
+        $this->assertSame(['Dashboard', 'Master Data', 'Library', 'HRMIS', 'Reports'], $menus->forUser($viewer)->pluck('name')->all());
     }
 
     public function test_retired_finance_menus_are_absent_before_and_after_seeding(): void

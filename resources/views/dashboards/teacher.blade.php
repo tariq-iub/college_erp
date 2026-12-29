@@ -1,6 +1,6 @@
 @extends('dashboards.workspace', ['heading' => 'Teacher Dashboard'])
 @section('hero')
-    <x-dashboard.ring :percent="$staffAttendance['rate']" title="My attendance this month" label="This Month" size="112" />
+    <x-dashboard.attendance-bar :percent="$staffAttendance['rate']" />
 @endsection
 @section('panels')
 <div class="dash-kpis">

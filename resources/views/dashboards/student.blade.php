@@ -20,16 +20,19 @@
             <h2>Welcome, {{ $student->first_name }} {{ $student->last_name }}</h2>
             <ul class="dash-chips">
                 <li><i class="ti ti-id" aria-hidden="true"></i>{{ $registration?->college_roll_number ?: 'Roll Number Not Assigned' }}</li>
-                <li><i class="ti ti-school" aria-hidden="true"></i>{{ $program ?: 'No Program Assigned' }}</li>
-                <li><i class="ti ti-calendar" aria-hidden="true"></i>{{ $session ?: 'No Session Assigned' }}</li>
+                <li><i class="ti ti-book" aria-hidden="true"></i>{{ $program ?: 'No Program Assigned' }}</li>
                 <li>{{ $semester ? 'Semester '.$semester->number.($semester->section ? ' · Section '.$semester->section : '') : 'Current semester not recorded' }}</li>
                 <li>Enrollment: {{ ucfirst($registration?->status ?? 'not registered') }}</li>
             </ul>
         </div>
     </div>
+    <ul class="dash-chips dash-hero-dates">
+        <li><i class="ti ti-calendar" aria-hidden="true"></i>{{ today()->format('l') }}, {{ format_date(today()) }}</li>
+        <li><i class="ti ti-school" aria-hidden="true"></i>{{ $session ?: 'No Session Assigned' }}</li>
+    </ul>
 @endsection
 @section('hero')
-    <x-dashboard.ring :percent="$studentAttendance['rate']" title="My attendance this month" label="Attendance" size="116" />
+    <x-dashboard.attendance-bar :percent="$studentAttendance['rate']" />
 @endsection
 @section('panels')
 @php($credits = array_sum(array_column($courses, 'credits')))
