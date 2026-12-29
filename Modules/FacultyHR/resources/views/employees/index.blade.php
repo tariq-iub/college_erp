@@ -41,7 +41,7 @@
             </x-slot:tools>
                         <thead>
                         <tr>
-                            <th scope="col">Employee</th><th scope="col">Employee ID</th><th scope="col">Department</th><th scope="col">Designation</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col" class="text-end">Created</th><th scope="col" class="text-end">Actions</th>
+                            <th scope="col">Employee</th><th scope="col">Employee ID</th><th scope="col">Designation</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col" class="text-end">Created</th><th scope="col" class="text-end">Actions</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -68,8 +68,12 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="fw-semibold">{{ $employee->employee_code }}</td>
-                                <td>{{ $employee->department ?? '—' }}</td>
+                                <td>
+                                    <div class="fw-semibold">{{ $employee->employee_code }}</div>
+                                    @if ($employee->department)
+                                        <small class="text-muted">{{ $employee->department }}</small>
+                                    @endif
+                                </td>
                                 <td>
                                     <div>{{ $employee->designation->title ?? 'Unassigned' }}</div>
                                     @if ($employee->designation?->scale)
@@ -109,7 +113,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <x-directory-empty columns="8" title="No Employees Found" icon="ti-users-off">Adjust the filters to broaden your search.</x-directory-empty>
+                            <x-directory-empty columns="7" title="No Employees Found" icon="ti-users-off">Adjust the filters to broaden your search.</x-directory-empty>
                         @endforelse
                         </tbody>
         </x-directory-table>

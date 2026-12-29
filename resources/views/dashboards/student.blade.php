@@ -1,61 +1,137 @@
-@extends('layouts.app')
-@section('title','Student Dashboard')
-@section('page-title','Student Dashboard')
-@section('content')
-@if(!$student)
-    <div class="content"><x-page-header title="Student Dashboard" />
-        <div class="card"><div class="card-body">Your student profile is not linked yet. Contact Admissions for help.</div></div>
-    </div>
+@extends('dashboards.workspace', ['heading' => 'Student Dashboard'])
+@if (! $student)
+@section('panels')
+<section class="card"><div class="card-body"><x-dashboard.empty icon="user-question" title="Your student profile is not linked yet." text="Contact Admissions for help." /></div></section>
+@endsection
 @else
-<div class="content"><x-page-header title="Student Dashboard" subtitle="Your academic and financial information at a glance." />
-@if($unreadAnnouncements->isNotEmpty())
-<div class="alert alert-info border-0 shadow-sm d-flex flex-wrap align-items-center gap-3 mb-4" role="alert">
-    <span class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center p-2"><i class="ti ti-bell-ringing fs-3" aria-hidden="true"></i></span>
-    <div class="flex-grow-1">
-        <strong>You have {{ $unreadAnnouncements->count() }} new News / Announcement(s)</strong>
-        <p class="mb-0 small text-secondary">Review the latest updates shared by your institute.</p>
-    </div>
-    <div class="d-flex flex-wrap gap-2">
-        <a href="{{ route('student.announcements.index') }}" class="btn btn-sm btn-primary"><i class="ti ti-megaphone me-1" aria-hidden="true"></i>View All News &amp; Announcements</a>
-    </div>
+@section('notice')
+@if ($unreadAnnouncements->isNotEmpty())
+<div class="alert alert-info d-flex flex-wrap align-items-center gap-3 mb-3" role="alert">
+    <i class="ti ti-bell-ringing fs-3" aria-hidden="true"></i>
+    <div class="flex-grow-1"><strong>You have {{ $unreadAnnouncements->count() }} new News / Announcement(s)</strong><p class="mb-0 small">Review the latest updates shared by your institute.</p></div>
+    <a href="{{ route('student.announcements.index') }}" class="btn btn-sm btn-primary"><i class="ti ti-speakerphone me-1" aria-hidden="true"></i>View All News &amp; Announcements</a>
 </div>
-@endif
-<div class="card mb-4"><div class="card-body d-flex flex-wrap align-items-center gap-3">
-@if($student->getFirstMediaUrl())<img src="{{ $student->getFirstMediaUrl() }}" alt="" class="rounded-circle object-fit-cover" width="72" height="72">@else<span class="rounded-circle bg-light p-3"><i class="ti ti-user fs-2"></i></span>@endif
-<div><h2 class="fs-20 mb-1">Welcome, {{ $student->first_name }} {{ $student->last_name }}</h2><p class="text-secondary mb-0">{{ $registration?->college_roll_number ?: 'Roll Number Not Assigned' }} · {{ $program ?: 'No Program Assigned' }} · {{ $session ?: 'No Session Assigned' }}</p><small class="text-secondary">Enrollment: {{ ucfirst($registration?->status ?? 'not registered') }} · {{ $semester ? 'Semester '.$semester->number.($semester->section ? ' · Section '.$semester->section : '') : 'Current semester not recorded' }}</small></div></div></div>
-@include('dashboards.partials.metrics',['metrics'=>[
-    ['Total Billed',format_currency($summary['billed']),'receipt','cyan'],
-    ['Total Paid',format_currency($summary['paid']),'checks','mint'],
-    ['Net Pending Fee',format_currency($summary['balance']),'wallet',$summary['balance'] > 0 ? 'coral' : 'mint'],
-    ['Courses / Credits',count($courses).' / '.array_sum(array_column($courses,'credits')),'books','cyan'],
-    ['Documents',$uploaded.'/'.$required,'files','violet'],
-    ['Unpaid Challans',$unpaidCount,'clock','coral'],['Open Support Tickets',$openTickets,'messages','cyan'],
-]])
-<div class="card">
-    <div class="card-header d-flex justify-content-between">
-        <h2 class="fs-17 mb-0">Study Plan Snapshot</h2>
-        <a href="{{ route('my-account.show') }}">My Account</a>
-    </div>
-    <div class="card-body">
-        <div class="d-flex flex-wrap gap-2 mb-3">
-            @forelse(array_slice($courses,0,5) as $course)
-                <span class="badge bg-primary-subtle text-primary text-wrap">Semester {{ $course['semester'] }} · {{ $course['title'] }}</span>
-            @empty
-                <span class="text-secondary">No study plan assigned.</span>
-            @endforelse
-        </div>
-        @if($test)
-            Latest admission test · {{ $test['test_title'] }} <strong>{{ $test['obtained_marks'] }}/{{ $test['total_marks'] }}</strong>
-        @endif
-        <a class="ms-2" href="{{ route('student.results') }}">View Results</a>
-    </div>
-</div>
-<div class="row g-4"><div class="col-lg-7"><div class="card mb-4"><div class="card-header d-flex justify-content-between"><h2 class="fs-17 mb-0">Unpaid Challans</h2><a href="{{ route('student.challans.index') }}">View All</a></div><div class="card-body">@forelse($unpaid as $challan)<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 border-bottom py-2"><div><strong>{{ $challan->challan_no }}</strong><div class="small text-secondary">Due {{ format_date($challan->due_date) }} · {{ format_currency($challan->balance) }}</div></div><div class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="{{ route('student.challans.print',$challan->id) }}">Print</a><a class="btn btn-sm btn-outline-primary" href="{{ route('student.challans.download',$challan->id) }}">Download PDF</a></div></div>@empty<p class="text-secondary mb-0">No unpaid challans.</p>@endforelse</div></div>
-<div class="card"><div class="card-header d-flex justify-content-between"><h2 class="fs-17 mb-0">Recent Ledger Activity</h2><a href="{{ route('student.ledger') }}">View Full Ledger</a></div><div class="card-body">@forelse($recent as $line)<div class="d-flex justify-content-between border-bottom py-2"><span>{{ $line->narration }}</span><span>{{ $line->debit ? '+' : '−' }}{{ format_currency($line->debit ?: $line->credit) }}</span></div>@empty<p class="text-secondary mb-0">No ledger activity yet.</p>@endforelse</div></div></div>
-<div class="col-lg-5"><div class="card mb-4"><div class="card-header"><h2 class="fs-17 mb-0">Financial Summary</h2></div><ul class="list-group list-group-flush"><li class="list-group-item d-flex justify-content-between"><span>Total Billed</span><strong>{{ format_currency($summary['billed']) }}</strong></li><li class="list-group-item d-flex justify-content-between"><span>Total Paid &amp; Discounts</span><strong>{{ format_currency($summary['credited']) }}</strong></li><li class="list-group-item d-flex justify-content-between"><span>Net Pending Balance</span><strong class="{{ $summary['balance']>0?'text-danger':'text-success' }}">{{ format_currency($summary['balance']) }}</strong></li></ul></div>
-<div class="card"><div class="card-header"><h2 class="fs-17 mb-0">Quick Actions &amp; Recent Tickets</h2></div><div class="card-body"><div class="d-flex flex-wrap gap-2 mb-3">@if($latestChallan)<a class="btn btn-outline-primary btn-sm" href="{{ route('student.challans.download',$latestChallan) }}">Download Latest Challan</a>@endif<a class="btn btn-outline-primary btn-sm" href="{{ route('student.study-plan') }}">View Study Plan</a><a class="btn btn-outline-primary btn-sm" href="{{ route('student.announcements.index') }}">News &amp; Announcements</a><a class="btn btn-primary btn-sm" href="{{ route('student.tickets.create') }}">Open a Support Ticket</a></div>@forelse($tickets as $ticket)<div class="border-top py-2"><a href="{{ route('student.tickets.show',$ticket) }}">{{ $ticket->subject }}</a><span class="text-secondary small"> · {{ Str::headline($ticket->status) }}</span></div>@empty<p class="text-secondary mb-0">No support tickets yet.</p>@endforelse</div></div></div></div></div>
-@if($unreadAnnouncements->isNotEmpty())
-    @include('student-portal.announcements.partials.popup-modal', ['unreadAnnouncements' => $unreadAnnouncements])
-@endif
 @endif
 @endsection
+@section('welcome')
+    <div class="dash-hero-person">
+        @if ($student->getFirstMediaUrl())<img class="dash-hero-photo" src="{{ $student->getFirstMediaUrl() }}" alt="" width="64" height="64">@else<span class="dash-hero-photo"><i class="ti ti-user" aria-hidden="true"></i></span>@endif
+        <div>
+            <h2>Welcome, {{ $student->first_name }} {{ $student->last_name }}</h2>
+            <ul class="dash-chips">
+                <li><i class="ti ti-id" aria-hidden="true"></i>{{ $registration?->college_roll_number ?: 'Roll Number Not Assigned' }}</li>
+                <li><i class="ti ti-school" aria-hidden="true"></i>{{ $program ?: 'No Program Assigned' }}</li>
+                <li><i class="ti ti-calendar" aria-hidden="true"></i>{{ $session ?: 'No Session Assigned' }}</li>
+                <li>{{ $semester ? 'Semester '.$semester->number.($semester->section ? ' · Section '.$semester->section : '') : 'Current semester not recorded' }}</li>
+                <li>Enrollment: {{ ucfirst($registration?->status ?? 'not registered') }}</li>
+            </ul>
+        </div>
+    </div>
+@endsection
+@section('hero')
+    <x-dashboard.ring :percent="$studentAttendance['rate']" title="My attendance this month" label="Attendance" size="116" />
+@endsection
+@section('panels')
+@php($credits = array_sum(array_column($courses, 'credits')))
+<div class="dash-kpis">
+    <x-dashboard.kpi-card label="Total Payable" :value="$summary['billed']" money icon="receipt" tone="indigo" :href="route('student.ledger')" />
+    <x-dashboard.kpi-card label="Total Paid" :value="$summary['paid']" money icon="checks" tone="teal" :progress="$summary['billed'] > 0 ? 100 * $summary['credited'] / $summary['billed'] : null"
+        :hint="$summary['credited'] > $summary['paid'] ? 'Plus '.format_currency($summary['credited'] - $summary['paid']).' in discounts' : null" />
+    <x-dashboard.kpi-card label="Net Receivable" :value="$summary['balance']" money icon="wallet" :tone="$summary['balance'] > 0 ? 'rose' : 'teal'" :href="route('student.challans.index')"
+        :trend="$summary['balance'] > 0 ? number_format($unpaidCount).' unpaid '.Str::plural('challan', $unpaidCount) : 'All clear'" trend-tone="{{ $summary['balance'] > 0 ? 'bad' : 'good' }}" />
+    <x-dashboard.kpi-card label="Courses / Credits" :value="count($courses).' / '.$credits" icon="books" tone="amber" :href="route('student.study-plan')" :hint="'Documents '.$uploaded.' of '.$required" />
+</div>
+<div class="row">
+    <div class="col-lg-6 col-xl-5"><x-dashboard.attendance-heatmap :data="$studentAttendance" title="My Monthly Attendance" empty-text="Records appear here when your teachers mark a lecture." /></div>
+    <div class="col-lg-6 col-xl-7 dash-stack">
+        <section class="card dash-card">
+            <div class="card-header dash-head"><div class="dash-head-text"><h2>Unpaid Challans</h2></div><a class="dash-link" href="{{ route('student.challans.index') }}">View All</a></div>
+            <div class="card-body">
+                <ul class="dash-list">
+                    @forelse ($unpaid as $challan)
+                        <li>
+                            <div class="dash-grow"><strong>{{ $challan->challan_no }}</strong><small>Due {{ format_date($challan->due_date) }}@if ($challan->due_date && $challan->due_date < today()->toDateString()) · <span class="text-danger">Overdue</span>@endif</small></div>
+                            <x-dashboard.money :amount="$challan->balance" />
+                            <span class="d-flex gap-2"><a class="btn btn-sm btn-primary" href="{{ route('student.challans.print', $challan->id) }}"><i class="ti ti-printer me-1" aria-hidden="true"></i>Print Challan</a><a class="btn btn-sm btn-outline-primary" href="{{ route('student.challans.download', $challan->id) }}">Download PDF</a></span>
+                        </li>
+                    @empty
+                        <li class="dash-quiet">No unpaid challans.</li>
+                    @endforelse
+                </ul>
+            </div>
+        </section>
+        <section class="card dash-card">
+            <div class="card-header dash-head"><div class="dash-head-text"><h2>Study Plan Snapshot</h2></div><a class="dash-link" href="{{ route('student.study-plan') }}">View Study Plan</a></div>
+            <div class="card-body">
+                @php($shown = collect($courses)->when($semester, fn ($items) => $items->where('semester', $semester->number)))
+                <ul class="dash-list">
+                    @forelse (($shown->isEmpty() ? collect($courses) : $shown)->take(5) as $course)
+                        <li><div class="dash-grow"><strong>{{ $course['title'] }}</strong><small>Semester {{ $course['semester'] }}</small></div><span class="dash-pill">{{ $course['credits'] ?? 0 }} Credits</span></li>
+                    @empty
+                        <li class="dash-quiet">No study plan assigned.</li>
+                    @endforelse
+                </ul>
+            </div>
+        </section>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-6 col-xl-4"><x-dashboard.calendar-widget :data="$calendar" /></div>
+    <div class="col-lg-6 col-xl-4"><x-dashboard.noticeboard-widget :items="$noticeboard" :all="route('student.announcements.index')" /></div>
+    <div class="col-xl-4">
+        <section class="card dash-card">
+            <div class="card-header dash-head"><div class="dash-head-text"><h2>Latest Results</h2>@if ($results)<p>Semester {{ $results['semester'] }} · {{ $results['status'] }}</p>@endif</div><a class="dash-link" href="{{ route('student.results') }}">View Results</a></div>
+            <div class="card-body">
+                @if ($results)
+                    <dl class="dash-totals"><div><dt>GPA</dt><dd>{{ $results['gpa'] === null ? '—' : number_format($results['gpa'], 2) }}</dd></div><div><dt>CGPA</dt><dd>{{ $results['cgpa'] === null ? '—' : number_format($results['cgpa'], 2) }}</dd></div></dl>
+                    <ul class="dash-list">
+                        @foreach (array_slice($results['courses'], 0, 6) as $course)
+                            <li><div class="dash-grow"><strong>{{ $course['title'] }}</strong><small>{{ $course['percentage'] }}%</small></div><span class="dash-pill dash-pill--{{ $course['passed'] ? 'good' : 'bad' }}">{{ $course['grade'] }}</span></li>
+                        @endforeach
+                    </ul>
+                @else
+                    <x-dashboard.empty icon="certificate" title="No Results Published Yet" />
+                @endif
+                @if ($test)
+                    <h3 class="dash-subhead">Admission Test</h3>
+                    <div class="dash-event"><span class="dash-dot is-academic" aria-hidden="true"></span><span>{{ $test['test_title'] }}</span><strong>{{ $test['obtained_marks'] }}/{{ $test['total_marks'] }}</strong></div>
+                @endif
+            </div>
+        </section>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-7">
+        <section class="card dash-card">
+            <div class="card-header dash-head"><div class="dash-head-text"><h2>Recent Ledger Activity</h2></div><a class="dash-link" href="{{ route('student.ledger') }}">View Full Ledger</a></div>
+            <div class="card-body">
+                <ul class="dash-list">
+                    @forelse ($recent as $line)
+                        <li><div class="dash-grow">{{ $line->narration }}</div><span class="dash-pill dash-pill--{{ $line->debit ? 'care' : 'good' }}">{{ $line->debit ? 'Charge' : 'Credit' }}</span><x-dashboard.money :amount="$line->debit ?: $line->credit" /></li>
+                    @empty
+                        <li class="dash-quiet">No ledger activity yet.</li>
+                    @endforelse
+                </ul>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="card dash-card">
+            <div class="card-header dash-head"><div class="dash-head-text"><h2>Support Tickets</h2><p>{{ number_format($openTickets) }} open</p></div><a class="dash-link" href="{{ route('student.tickets.create') }}">Open a Ticket</a></div>
+            <div class="card-body">
+                <ul class="dash-list">
+                    @forelse ($tickets as $ticket)
+                        <li><div class="dash-grow"><a class="fw-semibold" href="{{ route('student.tickets.show', $ticket) }}">{{ $ticket->subject }}</a></div><span class="dash-pill">{{ Str::headline($ticket->status) }}</span></li>
+                    @empty
+                        <li class="dash-quiet">No support tickets yet.</li>
+                    @endforelse
+                </ul>
+            </div>
+        </section>
+    </div>
+</div>
+@if ($unreadAnnouncements->isNotEmpty())
+    @include('student-portal.announcements.partials.popup-modal', ['unreadAnnouncements' => $unreadAnnouncements])
+@endif
+@endsection
+@endif

@@ -5,22 +5,35 @@
 <div class="content">
     <x-page-header :title="$heading" :subtitle="$institution ?: 'CampusOne'" />
     @include('partials.alerts')
-    <section class="dashboard-hero p-4 mb-3">
-        <div>
-            <span class="badge bg-light text-primary mb-2">{{ $heading }}</span>
-            <h2 class="fs-22 text-break">Welcome, {{ $user->name }}</h2>
-            <p>{{ format_date(today()) }} @if(!empty($department)) · {{ $department }} @endif
-                @if(!empty($current)) · {{ $current }} @endif</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2 justify-content-sm-end">
-            @foreach($actions as $label => $url)
-                <a class="btn btn-sm btn-light" href="{{ $url }}">{{ $label }}</a>
-            @endforeach
-        </div>
-    </section>
-    @yield('panels')
-    @isset($notices)
-        @include('dashboards.partials.letters', ['items'=>$notices, 'headingText'=>'Recent Notices & Circulars'])
-    @endisset
+    <div class="dash">
+        @yield('notice')
+        <section class="dash-hero" aria-label="Welcome">
+            <div class="dash-hero-main">
+                @hasSection('welcome')
+                    @yield('welcome')
+                @else
+                    <h2>Welcome, {{ $user->name }}</h2>
+                    <ul class="dash-chips">
+                        <li><i class="ti ti-calendar" aria-hidden="true"></i>{{ today()->format('l') }}, {{ format_date(today()) }}</li>
+                        @if ($running = $current ?? $period ?? null)<li><i class="ti ti-school" aria-hidden="true"></i>{{ $running }}</li>@endif
+                        @if (! empty($department))<li><i class="ti ti-building" aria-hidden="true"></i>{{ $department }}</li>@endif
+                        @yield('chips')
+                    </ul>
+                @endif
+                @if ($actions)
+                    <nav class="dash-actions" aria-label="Quick Actions">
+                        @foreach ($actions as $label => $url)<a href="{{ $url }}">{{ $label }}</a>@endforeach
+                    </nav>
+                @endif
+            </div>
+            @yield('hero')
+        </section>
+        @yield('panels')
+    </div>
+    @stack('modals')
 </div>
 @endsection
+@push('scripts')
+<script src="{{ asset('assets/plugins/chartjs/chart.min.js') }}"></script>
+<script src="{{ asset('assets/js/dashboard.js') }}?v=1"></script>
+@endpush

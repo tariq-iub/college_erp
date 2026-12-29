@@ -390,4 +390,22 @@ class TeachingTest extends TestCase
         $this->delete($undo)->assertSessionHasNoErrors();
         $this->assertModelMissing($semester);
     }
+
+    public function test_dashboard_attendance_stays_within_its_reader(): void
+    {
+        $own = $this->teachingClass($this->a);
+        $foreign = $this->teachingClass($this->b, teacher: $this->other);
+        foreach ([[$own, 0, 'present'], [$foreign, 1, 'absent']] as [$class, $index, $status]) {
+            $lecture = ClassLecture::create(['class_id' => $class->id, 'held_on' => '2026-10-01', 'starts_at' => '09:00', 'topic' => 'Topic']);
+            ClassAttendance::create(['lecture_id' => $lecture->id, 'course_registration_id' => $this->place($class, $index), 'status' => $status]);
+        }
+        $read = fn (User $user, string $scope) => app('dashboard.Teaching')->read('attendance', $user->id, ['from' => '2026-10-01', 'to' => '2026-10-31', 'scope' => $scope])['daily'];
+        $present = ['2026-10-01' => ['present' => 1, 'late' => 0, 'absent' => 0, 'leave' => 0]];
+        $absent = ['2026-10-01' => ['present' => 0, 'late' => 0, 'absent' => 1, 'leave' => 0]];
+        $this->assertEquals($present, $read($this->teacher, 'teacher'));
+        $this->assertEquals($present, $read($this->studentUser(0), 'student'));
+        $this->assertEquals($absent, $read($this->studentUser(1), 'student'));
+        $this->assertEquals([], $read(User::factory()->create(), 'student'));
+        $this->assertEquals(['present' => 1, 'late' => 0, 'absent' => 1, 'leave' => 0], $read($this->office, 'all')['2026-10-01']);
+    }
 }

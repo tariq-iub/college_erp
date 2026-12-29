@@ -22,6 +22,8 @@ class ExaminationsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->bind('dashboard.Examinations', \Modules\Examinations\Services\DashboardData::class);
+
         $this->loadViewsFrom(module_path('Examinations', 'resources/views'), 'examinations');
         $this->loadMigrationsFrom(module_path('Examinations', 'database/migrations'));
         Route::middleware('web')->group(module_path('Examinations', 'routes/web.php'));

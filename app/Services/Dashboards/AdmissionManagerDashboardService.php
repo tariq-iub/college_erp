@@ -14,7 +14,7 @@ final class AdmissionManagerDashboardService extends DashboardService
 
     protected function data(): array
     {
-        return $this->intake() + ($this->can('students.index')
+        return $this->intake() + $this->overview() + $this->board($this->officeCalendar()) + ($this->can('students.index')
             ? $this->read('Admissions', 'queue', $this->read('DataLibrary')) : []);
     }
 }

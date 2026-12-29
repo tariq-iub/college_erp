@@ -6,12 +6,14 @@ use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Database\Seeders\MenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Modules\Academics\Models\SessionProgram;
 use Modules\Admissions\Models\Student;
 use Modules\DataLibrary\Models\FeeHead;
 use Modules\DataLibrary\Models\FeeTemplate;
 use Modules\FinanceAccounting\Contracts\RegistrationFinance;
 use Modules\FinanceAccounting\Models\JournalEntry;
+use Modules\FinanceAccounting\Models\LedgerAccount;
 use Modules\FinanceAccounting\Models\ProgramEnrollment;
 use Modules\FinanceAccounting\Services\StudentLedgerService;
 use Modules\IdentityAccess\Models\Menu;
@@ -88,5 +90,22 @@ class FinanceSafeguardsTest extends TestCase
 
         $registration->delete();
         $this->assertTrue($finance->hasRegistrations([$registration->session_program_id]));
+    }
+
+    public function test_the_dashboard_reports_only_posted_income_and_expenditure(): void
+    {
+        $this->registration('student-ledgers');
+        $accounts = LedgerAccount::whereIn('code', ['BANK-CASH', 'FEE-REVENUE', 'SALARY-EXPENSE'])->pluck('id', 'code');
+        $post = function (string $number, string $debit, string $credit, int $amount, bool $posted = true) use ($accounts) {
+            $entry = JournalEntry::create(['entry_number' => $number, 'entry_date' => '2026-12-05', 'narration' => 'Test', 'entry_type' => 'manual']);
+            $entry->lines()->createMany([['ledger_account_id' => $accounts[$debit], 'debit' => $amount, 'credit' => 0], ['ledger_account_id' => $accounts[$credit], 'debit' => 0, 'credit' => $amount]]);
+            $posted && DB::table('journal_entries')->where('id', $entry->id)->update(['posted_at' => now()]);
+        };
+        $post('D-1', 'BANK-CASH', 'FEE-REVENUE', 9000);
+        $post('D-2', 'SALARY-EXPENSE', 'BANK-CASH', 4000);
+        $post('D-3', 'BANK-CASH', 'FEE-REVENUE', 500, false);
+
+        $daily = app('dashboard.FinanceAccounting')->read('revenue', auth()->id(), ['from' => '2026-12-01', 'to' => '2026-12-31'])['daily'];
+        $this->assertEquals(['2026-12-05' => ['income' => 9000, 'expense' => 4000]], $daily);
     }
 }

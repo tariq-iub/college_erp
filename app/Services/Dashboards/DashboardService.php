@@ -2,7 +2,6 @@
 
 namespace App\Services\Dashboards;
 
-use App\Contracts\DashboardSource;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -14,11 +13,15 @@ class DashboardService
 
     protected User $user;
 
+    protected DashboardAnalyticsService $analytics;
+
     private array $allowed = [];
 
-    public function build(User $user): array
+    /** @param  array<string, mixed>  $view  Months chosen on the page, keyed by widget. */
+    public function build(User $user, array $view = []): array
     {
         $this->user = $user;
+        $this->analytics = app(DashboardAnalyticsService::class)->for($user, $view);
         $this->allowed = [];
         $actions = [];
         foreach (static::ACTIONS + ['my-account.show' => 'My Account'] as $route => $label) {
@@ -39,10 +42,7 @@ class DashboardService
 
     protected function read(string $source, string $panel = 'summary', array $context = []): array
     {
-        /** @var DashboardSource $reader */
-        $reader = app('dashboard.'.$source);
-
-        return $reader->read($panel, $this->user->id, $context);
+        return $this->analytics->read($source, $panel, $context);
     }
 
     protected function can(string $route): bool
@@ -62,8 +62,46 @@ class DashboardService
             ? $this->read('Academics') + $this->read('FinanceAccounting', 'intake', compact('recent')) : [];
     }
 
-    protected function notices(): array
+    /** The noticeboard and the calendar, which every role has. */
+    protected function board(array $calendar, ?object $student = null): array
     {
-        return $this->can('official-correspondence.index') ? $this->read('Correspondence', 'notices') : [];
+        return [
+            'noticeboard' => $this->analytics->noticeboard($this->link(...), $student),
+            'calendar' => $this->analytics->calendar(['Academics' => []] + $calendar),
+            'period' => $this->analytics->session()['name'],
+        ];
+    }
+
+    /** Calendar sources for office roles, limited to the modules they can open. */
+    protected function officeCalendar(): array
+    {
+        return array_filter([
+            'FinanceAccounting' => $this->can('challans.index') ? [] : null,
+            'Examinations' => $this->can('examinations.exams.index') ? [] : null,
+            'FacultyHR' => [],
+        ], fn ($context) => $context !== null);
+    }
+
+    /** Institution-wide charts, each limited to roles that can open the records behind it. */
+    protected function overview(): array
+    {
+        $data = [];
+        if ($this->can('finance.ledgers.index') && $this->can('challans.index')) {
+            $data += $this->read('FinanceAccounting', 'trend', ['ledger' => true, 'challans' => true]) + ['revenue' => $this->analytics->revenue()];
+        }
+        if ($this->can('registrations.index')) {
+            $data['growth'] = $this->analytics->growth();
+        }
+        if ($this->can('students.index')) {
+            $data['demographics'] = $this->analytics->demographics();
+        }
+        if ($this->can('attendance.index')) {
+            $data['staffAttendance'] = $this->analytics->staffAttendance(false);
+        }
+        if ($this->can('teaching.classes.index')) {
+            $data['studentAttendance'] = $this->analytics->studentAttendance('all');
+        }
+
+        return $data;
     }
 }

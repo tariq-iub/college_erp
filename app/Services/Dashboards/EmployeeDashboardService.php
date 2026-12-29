@@ -19,7 +19,14 @@ final class EmployeeDashboardService extends DashboardService
                 $shortcuts[$menu->name] = route($route);
             }
         }
-        $data = $this->read('FacultyHR') + $this->notices() + compact('shortcuts');
+        $data = $this->read('FacultyHR') + compact('shortcuts') + ['staffAttendance' => $this->analytics->staffAttendance(true)]
+            + $this->board(['FacultyHR' => []]);
+        if ($this->can('leave.my.index')) {
+            $data += $this->read('FacultyHR', 'leave');
+        }
+        if ($this->can('payroll.my.index')) {
+            $data += $this->read('Payroll', 'payslip');
+        }
         if ($this->can('students.index')) {
             $data += $this->read('Admissions', 'active');
         }

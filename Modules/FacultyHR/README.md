@@ -24,6 +24,6 @@ Employees without a linked login also show Create Login. It uses the name and em
 
 ## Leave
 
-**Leave Requests** is where the office approves staff leave, adds it for an employee, and sets the leave types with their yearly days. **My Leave** lets an employee with a linked login request leave and see what is left; the Teacher role has it by default. Nobody can decide their own leave.
+**Leave Requests** is where the office approves staff leave, adds it for an employee, and sets the leave types with their yearly days. **My Leave** (My Apps → Leaves) lets an employee with a linked login request leave and see what is left; the Teacher role has it by default. Nobody can decide their own leave.
 
 Every calendar day counts, as in payroll, and a request stays within one calendar year. Whether leave is paid is fixed on approval. Payroll reads approved unpaid days through `Contracts\EmployeeDirectory`. Leave does not change attendance records.

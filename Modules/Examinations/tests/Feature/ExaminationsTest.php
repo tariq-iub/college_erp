@@ -189,6 +189,8 @@ class ExaminationsTest extends TestCase
         $save([], ['held_on' => '2027-01-23'])->assertSessionHasNoErrors();
         $slip = route('student.exams.slip', $exam);
         $this->actingAs($this->studentUser(0))->get($slip)->assertNotFound();
+        $dashboard = fn () => count(app('dashboard.Examinations')->read('events', $this->studentUser(0)->id, ['from' => '2027-01-20', 'to' => '2027-02-28', 'own' => true])['events']);
+        $this->assertSame(0, $dashboard());
         $this->get(route('student.results'))->assertOk()->assertDontSee('Hall 1');
 
         $this->actingAs($this->officer);
@@ -197,11 +199,13 @@ class ExaminationsTest extends TestCase
         $this->get(route('examinations.exams.slips.print', $exam))->assertOk()->assertSee('EXM-R0')->assertSee('EXM-R1')->assertSee('Bring your card');
         $this->actingAs($this->studentUser(0))->get(route('student.results'))->assertOk()->assertSee('Hall 1')->assertSee('Download Roll Number Slip');
         $this->get($slip)->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertGreaterThan(0, $dashboard());
         $this->get(route('examinations.exams.show', $exam))->assertForbidden();
 
         // Finance blocks the first student.
         $blocked = [$this->students[0]->id];
         $this->get($slip)->assertForbidden();
+        $this->assertSame(0, $dashboard());
         $this->get(route('student.results'))->assertOk()->assertSee('held for unpaid fees');
         $this->actingAs($this->officer)->get(route('examinations.exams.slips.print', $exam))->assertOk()->assertDontSee('EXM-R0')->assertSee('EXM-R1');
         $this->get(route('examinations.exams.slips.print', [$exam, $this->students[0]->id]))->assertForbidden();

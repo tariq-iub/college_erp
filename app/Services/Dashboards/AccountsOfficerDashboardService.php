@@ -16,6 +16,12 @@ final class AccountsOfficerDashboardService extends DashboardService
         $ledger = $this->can('finance.ledgers.index');
         $challans = $this->can('challans.index');
 
-        return $ledger || $challans ? $this->read('FinanceAccounting', 'accounts', compact('ledger', 'challans')) : [];
+        $since = $this->analytics->session()['from'];
+        $data = $ledger || $challans ? $this->read('FinanceAccounting', 'accounts', compact('ledger', 'challans', 'since')) : [];
+        if ($ledger) {
+            $data['revenue'] = $this->analytics->revenue();
+        }
+
+        return $data + $this->board($this->officeCalendar());
     }
 }

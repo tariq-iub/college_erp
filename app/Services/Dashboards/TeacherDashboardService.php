@@ -13,11 +13,14 @@ final class TeacherDashboardService extends DashboardService
 
     protected function data(): array
     {
+        $data = $this->read('FacultyHR') + ['staffAttendance' => $this->analytics->staffAttendance(true)];
         if (! $this->can('teaching.my.index')) {
-            return $this->notices();
+            return $data + $this->board(['FacultyHR' => []]);
         }
         $load = $this->read('Teaching');
 
-        return $this->notices() + $load + $this->read('Academics', 'teaching', ['offeringIds' => $load['offeringIds']]);
+        return $data + $load + $this->read('Teaching', 'schedule') + $this->read('Academics', 'teaching', ['offeringIds' => $load['offeringIds']])
+            + ['studentAttendance' => $this->analytics->studentAttendance('teacher')]
+            + $this->board(['FacultyHR' => [], 'Examinations' => ['offerings' => $load['offeringIds']]]);
     }
 }

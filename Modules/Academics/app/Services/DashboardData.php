@@ -22,7 +22,24 @@ final class DashboardData implements DashboardSource
                 ])->all() ?? [],
             ];
         }
-        $sessions = AcademicSession::where('is_active', true)->orderByDesc('is_current')->latest('start_date')->pluck('name');
+        if ($panel === 'session') {
+            $session = $this->sessions()->first(['id', 'name', 'start_date', 'end_date']);
+
+            return ['session' => $session ? [
+                'name' => $session->name, 'from' => $session->start_date?->toDateString(), 'to' => $session->end_date?->toDateString(),
+            ] : null];
+        }
+        if ($panel === 'events') {
+            $events = [];
+            foreach (['start_date' => 'Begins', 'end_date' => 'Ends'] as $column => $verb) {
+                foreach (AcademicSession::where('is_active', true)->whereDate($column, '>=', $context['from'])->whereDate($column, '<=', $context['to'])->get(['name', $column]) as $session) {
+                    $events[] = ['date' => $session->$column->toDateString(), 'title' => $session->name.' '.$verb, 'type' => 'academic'];
+                }
+            }
+
+            return ['events' => $events];
+        }
+        $sessions = $this->sessions()->pluck('name');
         if ($panel === 'teaching') {
             $plans = SessionProgram::whereIn('id', $context['offeringIds'])->where('is_active', true)
                 ->whereHas('academicSession', fn ($query) => $query->where('is_active', true))
@@ -39,5 +56,12 @@ final class DashboardData implements DashboardSource
         $offers = app(ProgramCatalog::class)->offerings()->where('is_open', true);
 
         return ['sessions' => $sessions->count(), 'current' => $sessions->first(), 'offers' => $offers->all()];
+    }
+
+    /** Active sessions: the one marked current first, then the latest that has started. */
+    private function sessions()
+    {
+        return AcademicSession::where('is_active', true)->orderByDesc('is_current')
+            ->orderByRaw('case when start_date <= ? then 0 else 1 end', [today()->toDateString()])->latest('start_date');
     }
 }

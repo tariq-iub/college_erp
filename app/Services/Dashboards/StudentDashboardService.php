@@ -27,6 +27,9 @@ final class StudentDashboardService extends DashboardService
         $unreadAnnouncements = app(AnnouncementService::class)->unreadFor($student)->with('media')
             ->orderByRaw('COALESCE(published_at, created_at) DESC')->orderByDesc('id')->get();
 
+        $data += $this->read('Examinations', 'results') + ['studentAttendance' => $this->analytics->studentAttendance('student')]
+            + $this->board(['FinanceAccounting' => ['own' => true], 'Examinations' => ['own' => true]], $student);
+
         return $data + compact('student', 'semester', 'tickets', 'openTickets', 'unreadAnnouncements');
     }
 }

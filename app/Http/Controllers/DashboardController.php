@@ -11,6 +11,6 @@ class DashboardController extends Controller
     {
         $service = app(DashboardResolver::class)->resolve($request->user(), $request->routeIs('student.dashboard'));
 
-        return view('dashboards.'.$service::VIEW, $service->build($request->user()));
+        return view('dashboards.'.$service::VIEW, $service->build($request->user(), $request->only(['staff', 'students', 'calendar'])));
     }
 }

@@ -10,6 +10,6 @@ final class DashboardData implements DashboardSource
     {
         $institution = app(SettingsService::class)->institution();
 
-        return ['institution' => $institution?->is_active ? $institution->name : null];
+        return ['institution' => $institution?->is_active ? $institution->name : null, 'address' => $institution?->address];
     }
 }

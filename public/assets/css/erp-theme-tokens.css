@@ -58,6 +58,13 @@
     --erp-info-soft: #f0f9ff;
     --erp-info-border: #bae6fd;
 
+    /* Chart marks. Text beside a mark keeps the text colors. */
+    --erp-chart-teal: #0d9488;
+    --erp-chart-rose: #f43f5e;
+    --erp-chart-indigo: #4f46e5;
+    --erp-chart-amber: #f59e0b;
+    --erp-chart-slate: #94a3b8;
+
     /* Focus and depth */
     --erp-focus: #4f46e5;
     --erp-ring: rgba(79, 70, 229, .2);
@@ -75,6 +82,11 @@
     --erp-nav-indicator: #2dd4bf;
     --erp-nav-line: rgba(255, 255, 255, .1);
 
+    --erp-on-hero: #fff;
+    --erp-on-hero-muted: #d5dcf5;
+    --erp-hero-chip: rgba(255, 255, 255, .13);
+    --erp-hero-line: rgba(255, 255, 255, .24);
+    --erp-hero-accent: #5eead4;
     --erp-hero: radial-gradient(60% 120% at 100% 0, rgba(45, 212, 191, .3), transparent 65%), linear-gradient(115deg, #312e81, #4338ca 62%, #4f46e5);
     --brand-ink: #0f172a;
     --brand-accent: #4f46e5;
@@ -181,6 +193,10 @@
         --erp-info-text: #38bdf8;
         --erp-info-soft: rgba(14, 165, 233, .13);
         --erp-info-border: rgba(56, 189, 248, .32);
+
+        --erp-chart-indigo: #818cf8;
+        --erp-chart-amber: #d97706;
+        --erp-chart-slate: #64748b;
 
         --erp-focus: #a5b4fc;
         --erp-ring: rgba(129, 140, 248, .3);

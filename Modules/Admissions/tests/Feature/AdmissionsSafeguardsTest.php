@@ -7,6 +7,7 @@ use Database\Seeders\DemoSeeder;
 use Database\Seeders\MenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\CatalogProgram;
@@ -98,5 +99,22 @@ class AdmissionsSafeguardsTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->get($marksheet->url)->assertForbidden();
         $this->get($card->url)->assertForbidden();
+    }
+
+    public function test_the_dashboard_groups_students_by_home_city(): void
+    {
+        DB::table('students')->update(['is_active' => '0']);
+        $city = fn (string $title) => DB::table('mis_cities')->where('title', $title)->value('id') ?? DB::table('mis_cities')->insertGetId(['country' => 'PK', 'title' => $title]);
+        $homes = [['Male', $city('BAHAWALPUR'), null], ['Female', $city('Multan'), null], ['Female', null, 'multan'], ['Female', null, null]];
+        foreach ($homes as $i => [$gender, $home, $domicile]) {
+            $id = DB::table('students')->insertGetId(['first_name' => 'S'.$i, 'last_name' => 'T', 'father_name' => 'F', 'cnic' => "88888-000000$i-1", 'dob' => '2005-01-01', 'gender' => $gender, 'domicile' => $domicile, 'is_active' => '1', 'status' => 'active']);
+            $home && DB::table('addresses')->insert(['student_id' => $id, 'address_type' => 'permanent', 'address_line' => 'Street', 'mis_city_id' => $home]);
+        }
+
+        $read = fn (string $address) => app('dashboard.Admissions')->read('demographics', 0, ['address' => $address]);
+        $data = $read('Islamia University Road, Bahawalpur');
+        $this->assertSame(['Female' => 3, 'Male' => 1], collect($data['gender'])->sortKeys()->all());
+        $this->assertSame(['Bahawalpur', 1, 2, 1, ['Multan' => 2]], [$data['localCity'], $data['local'], $data['others'], $data['unknown'], $data['origins']]);
+        $this->assertNull($read('')['localCity']);
     }
 }

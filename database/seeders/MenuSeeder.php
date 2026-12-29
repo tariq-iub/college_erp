@@ -22,6 +22,15 @@ class MenuSeeder extends Seeder
             $this->menu('reports', 'Reports', 'reports.index', 'reports.*', 'bi-bar-chart', 30);
             $admin = $this->menu('administration', 'Administration', null, null, 'bi-shield-lock', 90);
             $this->call(StudentPortalMenuSeeder::class);
+            // One My Apps parent for every role. The sidebar shows it to anyone granted a menu inside it.
+            $apps = Menu::withTrashed()->where('slug', 'student-portal-apps')->firstOrFail();
+            foreach ([
+                ['my-classes', 'Classes', 'teaching.my.index', 'teaching.my.*', 'bi-easel', 80],
+                ['my-payslips', 'Payslips', 'payroll.my.index', 'payroll.my.*', 'bi-receipt', 90],
+                ['my-leave', 'Leaves', 'leave.my.index', 'leave.my.*', 'bi-calendar-minus', 100],
+            ] as [$slug, $name, $route, $pattern, $icon, $sort]) {
+                $this->menu($slug, $name, $route, $pattern, $icon, $sort, $apps);
+            }
 
             foreach ([
                 ['universities', 'University Listing', 'universities', 'bi-building'],

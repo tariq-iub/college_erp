@@ -53,6 +53,39 @@ class MenuSeederTest extends TestCase
         }
     }
 
+    public function test_personal_menus_share_one_my_apps_parent_for_every_role(): void
+    {
+        $this->seed([RoleSeeder::class, MenuSeeder::class, RoleMenuSeeder::class]);
+        $apps = Menu::where('slug', 'student-portal-apps')->firstOrFail();
+        $personal = Menu::whereIn('slug', ['my-classes', 'my-payslips', 'my-leave', 'student-portal-classes', 'student-portal-account']);
+        $before = [(clone $personal)->pluck('id', 'slug')->all(), Menu::withTrashed()->count(), DB::table('menu_role')->count()];
+
+        // An installation from before the menus were grouped.
+        Menu::whereIn('slug', ['my-classes', 'my-payslips', 'my-leave'])->update(['parent_id' => null, 'sort_order' => 13]);
+        foreach (['my-classes' => 'My Classes', 'my-payslips' => 'My Payslips', 'my-leave' => 'My Leave', 'student-portal-classes' => 'My Classes', 'student-portal-account' => 'My Account'] as $slug => $name) {
+            Menu::where('slug', $slug)->update(['name' => $name]);
+        }
+        $this->seed(MenuSeeder::class);
+        $this->seed(MenuSeeder::class);
+
+        $this->assertSame($before, [(clone $personal)->pluck('id', 'slug')->all(), Menu::withTrashed()->count(), DB::table('menu_role')->count()]);
+        $this->assertSame(['My Apps'], Menu::withTrashed()->where('name', 'like', 'My %')->pluck('name')->all());
+        $this->assertSame([$apps->id], (clone $personal)->distinct()->pluck('parent_id')->all());
+
+        $staff = ['Classes', 'Payslips', 'Leaves'];
+        foreach (['super-admin' => $staff, 'administrator' => $staff, 'teacher' => $staff, 'employee' => ['Payslips', 'Leaves'], 'finance-officer' => null,
+            'student' => ['Classes', 'Certificates', 'Library', 'Account', 'Fee Ledger', 'Challans', 'Study Plan', 'Results', 'Support Tickets', 'News & Announcements']] as $slug => $expected) {
+            $user = User::factory()->create();
+            $user->roles()->attach(Role::where('slug', $slug)->firstOrFail());
+            $tree = app(\Modules\IdentityAccess\Services\MenuService::class)->forUser($user);
+            $node = $tree->firstWhere('slug', 'student-portal-apps');
+            $this->assertSame($expected, $node ? array_column($node['children'], 'name') : null, $slug);
+            if ($slug === 'administrator') {
+                $this->assertSame(['Dashboard', 'My Apps', 'Data Library', 'Academics', 'Examinations', 'Admissions', 'Finance', 'Faculty and HR', 'Library', 'Reports', 'Administration'], $tree->pluck('name')->all());
+            }
+        }
+    }
+
     public function test_retired_finance_menus_are_absent_before_and_after_seeding(): void
     {
         foreach (['payments', 'enrollments'] as $slug) {

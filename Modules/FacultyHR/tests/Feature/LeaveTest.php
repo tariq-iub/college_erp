@@ -8,6 +8,7 @@ use Database\Seeders\RoleMenuSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\FacultyHR\Contracts\EmployeeDirectory;
+use Modules\FacultyHR\Models\Attendance;
 use Modules\FacultyHR\Models\Employee;
 use Modules\FacultyHR\Models\LeaveRequest;
 use Modules\FacultyHR\Models\LeaveType;
@@ -112,5 +113,25 @@ class LeaveTest extends TestCase
         $type = LeaveType::where('name', 'Unpaid Leave')->firstOrFail();
         $this->put(route('leave.requests.types.update', $type), ['name' => 'Unpaid Leave', 'is_paid' => 1, 'is_active' => 1])->assertSessionHasNoErrors();
         $this->assertSame([$this->employee->id => 2.0], $directory->unpaidLeaveDays([$this->employee->id], '2027-01-01', '2027-01-31'));
+    }
+
+    public function test_the_dashboard_counts_attendance_on_working_days(): void
+    {
+        $late = Employee::create(['employee_code' => 'E-2', 'name' => 'Bilal Test', 'email' => 'e2@example.test', 'joining_date' => '2020-01-01', 'status' => 'active', 'employment_type' => 'permanent']);
+        Employee::create(['employee_code' => 'E-3', 'name' => 'New Test', 'email' => 'e3@example.test', 'joining_date' => '2027-01-20', 'status' => 'active', 'employment_type' => 'permanent']);
+        foreach (['2027-01-04' => 'late', '2027-01-21' => 'present'] as $day => $status) {
+            Attendance::create(['employee_id' => $late->id, 'date' => $day, 'check_in' => "$day 08:00:00", 'source' => 'web', 'status' => $status]);
+        }
+        LeaveRequest::create(['employee_id' => $this->employee->id, 'leave_type_id' => LeaveType::value('id'), 'starts_on' => '2027-01-04', 'ends_on' => '2027-01-05', 'days' => 2, 'reason' => 'Family', 'status' => 'approved', 'is_paid' => true]);
+
+        $read = fn (bool $own) => app('dashboard.FacultyHR')->read('attendance', $this->teacher->id, ['from' => '2027-01-01', 'to' => '2027-01-31', 'own' => $own])['daily'];
+        $this->assertEquals([
+            '2027-01-04' => ['present' => 0, 'late' => 1, 'absent' => 0, 'leave' => 1],
+            '2027-01-21' => ['present' => 1, 'late' => 0, 'absent' => 2, 'leave' => 0],
+        ], $read(false));
+        $this->assertEquals([
+            '2027-01-04' => ['present' => 0, 'late' => 0, 'absent' => 0, 'leave' => 1],
+            '2027-01-21' => ['present' => 0, 'late' => 0, 'absent' => 1, 'leave' => 0],
+        ], $read(true));
     }
 }

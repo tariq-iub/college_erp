@@ -1,57 +1,37 @@
-@extends('dashboards.workspace',['heading'=>'Super Administrator Dashboard'])
+@extends('dashboards.workspace', ['heading' => 'Super Administrator Dashboard'])
+@section('chips')
+    <li><i class="ti ti-mail-cog" aria-hidden="true"></i>{{ $mail }}</li>
+@endsection
 @section('panels')
-@include('dashboards.partials.metrics',['metrics'=>[
-    ['Active Students',$activeStudents,'users','mint'],['Sessions / Programs',$sessions.' / '.count($offers),'school','cyan'],
-    ['Fees Collected',format_currency($collected),'cash','mint'],['Net Receivables',format_currency($balance),'wallet','coral'],
-    ['Active Users / Roles',$users.' / '.$roles,'shield','violet'],['Letters Sent',$sent,'mail','cyan'],
-]])
+<div class="dash-kpis">
+    @include('dashboards.partials.office-kpis')
+    <x-dashboard.kpi-card label="Active Staff" :value="$staff" icon="id-badge-2" tone="indigo" :href="$link('facultyhr.index')"
+        :trend="($attended = $staffAttendance['today'] ?? null) ? number_format($attended['present'] + $attended['late']).' in today' : 'No check-ins today'" trend-tone="{{ $attended ? 'good' : 'neutral' }}"
+        :hint="number_format($users).' active users · '.number_format($roles).' roles'" />
+    <x-dashboard.kpi-card label="Official Letters Sent" :value="$sent" icon="mail" tone="amber" :href="$link('official-correspondence.index')" :hint="number_format($drafts).' '.Str::plural('draft', $drafts)" />
+</div>
+@include('dashboards.partials.overview')
 <div class="row">
-    <div class="col-xl-8">
-        <div class="card">
-            <div class="card-header"><h2 class="fs-17 mb-0">Fee Collections & Closing Receivables</h2></div>
-            <div class="card-body">
-                <div class="small mb-3"><span class="text-success">■ Collected</span> · <span class="text-primary">■ Receivable</span></div>
-                <div>
-                    <canvas role="img" aria-label="Monthly collections and closing receivables"
-                        data-collection-trend="{{ json_encode($trend) }}" data-currency="{{ setting('currency_symbol','PKR') }}"
-                        data-position="{{ setting('currency_position','left') }}"></canvas>
-                </div>
-                <div>
-                @php($peak = max(1,collect($trend)->max(1),collect($trend)->max(2)))
-                @foreach($trend as [$month,$received,$due])
-                    <div class="row align-items-center mb-2">
-                        <div class="col-sm-2 fw-semibold">{{ $month }}</div>
-                        <div class="col-sm-10">
-                            @foreach(['success'=>$received,'primary'=>$due] as $color=>$value)
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="progress flex-grow-1"><div class="progress-bar bg-{{ $color }}" style="width:{{ max(0,100*$value/$peak) }}%"></div></div>
-                                    <span class="small text-{{ $color }}">{{ format_currency($value) }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endforeach
-                </div>
-            </div>
-        </div>
-    </div>
+    <div class="col-lg-6 col-xl-4"><x-dashboard.calendar-widget :data="$calendar" /></div>
+    <div class="col-lg-6 col-xl-4"><x-dashboard.noticeboard-widget :items="$noticeboard" :all="$link('admin.announcements.index')" /></div>
     <div class="col-xl-4">
-        <div class="card">
-            <div class="card-header"><h2 class="fs-17 mb-0">Institution & System</h2></div>
-            <dl class="card-body">
-                @foreach(['Institution'=>$institution,'Active Session'=>$current,'Email Settings'=>$mail,'Page Size'=>setting('rows_per_page',15)] as $key=>$val)
-                    <dt class="small text-secondary">{{ $key }}</dt><dd class="fw-semibold mb-3">{{ $val ?: 'Not configured' }}</dd>
-                @endforeach
-            </dl>
-        </div>
+        <section class="card dash-card">
+            <div class="card-header dash-head"><div class="dash-head-text"><h2>Recent Activity</h2></div>@if ($url = $link('admin.activity-logs.index'))<a class="dash-link" href="{{ $url }}">View All</a>@endif</div>
+            <div class="card-body">
+                @if ($activities->isEmpty())
+                    <x-dashboard.empty icon="history" title="No Activity Yet" />
+                @else
+                    <ul class="dash-timeline dash-tone-indigo">
+                        @foreach ($activities as $activity)
+                            <li><div class="dash-grow"><strong>{{ Str::headline($activity->event ?: $activity->description) }}</strong>
+                                <small>{{ $activity->causer?->name ?? 'System' }}{{ $activity->subject_type ? ' · '.Str::headline(class_basename($activity->subject_type)).' #'.$activity->subject_id : '' }}</small>
+                                <small>{{ format_date($activity->created_at) }} · {{ format_time($activity->created_at) }}</small></div></li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </section>
     </div>
 </div>
 @include('dashboards.partials.intake')
-@include('dashboards.partials.table',['titleText'=>'Recent Activity','columns'=>['Actor','Event','Subject','Recorded'],
-    'rows'=>$activities->map(fn($a)=>[$a->causer?->name ?? 'System',$a->event ?: $a->description,
-        $a->subject_type ? class_basename($a->subject_type).' #'.$a->subject_id : '—', format_date($a->created_at).' · '.format_time($a->created_at)])])
 @endsection
-@push('scripts')
-<script src="{{ asset('assets/plugins/chartjs/chart.min.js') }}"></script>
-<script src="{{ asset('assets/js/dashboard-trend.js') }}"></script>
-@endpush

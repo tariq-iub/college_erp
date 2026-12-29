@@ -11,7 +11,7 @@ Teaching allocates courses to teachers and holds the timetable, student attendan
 
 ## Teachers
 
-A teacher needs an employee record linked to their login, and the Teacher role. **My Classes** shows only the classes allocated to that employee. Users with the Class Allocation menu can open every class.
+A teacher needs an employee record linked to their login, and the Teacher role. **My Classes** (My Apps → Classes) shows only the classes allocated to that employee. Users with the Class Allocation menu can open every class.
 
 - **Attendance** is saved per lecture as present, absent, late, or leave. Late counts as attended, and leave is left out of the percentage.
 - **Materials** are private files or links.

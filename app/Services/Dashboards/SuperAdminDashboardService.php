@@ -21,9 +21,9 @@ final class SuperAdminDashboardService extends DashboardService
         $ready = $mailer === 'sendmail' || ($mailer === 'smtp' && config('mail.mailers.smtp.host') && config('mail.from.address'));
 
         return $this->read('Academics') + $this->read('FinanceAccounting', 'intake') + $this->read('Admissions', 'active') + $this->read('IdentityAccess')
-            + $this->read('Correspondence') + $this->read('FinanceAccounting', 'trend', ['ledger' => true, 'challans' => true]) + [
+            + $this->read('Correspondence') + $this->read('FacultyHR', 'headcount') + $this->overview() + $this->board($this->officeCalendar()) + [
                 'users' => User::where('is_active', true)->count(),
-                'activities' => Activity::with('causer')->latest('id')->limit(9)->get(),
+                'activities' => Activity::with('causer')->latest('id')->limit(7)->get(),
                 'mail' => $ready ? strtoupper($mailer).' configured' : 'Check mail configuration',
             ];
     }
