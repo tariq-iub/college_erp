@@ -8,7 +8,6 @@ use Modules\FinanceAccounting\Contracts\BankTransactions;
 use Modules\FinanceAccounting\Contracts\FeeClearance;
 use Modules\FinanceAccounting\Contracts\FinanceFigures;
 use Modules\FinanceAccounting\Contracts\PayrollLedger;
-use Modules\FinanceAccounting\Contracts\ProvisionalRegistrations;
 use Modules\FinanceAccounting\Contracts\RegistrationFinance;
 use Modules\FinanceAccounting\Contracts\RegistrationRoster;
 use Modules\FinanceAccounting\Contracts\StudentCharges;
@@ -17,7 +16,6 @@ use Modules\FinanceAccounting\Observers\StudentLedgerObserver;
 use Modules\FinanceAccounting\Services\FeeClearanceService;
 use Modules\FinanceAccounting\Services\FinanceFiguresService;
 use Modules\FinanceAccounting\Services\LedgerPostingService;
-use Modules\FinanceAccounting\Services\ProvisionalRegistrationService;
 use Modules\FinanceAccounting\Services\RegistrationFinanceService;
 use Modules\FinanceAccounting\Services\RegistrationRosterService;
 use Modules\FinanceAccounting\Services\StudentChargesService;
@@ -39,7 +37,6 @@ class FinanceAccountingServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(RegistrationFinance::class, RegistrationFinanceService::class);
-        $this->app->bind(ProvisionalRegistrations::class, ProvisionalRegistrationService::class);
         $this->app->bind(FeeClearance::class, FeeClearanceService::class);
         $this->app->bind(RegistrationRoster::class, RegistrationRosterService::class);
         $this->app->bind(PayrollLedger::class, LedgerPostingService::class);

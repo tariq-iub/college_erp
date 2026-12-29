@@ -12,6 +12,7 @@ use Modules\FacultyHR\Contracts\EmployeeDirectory;
 use Modules\FacultyHR\Contracts\TeacherDirectory;
 use Modules\FacultyHR\Services\EmployeeDirectoryService;
 use Modules\FacultyHR\Services\TeacherDirectoryService;
+use Modules\Settings\Contracts\AttendanceGeofence;
 
 class FacultyHRServiceProvider extends ServiceProvider
 {
@@ -41,7 +42,8 @@ class FacultyHRServiceProvider extends ServiceProvider
             $employeeId = Employee::where('user_id', $user->id)->where('status', 'active')->value('id');
             if ($employeeId) {
                 $attendance = Attendance::where('employee_id', $employeeId)->whereDate('date', today())->first();
-                $view->with('attendanceMenu', 'facultyhr::partials.attendance-menu')->with('attendance', $attendance);
+                $view->with('attendanceMenu', 'facultyhr::partials.attendance-menu')->with('attendance', $attendance)
+                    ->with('geofenceEnabled', app(AttendanceGeofence::class)->isActive());
             }
         });
     }

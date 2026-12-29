@@ -241,7 +241,7 @@ class AdmissionInquiryTest extends TestCase
         $this->seed(MenuSeeder::class);
 
         $menu = Menu::where('slug', 'admission-inquiries')->firstOrFail();
-        $this->assertSame('Admission Inquiries', $menu->name);
+        $this->assertSame('Admission Inquiry', $menu->name);
         $this->assertSame('admission-inquiries.index', $menu->route_name);
         $this->assertSame('admission-inquiries.*', $menu->route_pattern);
         $this->assertSame('admissions', $menu->parent->slug);

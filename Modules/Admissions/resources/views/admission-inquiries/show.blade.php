@@ -10,8 +10,10 @@
                 <a href="{{ route('admission-inquiries.index') }}" class="btn btn-outline-secondary">
                     <i class="ti ti-arrow-left me-1" aria-hidden="true"></i>Back to Admission Inquiries
                 </a>
-                @if (auth()->user()->canAccessRoute('admission-applications.create'))
-                    <a href="{{ route('admission-applications.create', ['inquiry' => $admissionInquiry->id]) }}" class="btn btn-primary"><i class="ti ti-user-plus me-2" aria-hidden="true"></i>Start Application</a>
+                @if (! $admissionInquiry->student_id)
+                    <form method="POST" action="{{ route('admission-inquiries.apply', $admissionInquiry) }}" data-confirm-restore="Add {{ $admissionInquiry->student_name }} to the Students Directory using this inquiry?" data-confirm-title="Apply Inquiry" data-confirm-button="Apply" class="d-inline">@csrf<button type="submit" class="btn btn-primary"><i class="ti ti-user-plus me-2" aria-hidden="true"></i>Apply</button></form>
+                @elseif ($admissionInquiry->student && ! $admissionInquiry->student->trashed() && auth()->user()->canAccessRoute('students.show'))
+                    <a href="{{ route('students.show', $admissionInquiry->student_id) }}" class="btn btn-primary"><i class="ti ti-user-check me-2" aria-hidden="true"></i>View Student</a>
                 @endif
                 <a href="{{ route('admission-inquiries.edit', $admissionInquiry) }}" class="btn btn-outline-primary">
                     <i class="ti ti-edit me-2" aria-hidden="true"></i>Edit Inquiry
@@ -24,8 +26,9 @@
         <div class="row g-4">
             <div class="col-lg-8">
                 <div class="card">
-                    <div class="card-header">
+                    <div class="card-header d-flex align-items-center justify-content-between gap-2">
                         <h2 class="fs-17 mb-0">Inquiry Information</h2>
+                        @if ($admissionInquiry->student_id)<x-status-badge :active="true" label="Applied" />@endif
                     </div>
                     <div class="card-body">
                         <div class="row g-4">
@@ -68,19 +71,6 @@
             </div>
 
             <div class="col-lg-4">
-                @if ($admissionInquiry->applications->isNotEmpty())
-                    <div class="card mb-4">
-                        <div class="card-header"><h2 class="fs-17 mb-0">Applications</h2></div>
-                        <ul class="list-group list-group-flush">
-                            @foreach ($admissionInquiry->applications as $application)
-                                <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
-                                    @if (auth()->user()->canAccessRoute('admission-applications.show'))<a href="{{ route('admission-applications.show', $application) }}">{{ format_date($application->created_at) }}</a>@else<span>{{ format_date($application->created_at) }}</span>@endif
-                                    <x-status-badge :active="$application->badge()" :label="$application->label()" />
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
                 <div class="card mb-4">
                     <div class="card-header">
                         <h2 class="fs-17 mb-0">Academic Session</h2>

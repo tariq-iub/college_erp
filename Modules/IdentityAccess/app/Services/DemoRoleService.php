@@ -30,7 +30,7 @@ class DemoRoleService implements DemoRoleAccess
         $menus = match ($slug) {
             'administrator' => Menu::where('slug', 'not like', 'student-portal-%'),
             'student' => Menu::where('slug', 'like', 'student-portal-%'),
-            'admission-manager' => Menu::whereIn('slug', ['dashboard', 'admissions', 'students', 'student-registration']),
+            'admission-manager' => Menu::whereIn('slug', ['dashboard', 'admissions', 'admission-inquiries', 'students', 'student-registration']),
             'accounts-officer' => Menu::whereIn('slug', [
                 'dashboard', 'finance', 'finance-overview', 'banks', 'student-ledgers', 'challans',
                 'vendors', 'expense-management', 'bank-reconciliation', 'reports', 'financial-reports',

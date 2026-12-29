@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Admissions\Http\Controllers\StudentDirectoryController;
-use Modules\Admissions\Http\Controllers\AdmissionApplicationController;
 use Modules\Admissions\Http\Controllers\AdmissionInquiryController;
 use Modules\Admissions\Http\Controllers\StudentDocumentController;
 use Modules\Admissions\Http\Controllers\StudentRegistrationController;
@@ -12,13 +11,7 @@ use Modules\Admissions\Http\Controllers\StudentAdmissionTestController;
 Route::middleware(['auth', 'active.user', 'menu.access'])->group(function () {
     Route::post('registrations/{id}/restore', [StudentRegistrationController::class, 'restore'])->name('registrations.restore');
     Route::resource('registrations', StudentRegistrationController::class);
-    Route::resource('admission-applications', AdmissionApplicationController::class)->only(['index', 'create', 'store', 'show']);
-    Route::prefix('admission-applications/{application}')->name('admission-applications.')->whereNumber('application')->group(function () {
-        Route::post('offer', [AdmissionApplicationController::class, 'offer'])->name('offer');
-        Route::post('accept', [AdmissionApplicationController::class, 'accept'])->name('accept');
-        Route::post('confirm', [AdmissionApplicationController::class, 'confirm'])->name('confirm');
-        Route::post('close', [AdmissionApplicationController::class, 'close'])->name('close');
-    });
+    Route::post('admission-inquiries/{admissionInquiry}/apply', [AdmissionInquiryController::class, 'apply'])->name('admission-inquiries.apply');
     Route::resource('admission-inquiries', AdmissionInquiryController::class)->except(['destroy']);
 });
 

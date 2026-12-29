@@ -2,7 +2,7 @@
 @section('panels')
 <div class="dash-kpis">
     @include('dashboards.partials.office-kpis')
-    <x-dashboard.kpi-card label="Pending Admissions" :value="$pendingApps ?? null" icon="clipboard-list" tone="amber" :href="$link('admission-applications.index')" :hint="isset($pendingDocs) ? number_format($pendingDocs).' with missing documents' : null" />
+    <x-dashboard.kpi-card label="Open Inquiries" :value="$openInquiries ?? null" icon="clipboard-list" tone="amber" :href="$link('admission-inquiries.index')" :hint="isset($pendingDocs) ? number_format($pendingDocs).' students with missing documents' : null" />
     <x-dashboard.kpi-card label="Open Support Tickets" :value="$ticketCount ?? null" icon="messages" tone="indigo" :href="$link('admin.support-tickets.index')" />
 </div>
 @include('dashboards.partials.overview')

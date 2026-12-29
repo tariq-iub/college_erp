@@ -90,7 +90,6 @@
 | 74. `database/migrations/2026_12_23_000002_create_announcement_student_table.php` | announcement_student | 71 | — | Yes |  |
 | 75. `database/migrations/2026_12_23_000003_create_announcement_reads_table.php` | announcement_reads | 71 | — | Yes |  |
 | 76. `Modules/Academics/database/migrations/2026_12_26_000040_create_affiliation_records_table.php` | affiliation_records | 76 | — | Yes |  |
-| 77. `Modules/Admissions/database/migrations/2026_12_26_000070_create_admission_applications_table.php` | admission_applications | 79 | — | Yes |  |
 | 78. `Modules/Academics/database/migrations/2026_12_26_000090_create_sections_table.php` | sections | 81 | — | Yes |  |
 | 79. `Modules/Academics/database/migrations/2026_12_26_000091_create_student_semesters_table.php` | student_semesters | 81 | — | Yes |  |
 | 80. `Modules/Academics/database/migrations/2026_12_26_000092_create_course_registrations_table.php` | course_registrations | 81 | — | Yes |  |
@@ -225,8 +224,6 @@ Retired means that the original path is removed. Each split creation is accounte
 | 76 | `Modules/Academics/database/migrations/2026_12_26_000004_create_affiliation_records_table.php` | Retired | affiliation_records | — |
 | 77 | `Modules/Academics/database/migrations/2026_12_26_000005_add_plan_lock_to_session_programs.php` | Retired | — | — |
 | 78 | `Modules/FinanceAccounting/database/migrations/2026_12_26_000006_allow_registrations_without_a_college_roll_number.php` | Retired | — | — |
-| 79 | `Modules/Admissions/database/migrations/2026_12_26_000007_create_admission_applications_table.php` | Retired | admission_applications | — |
-| 80 | `Modules/Admissions/database/migrations/2026_12_26_000008_add_admission_applications_menu.php` | Retired | — | Final navigation retained or covered by MenuSeeder. No historical grants to move or remove. |
 | 81 | `Modules/Academics/database/migrations/2026_12_26_000009_create_student_semester_tables.php` | Retired | sections, student_semesters, course_registrations | — |
 | 82 | `Modules/Academics/database/migrations/2026_12_26_000010_add_semester_enrollment_menu.php` | Retired | — | Final navigation retained or covered by MenuSeeder. No historical grants to move or remove. |
 | 83 | `Modules/FinanceAccounting/database/migrations/2026_12_26_000011_create_semester_billing_tables.php` | Retired | semester_fees, semester_bills, late_fine_rules, fee_clearance_policies, fee_clearance_overrides | Late fine account retained |

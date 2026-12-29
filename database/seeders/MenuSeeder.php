@@ -23,13 +23,15 @@ class MenuSeeder extends Seeder
             $this->menu('reports', 'Reports', 'reports.index', 'reports.*', 'bi-bar-chart', 100);
             $admin = $this->menu('administration', 'Administration', null, null, 'bi-shield-lock', 110);
             foreach ([
-                ['admission-inquiries', 'Admission Inquiries', 'admission-inquiries', 'bi-clipboard-check'],
-                ['admission-applications', 'Admission Applications', 'admission-applications', 'bi-file-earmark-person'],
-                ['students', 'Student Directory', 'students', 'bi-people'],
-                ['student-registration', 'Student Registration', 'registrations', 'bi-person-check'],
+                ['admission-inquiries', 'Admission Inquiry', 'admission-inquiries', 'bi-clipboard-check'],
+                ['students', 'Students Directory', 'students', 'bi-people'],
+                ['student-registration', 'Students Registration', 'registrations', 'bi-person-check'],
             ] as $index => [$slug, $name, $route, $icon]) {
-                $this->menu($slug, $name, "$route.index", "$route.*", $icon, ($index + 1) * 10, $admissions);
+                $admissionMenus[] = $this->menu($slug, $name, "$route.index", "$route.*", $icon, ($index + 1) * 10, $admissions);
             }
+            // Admissions holds only these three. Anything else left under it is retired.
+            Menu::where('parent_id', $admissions->id)->whereNotIn('id', collect($admissionMenus)->pluck('id'))->delete();
+            if (! $admissionMenus[0]->trashed()) \Modules\IdentityAccess\Models\Role::whereIn('slug', [config('rbac.super_admin_slug'), 'administrator', 'admission-manager'])->get()->each(fn ($role) => $role->menus()->syncWithoutDetaching([$admissionMenus[0]->id]));
             $this->call(StudentPortalMenuSeeder::class);
             // One My Apps parent for every role. The sidebar shows it to anyone granted a menu inside it.
             $apps = Menu::withTrashed()->where('slug', 'student-portal-apps')->firstOrFail();

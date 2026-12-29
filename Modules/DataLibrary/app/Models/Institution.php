@@ -10,11 +10,11 @@ class Institution extends Model
     use SoftDeletes, HasMedia { HasMedia::addMedia as private storeMedia; }
     protected string $defaultMediaCollection = 'logo';
     protected array $singleMediaCollections = ['logo'];
-    protected $fillable = ['code', 'name', 'email', 'phone', 'website', 'address', 'is_active'];
+    protected $fillable = ['code', 'name', 'email', 'phone', 'website', 'address', 'is_active', 'latitude', 'longitude', 'attendance_radius_meters', 'enforce_attendance_geofence'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'latitude' => 'decimal:7', 'longitude' => 'decimal:7', 'attendance_radius_meters' => 'integer', 'enforce_attendance_geofence' => 'boolean'];
     }
 
     public function addMedia(\Illuminate\Http\UploadedFile $file, ?string $collection = null): \App\Models\Media

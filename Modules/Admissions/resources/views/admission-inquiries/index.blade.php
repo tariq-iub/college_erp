@@ -77,13 +77,14 @@
                 </tr>
             </thead>
             <tbody>
+                @php($canViewStudents = auth()->user()->canAccessRoute('students.show'))
                 @forelse ($inquiries as $inquiry)
                     <tr>
                         <td class="fw-semibold">
                             <a href="{{ route('admission-inquiries.show', $inquiry) }}" class="text-decoration-none">
                                 {{ $inquiry->student_name }}
                             </a>
-                            @if ($application = $inquiry->applications->first())<span class="d-block small text-muted fw-normal">Application: {{ $application->label() }}</span>@endif
+                            @if ($inquiry->student_id)<div class="mt-1 fw-normal"><x-status-badge :active="true" label="Applied" /></div>@endif
                         </td>
                         <td>{{ $inquiry->father_name }}</td>
                         <td>{{ $inquiry->cnic }}</td>
@@ -112,6 +113,13 @@
                         </td>
                         <td class="text-end">
                             <div class="action-group">
+                                @if (! $inquiry->student_id)
+                                    <form method="POST" action="{{ route('admission-inquiries.apply', $inquiry) }}" data-confirm-restore="Add {{ $inquiry->student_name }} to the Students Directory using this inquiry?" data-confirm-title="Apply Inquiry" data-confirm-button="Apply">@csrf<button type="submit" class="action-btn action-success" title="Apply" aria-label="Apply"><i class="ti ti-user-plus" aria-hidden="true"></i></button></form>
+                                @elseif ($inquiry->student && ! $inquiry->student->trashed() && $canViewStudents)
+                                    <a href="{{ route('students.show', $inquiry->student_id) }}" class="action-btn" title="View Student" aria-label="View Student">
+                                        <i class="ti ti-user-check" aria-hidden="true"></i>
+                                    </a>
+                                @endif
                                 <a href="{{ route('admission-inquiries.show', $inquiry) }}" class="action-btn" title="View Inquiry" aria-label="View Admission Inquiry">
                                     <i class="ti ti-eye" aria-hidden="true"></i>
                                 </a>

@@ -18,6 +18,8 @@ Network sync uses `msaied/zkteco` 0.2.x over TCP. Its Laravel auto-discovery is 
 
 Other modules read teachers through `Contracts\TeacherDirectory`, bound in the service provider. An employee can open classes in the Teaching module when their linked login has the Teacher role.
 
+While the campus geofence is active (Administration → Settings → Institution), web check-in and check-out need a fresh browser location inside the allowed radius. The server measures the distance through the Settings module's `Contracts\AttendanceGeofence` and stores the coordinates and distance with the punch. Biometric sync, USB imports, and the USB bridge are never location-checked. Coordinates come from the user's device, so the check stops casual misuse but cannot detect a deliberately faked GPS position.
+
 ## Employee Documents and Logins
 
 The records menu on each `/hr` row opens Employee Documents, where users with Employees access upload, replace, preview, download, or delete one JPG, PNG, WebP, or PDF file up to 5 MB per document type. Files are stored on the private local disk and served only through authorized routes. The types belong to Data Library and are read through its `EmployeeDocumentTypes` contract.

@@ -19,7 +19,7 @@ class RegistrationFeeSeparationTest extends TestCase {
  use RefreshDatabase;
  public function test_registration_and_fee_assignment_are_separate_and_guard_financial_history(): void {
   $this->seed(DemoSeeder::class); $this->seed(MenuSeeder::class);
-  $this->assertSame('Student Directory', Menu::where('slug', 'students')->firstOrFail()->name);
+  $this->assertSame('Students Directory', Menu::where('slug', 'students')->firstOrFail()->name);
   $this->assertSame('admissions', Menu::where('slug', 'student-registration')->firstOrFail()->parent->slug);
   $this->assertFalse(\Illuminate\Support\Facades\Route::has('enrollments.index'));
   $role = Role::firstOrCreate(['slug' => config('rbac.super_admin_slug')], ['name' => 'Super Admin', 'is_active' => true]);

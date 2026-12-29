@@ -26,7 +26,9 @@
                         <label for="institution-logo" class="form-label">Choose Logo</label><input type="file" id="institution-logo" name="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="form-control @error('logo') is-invalid @enderror" aria-describedby="institution-logo-help"><div class="form-text" id="institution-logo-help">PNG, JPG, WebP or a safe SVG, up to 2 MB.</div>@error('logo')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         @if($logoUrl)<div class="form-check mt-3"><input type="checkbox" name="remove_logo" value="1" class="form-check-input" id="institution-remove-logo"><label class="form-check-label" for="institution-remove-logo">Remove Logo</label></div>@endif
                     </div></div>
-                </div></div><div class="card-footer d-flex justify-content-end"><button class="btn btn-primary" type="submit">Save Institution</button></div></div>
+                </div></div>
+                @includeWhen($geofenceReady, 'settings::partials.geofence')
+                <div class="card-footer d-flex justify-content-end"><button class="btn btn-primary" type="submit">Save Institution</button></div></div>
             </form>
         </div>
         <div class="tab-pane fade {{ $tab === 'email' ? 'show active' : '' }}" id="email-pane" role="tabpanel" aria-labelledby="email-tab">

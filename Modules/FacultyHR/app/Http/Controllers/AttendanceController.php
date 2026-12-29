@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Modules\FacultyHR\Models\Attendance;
 use Modules\FacultyHR\Models\BiometricDevice;
 use Modules\FacultyHR\Models\Employee;
 use Modules\FacultyHR\Services\AttendanceService;
 use Modules\FacultyHR\Services\ZKTecoSyncService;
+use Modules\Settings\Contracts\AttendanceGeofence;
 use Throwable;
 
 class AttendanceController extends Controller
@@ -27,12 +29,28 @@ class AttendanceController extends Controller
         return view('facultyhr::attendance.index', compact('employees', 'records', 'date', 'departments', 'employeeOptions', 'devices'));
     }
 
-    public function self(Request $request, AttendanceService $service)
+    public function self(Request $request, AttendanceService $service, AttendanceGeofence $geofence)
     {
         $data = $request->validate(['action' => 'required|in:in,out']);
         $employee = Employee::where('user_id', $request->user()->id)->where('status', 'active')->firstOrFail();
-        $service->webPunch($employee, $data['action']);
-        return back()->with('success', $data['action'] === 'in' ? 'Checked in successfully.' : 'Checked out successfully.');
+        $service->webPunch($employee, $data['action'], $geofence->isActive() ? $this->verifiedLocation($request, $geofence) : null);
+        $message = $data['action'] === 'in' ? 'Checked in successfully.' : 'Checked out successfully.';
+        return $request->expectsJson() ? response()->json(['message' => $message]) : back()->with('success', $message);
+    }
+
+    /** @return array{latitude: float, longitude: float, distance_meters: ?int} */
+    private function verifiedLocation(Request $request, AttendanceGeofence $geofence): array
+    {
+        $position = $request->validate(
+            ['latitude' => 'required|numeric|between:-90,90', 'longitude' => 'required|numeric|between:-180,180'],
+            ['latitude.required' => 'Your location is required to mark attendance. Please allow location access in your browser and try again.'],
+        );
+        $latitude = (float) $position['latitude'];
+        $longitude = (float) $position['longitude'];
+        $result = $geofence->verify($latitude, $longitude);
+        if (! $result['allowed']) throw ValidationException::withMessages(['attendance' => $result['message']]);
+
+        return ['latitude' => $latitude, 'longitude' => $longitude, 'distance_meters' => $result['distance_meters']];
     }
 
     public function sync(ZKTecoSyncService $service)

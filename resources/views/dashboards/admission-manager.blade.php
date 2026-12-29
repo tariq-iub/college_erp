@@ -1,12 +1,12 @@
 @extends('dashboards.workspace', ['heading' => 'Admissions Dashboard'])
 @section('panels')
 <div class="dash-kpis">
-    <x-dashboard.kpi-card label="Total Applicants" :value="$students ?? null" icon="users" tone="indigo" :href="$link('students.index')" :hint="isset($pendingApps) ? number_format($pendingApps).' open '.Str::plural('application', $pendingApps) : null" />
+    <x-dashboard.kpi-card label="Total Applicants" :value="$students ?? null" icon="users" tone="indigo" :href="$link('students.index')" :hint="isset($openInquiries) ? number_format($openInquiries).' open '.Str::plural('inquiry', $openInquiries) : null" />
     <x-dashboard.kpi-card label="Active Session Enrolled" :value="isset($growth) ? $growth['added'] : null" icon="user-check" tone="teal" :href="$link('registrations.index')"
         :trend="isset($new) ? '+'.number_format($new).' this month' : null" trend-tone="{{ ($new ?? 0) > 0 ? 'good' : 'neutral' }}" :hint="$period" :spark="$growth['chart']['series'][0]['data'] ?? []" />
     <x-dashboard.kpi-card label="Pending Document Verifications" :value="$pendingDocs ?? null" icon="files" tone="rose" :hint="isset($required) ? 'Fewer than '.$required.' required files' : null" />
     <x-dashboard.kpi-card label="Admission Tests Completed" :value="$tests ?? null" icon="clipboard-check" tone="amber" />
-    <x-dashboard.kpi-card label="Confirmed Admissions" :value="$confirmed ?? null" icon="circle-check" tone="teal" :href="$link('admission-applications.index')" />
+    <x-dashboard.kpi-card label="Applied Inquiries" :value="$appliedInquiries ?? null" icon="circle-check" tone="teal" :href="$link('admission-inquiries.index')" />
 </div>
 <div class="row">
     @isset($growth)<div class="col-xl-8">@include('dashboards.partials.growth')</div>@endisset

@@ -8,14 +8,11 @@
     <x-page-header title="Student Registration" subtitle="View the student's program and registration details.">
         <x-slot:actions>
             <a href="{{ route('registrations.index') }}" class="btn btn-outline-secondary"><i class="ti ti-arrow-left me-2" aria-hidden="true"></i>Back to Registrations</a>
-            @if($registration->status !== 'pending' && auth()->user()->canAccessRoute('student-semesters.student'))<a href="{{ route('student-semesters.student', $registration->id) }}" class="btn btn-outline-primary">View Semesters</a>@endif
+            @if(auth()->user()->canAccessRoute('student-semesters.student'))<a href="{{ route('student-semesters.student', $registration->id) }}" class="btn btn-outline-primary">View Semesters</a>@endif
             <a href="{{ route('registrations.edit', $registration) }}" class="btn btn-primary"><i class="ti ti-edit me-2" aria-hidden="true"></i>Edit Registration</a>
         </x-slot:actions>
     </x-page-header>
     @include('partials.alerts')
-    @if($application && auth()->user()->canAccessRoute('admission-applications.show'))
-        <div class="alert alert-info" role="status">{{ $registration->status === 'pending' ? 'This registration becomes active when the admission is confirmed.' : 'This registration came from an admission application.' }} <a class="alert-link" href="{{ route('admission-applications.show', $application) }}">View Admission Application</a></div>
-    @endif
 
     <div class="row g-4">
         <div class="col-lg-4">

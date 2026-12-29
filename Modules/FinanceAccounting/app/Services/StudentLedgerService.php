@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\IdentityAccess\Services\AuditService;
 use Modules\DataLibrary\Models\FeeTemplate;
-use Modules\FinanceAccounting\Contracts\RegistrationFeePaid;
 use Modules\FinanceAccounting\Models\FeeChallan;
 use Modules\FinanceAccounting\Models\JournalEntry;
 use Modules\FinanceAccounting\Models\LedgerAccount;
@@ -197,7 +196,6 @@ class StudentLedgerService
                 'deposited_on' => $date->toDateString(), 'bank_id' => $deposit['bank_id'] ?? null, 'deposit_slip_no' => $deposit['deposit_slip_no'] ?? null, 'fine_waiver_reason' => $due > 0 ? $waiver : null,
             ]);
             app(AuditService::class)->log('challan.paid', 'Challan marked as paid.', $challan, ['challan_no' => $challan->challan_no, 'amount' => $amount, 'fine' => $fine, 'fine_waived' => $due - $fine, 'deposited_on' => $date->toDateString()]);
-            event(new RegistrationFeePaid($registration->id, $challan->challan_no));
 
             return $fine;
         });

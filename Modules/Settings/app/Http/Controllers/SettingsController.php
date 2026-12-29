@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Modules\DataLibrary\Models\Institution;
@@ -18,7 +19,7 @@ class SettingsController extends Controller
         $institution = $settings->institution();
         $tab = in_array($request->query('tab'), ['institution', 'email', 'general', 'system', 'letter'], true) ? $request->query('tab') : 'institution';
         if ($tab === 'general') $tab = 'email';
-        return view('settings::index', compact('institution', 'tab'));
+        return view('settings::index', compact('institution', 'tab') + ['geofenceReady' => $this->geofenceReady()]);
     }
 
     public function institution(Request $request, SettingsService $settings)
@@ -28,7 +29,12 @@ class SettingsController extends Controller
             'name' => ['required', 'string', 'max:200'], 'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'], 'website' => ['nullable', 'url:http,https', 'max:255'], 'address' => ['nullable', 'string', 'max:1000'],
             'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'], 'remove_logo' => ['nullable', 'boolean'],
-        ]);
+        ] + ($this->geofenceReady() ? [
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
+            'attendance_radius_meters' => ['sometimes', 'required', 'integer', 'min:5', 'max:5000'],
+            'enforce_attendance_geofence' => ['sometimes', 'required', 'boolean'],
+        ] : []));
         if ($request->hasFile('logo')) app(\Modules\Settings\Services\InstitutionLogoService::class)->validate($request->file('logo'));
         unset($data['logo'], $data['remove_logo']);
         $oldFiles = []; $newFile = null;
@@ -113,6 +119,12 @@ class SettingsController extends Controller
     {
         $this->save('letter_format', 'letter_html_template', $templates->defaultTemplate());
         return redirect()->route('admin.settings.index', ['tab' => 'letter'])->with('success', 'Default letter template restored.');
+    }
+
+    /** The location fields stay hidden until their migration has run, so saving the institution keeps working. */
+    private function geofenceReady(): bool
+    {
+        return Schema::hasColumn('institutions', 'enforce_attendance_geofence');
     }
 
     private function save(string $group, string $key, ?string $value): void

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\Academics\Contracts\ProgramCatalog;
 use Modules\Admissions\Contracts\StudentDirectory;
-use Modules\Admissions\Models\AdmissionApplication;
+use Modules\Admissions\Models\AdmissionInquiry;
 use Modules\Admissions\Models\Student;
 use Modules\Admissions\Models\StudentAdmissionTest;
 use Modules\Admissions\Models\StudentDocument;
@@ -39,10 +39,11 @@ final class DashboardData implements DashboardSource
         $counts = $documents->selectRaw('student_id, count(distinct student_document_type_id) as uploaded')->groupBy('student_id');
         $missing = Student::leftJoinSub($counts, 'docs', 'students.id', '=', 'docs.student_id')
             ->whereRaw('coalesce(uploaded, 0) < ?', [$required]);
-        $data = [
-            'pendingDocs' => $missing->count(),
-            'pendingApps' => AdmissionApplication::whereIn('status', AdmissionApplication::OPEN)->count(),
-        ];
+        $data = ['pendingDocs' => $missing->count()];
+        if (AdmissionInquiry::tracksStudents()) {
+            $data['openInquiries'] = AdmissionInquiry::whereNull('student_id')->count();
+            $data['appliedInquiries'] = AdmissionInquiry::whereNotNull('student_id')->count();
+        }
         if ($panel === 'summary') {
             return $data;
         }
@@ -53,7 +54,6 @@ final class DashboardData implements DashboardSource
 
         return $data + [
             'students' => Student::count(), 'tests' => StudentAdmissionTest::count(),
-            'confirmed' => AdmissionApplication::where('status', 'confirmed')->count(),
             'missing' => $missing->latest('students.id')->limit(8)->get(['students.id', 'first_name', 'last_name', 'uploaded'])->toArray(),
             'required' => $required,
             'results' => $latest->map(fn ($test) => [

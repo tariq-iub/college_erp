@@ -5,8 +5,6 @@ Modules communicate through published contracts, as described under Module Bound
 | Contract | Owner | Used by |
 | --- | --- | --- |
 | `Modules\FinanceAccounting\Contracts\RegistrationFinance` | FinanceAccounting | Academics, Admissions |
-| `Modules\FinanceAccounting\Contracts\ProvisionalRegistrations` | FinanceAccounting | Admissions |
-| `Modules\FinanceAccounting\Contracts\RegistrationFeePaid` (event) | FinanceAccounting | Admissions |
 | `Modules\FinanceAccounting\Contracts\FeeClearance` | FinanceAccounting | Academics, Examinations, Certificates, ReportsAnalytics, Alerts |
 | `Modules\FinanceAccounting\Contracts\RegistrationRoster` | FinanceAccounting | Academics, Teaching, Examinations, Certificates, ReportsAnalytics, Scholarships, Library, Alerts |
 | `Modules\FinanceAccounting\Contracts\StudentCharges` | FinanceAccounting | Scholarships, Library |

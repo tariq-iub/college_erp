@@ -9,7 +9,6 @@ use Illuminate\Validation\ValidationException;
 use Modules\Academics\Contracts\ProgramCatalog;
 use Modules\Academics\Contracts\StudentProgress;
 use Modules\Academics\Models\SessionProgram;
-use Modules\Admissions\Models\AdmissionApplication;
 use Modules\Admissions\Models\Student;
 use Modules\Admissions\Services\SeatService;
 use Modules\FinanceAccounting\Contracts\RegistrationFinance;
@@ -41,22 +40,18 @@ class StudentRegistrationController extends Controller
             $student->religion_title = DB::table('religions')->where('id', $student->religion_id)->value('title');
             $student->domicile_title = DB::table('mis_cities')->where('id', $student->domicile)->value('title');
         }
-        $application = AdmissionApplication::where('registration_id', $registration->id)->latest('id')->first();
-        return view('admissions::registrations.show', compact('registration', 'student', 'application') + ['semester' => $this->progress->current([$registration->id])[$registration->id] ?? null]);
+        return view('admissions::registrations.show', compact('registration', 'student') + ['semester' => $this->progress->current([$registration->id])[$registration->id] ?? null]);
     }
     private function validated(Request $request, ?ProgramEnrollment $registration = null): array {
         $sessionId = $request->input('session_program_id');
-        // The admission application controls the student, program, and status until the admission is confirmed.
-        $pending = $registration?->status === 'pending';
-        $fixed = fn (string $field) => $pending ? [Rule::in([$registration->$field])] : [];
         $data = $request->validate([
-            'student_id' => [...$fixed('student_id'), 'required', 'exists:students,id', Rule::unique('program_enrollments')->where(fn ($q) => $q->where('session_program_id', $sessionId))->ignore($registration?->id)],
-            'session_program_id' => [...$fixed('session_program_id'), 'required', 'exists:session_programs,id'],
+            'student_id' => ['required', 'exists:students,id', Rule::unique('program_enrollments')->where(fn ($q) => $q->where('session_program_id', $sessionId))->ignore($registration?->id)],
+            'session_program_id' => ['required', 'exists:session_programs,id'],
             'registration_no' => ['nullable', 'string', 'max:100', Rule::unique('program_enrollments', 'registration_no')->ignore($registration?->id)],
             'roll_no' => ['nullable', 'string', 'max:100', Rule::unique('program_enrollments', 'roll_no')->where(fn ($q) => $q->where('session_program_id', $sessionId))->ignore($registration?->id)],
-            'college_roll_number' => [$pending ? 'nullable' : 'required', 'string', 'max:100'],
-            'registration_date' => ['required', 'date'], 'status' => ['required', Rule::in($pending ? ['pending'] : ['active', 'completed', 'dropped', 'frozen'])], 'remarks' => ['nullable', 'string', 'max:1000'],
-        ], ['student_id.in' => 'The student cannot be changed while the admission is pending.', 'session_program_id.in' => 'The program cannot be changed while the admission is pending.', 'status.in' => $pending ? 'Confirm or withdraw the admission from its application.' : 'Select a valid status.', 'student_id.unique' => 'This student is already enrolled in the selected session program.', 'roll_no.unique' => 'This roll number is already assigned in the selected session program.']);
+            'college_roll_number' => ['required', 'string', 'max:100'],
+            'registration_date' => ['required', 'date'], 'status' => ['required', Rule::in(['active', 'completed', 'dropped', 'frozen'])], 'remarks' => ['nullable', 'string', 'max:1000'],
+        ], ['status.in' => 'Select a valid status.', 'student_id.unique' => 'This student is already enrolled in the selected session program.', 'roll_no.unique' => 'This roll number is already assigned in the selected session program.']);
         $data['enrollment_date'] = $data['registration_date']; unset($data['registration_date']);
         $data['registration_no'] ??= null; $data['roll_no'] ??= null;
         return $data;
@@ -86,7 +81,6 @@ class StudentRegistrationController extends Controller
         return redirect()->route('registrations.show', $registration)->with('success', 'Student registration updated successfully.');
     }
     public function destroy(ProgramEnrollment $registration) {
-        if ($registration->status === 'pending') return back()->with('error', 'Withdraw the admission application instead of deleting its registration.');
         if ($registration->hasRecordedPayments()) return back()->with('error', 'Cannot delete a registration that already has recorded fee payments.');
         $registration->delete(); return redirect()->route('registrations.index')->with('success', 'Student registration deleted successfully.');
     }

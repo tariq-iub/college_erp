@@ -9,7 +9,7 @@ final class AdmissionManagerDashboardService extends DashboardService
     protected const ACTIONS = [
         'students.create' => 'Add New Student', 'students.index' => 'Student Directory',
         'student-document-types.index' => 'Document Types', 'registrations.index' => 'Registrations',
-        'admission-applications.index' => 'Applications',
+        'admission-inquiries.index' => 'Inquiries',
     ];
 
     protected function data(): array

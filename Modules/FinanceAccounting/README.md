@@ -55,8 +55,6 @@ Challan numbers have four digits after the year and continue with five, up to 99
 
 All Finance routes use web, auth, active-user, and menu-access middleware. Staff need the Challan Directory menu to list, view, print, download, or delete challans, including the voucher links on Student Ledgers. Students use their own portal routes instead.
 
-Admissions opens a registration with the status `pending` through `Contracts\ProvisionalRegistrations` so that an admission fee can be billed before the student is enrolled. It holds a seat and has a ledger, and may have no college roll number. Marking any student challan as paid dispatches `Contracts\RegistrationFeePaid` inside the payment transaction; Admissions uses it to confirm the admission.
-
 Academics reads the registrations of a program through `Contracts\RegistrationRoster`.
 
 Payroll posts salaries through `Contracts\PayrollLedger`, and BankReconciliation reads and adjusts bank transactions through `Contracts\BankTransactions`. Both write to `ledger_postings`, which keeps the source and the reversal of each entry. A payment matched to a bank statement cannot be cancelled or reversed. ReportsAnalytics reads ledger totals through `Contracts\FinanceFigures`. Finance → Finance Overview shows this month's income and expenses and what needs attention.

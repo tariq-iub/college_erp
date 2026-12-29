@@ -14,6 +14,7 @@ use Modules\Academics\Models\AcademicSession;
 use Modules\Academics\Models\CatalogProgram;
 use Modules\Academics\Models\SessionProgram;
 use Modules\Admissions\Models\AdmissionInquiry;
+use Modules\Admissions\Services\AdmissionService;
 
 class AdmissionInquiryController extends Controller
 {
@@ -25,7 +26,7 @@ class AdmissionInquiryController extends Controller
         $programId = filter_var($request->input('program_id'), FILTER_VALIDATE_INT) ?: null;
 
         $inquiries = AdmissionInquiry::query()
-            ->with(['session', 'programs', 'applications'])
+            ->with(['session', 'programs', 'student'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($subQuery) use ($search) {
                     $subQuery->where('student_name', 'like', "%{$search}%")
@@ -105,7 +106,7 @@ class AdmissionInquiryController extends Controller
 
     public function show(AdmissionInquiry $admissionInquiry): View
     {
-        $admissionInquiry->load(['session', 'programs', 'applications']);
+        $admissionInquiry->load(['session', 'programs', 'student']);
 
         return view('admissions::admission-inquiries.show', compact('admissionInquiry'));
     }
@@ -148,6 +149,22 @@ class AdmissionInquiryController extends Controller
         return redirect()
             ->route('admission-inquiries.show', $admissionInquiry)
             ->with('success', 'Admission inquiry updated successfully.');
+    }
+
+    /** Create the student in the Students Directory from the inquiry. */
+    public function apply(Request $request, AdmissionInquiry $admissionInquiry, AdmissionService $admissions): RedirectResponse
+    {
+        try {
+            $student = $admissions->apply($admissionInquiry->id);
+        } catch (ValidationException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        $redirect = $request->user()->canAccessRoute('students.index')
+            ? redirect()->route('students.index', ['search' => $student->cnic])
+            : redirect()->route('admission-inquiries.show', $admissionInquiry);
+
+        return $redirect->with('success', "{$admissionInquiry->student_name} is now in the Students Directory. Edit the student to add the date of birth, gender, and other details.");
     }
 
     private function validated(Request $request): array

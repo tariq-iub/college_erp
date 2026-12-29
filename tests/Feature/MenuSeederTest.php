@@ -99,10 +99,10 @@ class MenuSeederTest extends TestCase
         $before = [$children(), Menu::withTrashed()->pluck('id', 'slug')->all(), DB::table('menu_role')->orderBy('menu_id')->orderBy('role_id')->get(['menu_id', 'role_id'])->toArray()];
 
         $admissions = Menu::where('slug', 'admissions')->firstOrFail();
-        $this->assertSame(['Admission Inquiries', 'Admission Applications', 'Student Directory', 'Student Registration'], $admissions->children()->pluck('name')->all());
+        $this->assertSame(['Admission Inquiry', 'Students Directory', 'Students Registration'], $admissions->children()->pluck('name')->all());
 
         // The names and order of an installation from before this change.
-        foreach (['students' => 10, 'admission-applications' => 15, 'student-registration' => 20, 'admission-inquiries' => 30] as $slug => $sort) {
+        foreach (['students' => 10, 'student-registration' => 20, 'admission-inquiries' => 30] as $slug => $sort) {
             Menu::where('slug', $slug)->update(['sort_order' => $sort]);
         }
         foreach (['student-portal-apps' => ['My Apps', 12], 'data-library' => ['Data Library', 14], 'academics' => ['Academics', 15], 'examinations' => ['Examinations', 17], 'admissions' => ['Admissions', 18],
